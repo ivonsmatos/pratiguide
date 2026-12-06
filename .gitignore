@@ -1,0 +1,11 @@
+node_modules
+.next
+.env
+.env.local
+media
+backups
+tmp
+__pycache__
+*.pyc
+*.log
+tsconfig.tsbuildinfo

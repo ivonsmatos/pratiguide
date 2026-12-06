@@ -1,0 +1,175 @@
+import { spawnSync } from 'node:child_process'
+import process from 'node:process'
+import { getPayload } from 'payload'
+
+const limitArgIndex = process.argv.indexOf('--limit')
+const limit = limitArgIndex >= 0 ? Number(process.argv[limitArgIndex + 1] ?? 0) : 0
+const refresh = process.argv.includes('--refresh')
+const pythonArgs = ['scripts/publish_remaining.py', '--payload-bundle']
+if (limit > 0) pythonArgs.push('--limit', String(limit))
+if (refresh) pythonArgs.push('--include-existing')
+
+const generated = spawnSync('python', pythonArgs, {
+  cwd: process.cwd(),
+  encoding: 'utf8',
+  maxBuffer: 100 * 1024 * 1024,
+})
+if (generated.status !== 0) {
+  process.stderr.write(generated.stderr || generated.stdout)
+  process.exit(generated.status ?? 1)
+}
+
+const bundle = JSON.parse(generated.stdout)
+if (!Array.isArray(bundle.articles) || !Array.isArray(bundle.categories)) {
+  throw new Error('Pacote de publicação inválido')
+}
+
+if (process.env.DATABASE_URI) {
+  process.env.DATABASE_URI = process.env.DATABASE_URI
+    .replace('@db:', '@127.0.0.1:')
+    .replace('@postgres:', '@127.0.0.1:')
+}
+
+const { default: configPromise } = await import('../src/payload.config.ts')
+const payload = await getPayload({ config: configPromise })
+
+const authors = await payload.find({
+  collection: 'authors',
+  limit: 1,
+  pagination: false,
+  depth: 0,
+  overrideAccess: true,
+})
+if (!authors.docs[0]) throw new Error('Nenhum autor existe no CMS')
+const authorId = authors.docs[0].id
+
+const currentCategories = await payload.find({
+  collection: 'categories',
+  locale: 'pt',
+  limit: 100,
+  pagination: false,
+  depth: 0,
+  overrideAccess: true,
+})
+const categoryIds = new Map(
+  currentCategories.docs.map((category) => [String(category.slug), category.id]),
+)
+
+for (const category of bundle.categories) {
+  if (categoryIds.has(category.slug)) continue
+  const created = await payload.create({
+    collection: 'categories',
+    locale: 'pt',
+    data: {
+      name: category.name,
+      slug: category.slug,
+      description: `Guias práticos de ${String(category.name).toLowerCase()}, com fontes oficiais, testes e critérios verificáveis.`,
+      order: categoryIds.size + 1,
+    },
+    overrideAccess: true,
+  })
+  categoryIds.set(category.slug, created.id)
+  process.stdout.write(`CATEGORY_CREATED ${category.slug} id=${created.id}\n`)
+}
+
+const currentArticles = await payload.find({
+  collection: 'articles',
+  locale: 'pt',
+  limit: 1000,
+  pagination: false,
+  depth: 0,
+  overrideAccess: true,
+})
+const existingBySlug = new Map(
+  currentArticles.docs.map((article) => [String(article.slug), article]),
+)
+const existingSlugs = new Set(existingBySlug.keys())
+let published = 0
+let skipped = 0
+let updated = 0
+
+const EDITORIAL_LINES = new Set([1, 2])
+
+for (const item of bundle.articles) {
+  if (existingSlugs.has(item.data.slug)) {
+    if (refresh && !EDITORIAL_LINES.has(item.line)) {
+      const categoryId = categoryIds.get(item.categorySlug)
+      if (!categoryId) throw new Error(`Categoria ausente: ${item.categorySlug}`)
+      const current = existingBySlug.get(item.data.slug)
+      const missingPortugueseTakeaways =
+        Array.isArray(current.answer?.keyTakeaways) &&
+        current.answer.keyTakeaways.some((takeaway) => !takeaway?.text)
+      await payload.update({
+        collection: 'articles',
+        id: current.id,
+        locale: 'pt',
+        data: {
+          ...item.data,
+          category: categoryId,
+          author: authorId,
+        },
+        draft: false,
+        overrideAccess: true,
+        context: { skipTranslation: true },
+      })
+      if (missingPortugueseTakeaways) {
+        await payload.jobs.queue({
+          task: 'translate-article',
+          input: { articleId: String(current.id), locale: 'en' },
+        })
+        process.stdout.write(`REQUEUED_EN id=${current.id} slug=${item.data.slug}\n`)
+      }
+      updated += 1
+      if (updated === 1 || updated % 20 === 0 || updated === bundle.articles.length - 1) {
+        process.stdout.write(
+          `UPDATED ${updated}/${bundle.articles.length - 1} line=${item.line} id=${current.id} slug=${item.data.slug}\n`,
+        )
+      }
+      continue
+    }
+    skipped += 1
+    continue
+  }
+  const categoryId = categoryIds.get(item.categorySlug)
+  if (!categoryId) throw new Error(`Categoria ausente: ${item.categorySlug}`)
+  const data = {
+    ...item.data,
+    category: categoryId,
+    author: authorId,
+  }
+  const created = await payload.create({
+    collection: 'articles',
+    locale: 'pt',
+    data,
+    draft: false,
+    overrideAccess: true,
+  })
+  existingSlugs.add(String(created.slug))
+  published += 1
+  if (published === 1 || published % 10 === 0 || published === bundle.articles.length) {
+    process.stdout.write(
+      `PUBLISHED ${published}/${bundle.articles.length} line=${item.line} id=${created.id} slug=${created.slug} words=${item.metrics.body_words}\n`,
+    )
+  }
+}
+
+const expected = 300
+const finalArticles = await payload.find({
+  collection: 'articles',
+  locale: 'pt',
+  limit: 1000,
+  pagination: false,
+  depth: 0,
+  overrideAccess: true,
+})
+const finalSlugs = new Set(finalArticles.docs.map((article) => String(article.slug)))
+process.stdout.write(
+  `${JSON.stringify({ published, updated, skipped, totalArticles: finalArticles.totalDocs, calendarTarget: expected })}\n`,
+)
+
+if (finalSlugs.size < expected) {
+  process.stderr.write(`Contagem final abaixo do calendário: ${finalSlugs.size}/${expected}\n`)
+  process.exit(3)
+}
+
+process.exit(0)
