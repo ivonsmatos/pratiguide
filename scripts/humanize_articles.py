@@ -46,10 +46,13 @@ SOURCES: dict[str, list[dict[str, str]]] = {
 }
 
 
-def no_emdash(text: str) -> str:
+def clean_inline(text: str) -> str:
     value = text.replace(" — ", ": ").replace("—", ", ")
-    value = re.sub(r"\s+", " ", value).strip()
-    return value
+    return re.sub(r"[ \t]+", " ", value)
+
+
+def no_emdash(text: str) -> str:
+    return clean_inline(text).strip()
 
 
 def strip_accents(text: str) -> str:
@@ -1227,7 +1230,7 @@ def fit_meta_desc(topic: str, direct: str) -> str:
 
 
 def text_node(text: str, fmt: int = 0) -> dict[str, Any]:
-    return {"mode": "normal", "text": no_emdash(text), "type": "text", "style": "", "detail": 0, "format": fmt, "version": 1}
+    return {"mode": "normal", "text": clean_inline(text), "type": "text", "style": "", "detail": 0, "format": fmt, "version": 1}
 
 
 def link_node(label: str, url: str) -> dict[str, Any]:
@@ -1238,7 +1241,7 @@ def link_node(label: str, url: str) -> dict[str, Any]:
         "format": "",
         "indent": 0,
         "direction": None,
-        "children": [text_node(label)],
+        "children": [text_node(no_emdash(label))],
     }
 
 
