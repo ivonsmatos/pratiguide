@@ -92,6 +92,22 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/smarthome-protocols-mesh.jpg',
     alt: 'Lâmpada inteligente de filamento acesa em luminária metálica ilustrando Zigbee, Z-Wave, Thread e Matter em casa local',
   },
+  'passkeys-sem-misterio-o-que-sao-e-como-ativar-nas-contas-principais': {
+    src: '/images/covers/security-scam-privacy.jpg',
+    alt: 'Mão segurando smartphone desbloqueado em mesa iluminada ilustrando login biométrico no guia passkeys sem mistério',
+  },
+  'certidoes-de-nascimento-casamento-e-obito-onde-pedir-cada-uma-no': {
+    src: '/images/covers/genealogy-archives.jpg',
+    alt: 'Livros antigos abertos em arquivo histórico para pesquisa de certidões de nascimento, casamento e óbito no Brasil',
+  },
+  'sifao-vazando-ou-com-mau-cheiro-limpeza-vedacao-e-troca-simples': {
+    src: '/images/covers/repair-sink-siphon.jpg',
+    alt: 'Lavatório moderno com sifão metálico aparente sob a cuba ilustrando o guia sifão vazando ou com mau cheiro',
+  },
+  'caixa-racional-para-abelhas-nativas-modelos-medidas-e-materiais': {
+    src: '/images/covers/bees-rational-hive-box.jpg',
+    alt: 'Abelhas nativas uruçu sobre discos de cria internos em caixa racional para abelhas nativas de madeira',
+  },
 }
 
 export function getCoverForArticle(params: {
