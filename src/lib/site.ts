@@ -76,6 +76,22 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/genealogy-grandparents-interview.jpg',
     alt: 'Caderno aberto, caneta e xícara de café sobre mesa de madeira prontos para o roteiro de entreviste seus avós hoje',
   },
+  'vaso-sanitario-vazando-ou-com-descarga-fraca-diagnostico-por-sintomas': {
+    src: '/images/covers/repair-toilet-flush.jpg',
+    alt: 'Acionador duplo de válvula de descarga em parede azulejada ilustrando vaso sanitário vazando ou com descarga fraca',
+  },
+  'jatai-mandacaia-ou-urucu-qual-especie-combina-com-sua-regiao-e-espaco': {
+    src: '/images/covers/bees-species-comparison.jpg',
+    alt: 'Abelhas nativas sem ferrão mandaçaia trabalhando nos potes de cerume para comparar jataí, mandaçaia ou uruçu',
+  },
+  'nas-caseiro-o-que-e-para-que-serve-e-quando-vale-a-pena-montar': {
+    src: '/images/covers/homelab-nas-raid.jpg',
+    alt: 'Servidor NAS caseiro de quatro baias com cabo Ethernet conectado sobre mesa de madeira',
+  },
+  'zigbee-z-wave-thread-e-matter-os-protocolos-explicados-sem-jargao': {
+    src: '/images/covers/smarthome-protocols-mesh.jpg',
+    alt: 'Lâmpada inteligente de filamento acesa em luminária metálica ilustrando Zigbee, Z-Wave, Thread e Matter em casa local',
+  },
 }
 
 export function getCoverForArticle(params: {
