@@ -132,6 +132,30 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/bees-honey-flowers.jpg',
     alt: 'Flores nativas e ambiente sombreado e equilibrado para instalar o meliponário com abelhas sem ferrão',
   },
+  'backup-3-2-1-no-homelab-a-regra-que-evita-perder-tudo-de-uma-vez': {
+    src: '/images/covers/homelab-nas-raid.jpg',
+    alt: 'Servidor doméstico NAS e discos organizados para estratégia de backup 3-2-1 no homelab',
+  },
+  'lampadas-inteligentes-que-funcionam-mesmo-se-a-internet-cair': {
+    src: '/images/covers/smarthome-protocols-mesh.jpg',
+    alt: 'Lâmpada inteligente conectada em rede mesh local operando sem depender da internet',
+  },
+  'phishing-por-e-mail-sms-e-whatsapp-teste-pratico-para-reconhecer': {
+    src: '/images/covers/security-2fa-keys.jpg',
+    alt: 'Chave física de segurança e verificação prática para bloquear tentativas de phishing',
+  },
+  'sobrenomes-que-mudam-de-grafia-como-seguir-a-pista-mesmo-assim': {
+    src: '/images/covers/genealogy-family-tree.jpg',
+    alt: 'Documentos antigos, caderno de pesquisa e retratos para rastrear sobrenomes que mudam de grafia',
+  },
+  'tomada-sem-energia-em-um-comodo-so-disjuntor-dr-e-quando-chamar': {
+    src: '/images/covers/repair-tools-home.jpg',
+    alt: 'Bancada organizada com ferramentas básicas e verificação segura de disjuntor e tomadas',
+  },
+  'comprar-a-primeira-colonia-como-avaliar-um-enxame-forte-e-legalizado': {
+    src: '/images/covers/bees-species-comparison.jpg',
+    alt: 'Abelhas nativas sem ferrão saudáveis em potes de cerume para avaliar a primeira colônia',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)

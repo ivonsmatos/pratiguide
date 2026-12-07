@@ -58,7 +58,7 @@ const existing = await payload.find({
 })
 const bySlug = new Map(existing.docs.map((doc) => [String(doc.slug), doc]))
 
-const PRESERVE_EDITORIAL = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24])
+const PRESERVE_EDITORIAL = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30])
 let updated = 0
 let preservedCleaned = 0
 
