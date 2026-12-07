@@ -88,7 +88,7 @@ let published = 0
 let skipped = 0
 let updated = 0
 
-const EDITORIAL_LINES = new Set([1, 2])
+const EDITORIAL_LINES = new Set([1, 2, 3, 4, 5, 6])
 
 for (const item of bundle.articles) {
   if (existingSlugs.has(item.data.slug)) {
