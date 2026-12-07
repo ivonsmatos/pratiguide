@@ -35,6 +35,49 @@ export type CoverInfo = {
   alt: string
 }
 
+const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
+  'o-que-e-homelab-e-como-comecar-do-zero-com-o-que-voce-ja-tem': {
+    src: '/images/covers/homelab-server.jpg',
+    alt: 'Bancada de homelab com mini PC cabeado e serviços locais no guia O que é homelab',
+  },
+  'automacao-sem-nuvem-por-que-sua-casa-nao-precisa-depender-da-internet': {
+    src: '/images/covers/smarthome-zigbee-sensors.jpg',
+    alt: 'Coordenador Zigbee e sensores residenciais sem nuvem no guia Automação sem nuvem',
+  },
+  'gerenciador-de-senhas-para-a-familia-comece-sem-travar-ninguem': {
+    src: '/images/covers/security-passwords-2fa.jpg',
+    alt: 'Chave USB de segurança, smartphone protegido e caderno físico para o gerenciador de senhas para a família',
+  },
+  'arvore-genealogica-do-zero-comece-por-voce-e-avance-uma-geracao-por': {
+    src: '/images/covers/genealogy-family-tree.jpg',
+    alt: 'Fotografias antigas de família, caderno de linhagem e óculos sobre mesa de madeira para árvore genealógica do zero',
+  },
+  'torneira-pingando-troque-o-vedante-courinho-em-20-minutos': {
+    src: '/images/covers/repair-plumbing.jpg',
+    alt: 'Torneira cromada, chave inglesa, fita veda-rosca e vedantes de borracha sobre bancada para consertar torneira pingando',
+  },
+  'abelhas-sem-ferrao-para-iniciantes-o-que-sao-e-por-que-criar-em-casa': {
+    src: '/images/covers/bees-stingless-hive.jpg',
+    alt: 'Caixa racional de madeira com abelhas nativas sem ferrão jataí em jardim brasileiro para abelhas sem ferrão para iniciantes',
+  },
+  'mini-pc-ou-pc-antigo-para-homelab-como-escolher-sem-gastar-a-toa': {
+    src: '/images/covers/homelab-minipc-vs-desktop.jpg',
+    alt: 'Comparação de mini PC compacto ao lado de desktop antigo e medidor de energia para escolher mini PC ou PC antigo para homelab',
+  },
+  'home-assistant-para-iniciantes-instalacao-e-primeiros-dispositivos': {
+    src: '/images/covers/smarthome-ha-setup.jpg',
+    alt: 'Placa Raspberry Pi 4 com porta Ethernet e entradas USB pronta para instalar Home Assistant para iniciantes',
+  },
+  'autenticacao-em-duas-etapas-app-chave-e-codigos-de-reserva-explicados': {
+    src: '/images/covers/security-2fa-keys.jpg',
+    alt: 'Chave física de segurança USB-C ao lado de chaveiro sobre mesa escura para proteger contas com autenticação em duas etapas',
+  },
+  'entreviste-seus-avos-hoje-20-perguntas-que-salvam-historias-que-se': {
+    src: '/images/covers/genealogy-grandparents-interview.jpg',
+    alt: 'Caderno aberto, caneta e xícara de café sobre mesa de madeira prontos para o roteiro de entreviste seus avós hoje',
+  },
+}
+
 export function getCoverForArticle(params: {
   title?: string | null
   slug?: string | null
@@ -42,6 +85,11 @@ export function getCoverForArticle(params: {
   categoryName?: string | null
   locale?: Locale
 }): CoverInfo {
+  const cleanSlug = (params.slug ?? '').trim().toLowerCase()
+  if (cleanSlug && EXACT_COVER_BY_SLUG[cleanSlug]) {
+    return EXACT_COVER_BY_SLUG[cleanSlug]
+  }
+
   const haystack = `${params.slug ?? ''} ${params.title ?? ''} ${params.categorySlug ?? ''} ${params.categoryName ?? ''}`
     .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -49,6 +97,12 @@ export function getCoverForArticle(params: {
   const title = String(params.title ?? 'Guia prático').replace(/\s*—\s*/g, ': ')
 
   // Specific topic matching first so every cover matches the actual article subject
+  if (/mini-pc|pc-antigo|consumo|energia|watt|hardware/.test(haystack) && /homelab|servidor|self-hosting/.test(haystack)) {
+    return {
+      src: '/images/covers/homelab-minipc-vs-desktop.jpg',
+      alt: `Comparação de mini PC e desktop reciclado para servidor doméstico no guia ${title}`,
+    }
+  }
   if (/immich|jellyfin|plex|midia|fotos|galeria|nextcloud/.test(haystack) && !/genealogia|antigas|digitalizar|familia|celular/.test(haystack)) {
     return {
       src: '/images/covers/homelab-media-photos.jpg',
@@ -67,6 +121,12 @@ export function getCoverForArticle(params: {
       alt: `Bancada de homelab com mini PC cabeado e serviços locais no guia ${title}`,
     }
   }
+  if (/home-assistant|onboarding|instalacao|painel|dashboard/.test(haystack) && /automacao|home-assistant|casa-inteligente/.test(haystack)) {
+    return {
+      src: '/images/covers/smarthome-ha-setup.jpg',
+      alt: `Hardware dedicado com porta Ethernet para automação residencial local no guia ${title}`,
+    }
+  }
   if (/zigbee|thread|matter|z-wave|coordenador|sensor|presenca|movimento|vazamento|porta-e-janela|tomada.*energia/.test(haystack)) {
     return {
       src: '/images/covers/smarthome-zigbee-sensors.jpg',
@@ -79,6 +139,12 @@ export function getCoverForArticle(params: {
       alt: `Central de automação residencial local rodando sem internet no guia ${title}`,
     }
   }
+  if (/chave-fisica|yubikey|fido|2fa|duas-etapas|passkey/.test(haystack)) {
+    return {
+      src: '/images/covers/security-2fa-keys.jpg',
+      alt: `Chave física de segurança e autenticação em duas etapas no guia ${title}`,
+    }
+  }
   if (/pix|phishing|golpe|fraude|roubado|celular|whatsapp|wi-fi-publico|privacidade|antivirus|crianca|idoso/.test(haystack)) {
     return {
       src: '/images/covers/security-scam-privacy.jpg',
@@ -89,6 +155,12 @@ export function getCoverForArticle(params: {
     return {
       src: '/images/covers/security-passwords-2fa.jpg',
       alt: `Gerenciador de senhas, chave física e autenticação em duas etapas no guia ${title}`,
+    }
+  }
+  if (/entrevist|avos|historia-oral|memorias/.test(haystack)) {
+    return {
+      src: '/images/covers/genealogy-grandparents-interview.jpg',
+      alt: `Caderno, caneta e café preparados para entrevista de história familiar no guia ${title}`,
     }
   }
   if (/igreja|paroqu|batismo|imigracao|navio|italiana|portuguesa|japonesa|alema|africanos|cemiterio|certid|cartorio|arquivo-nacional|paleografia/.test(haystack)) {
