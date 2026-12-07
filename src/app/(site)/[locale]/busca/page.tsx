@@ -2,13 +2,24 @@ import configPromise from '@payload-config'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getPayload } from 'payload'
-import { formatDateByLocale, formatSeoTitle, getSiteUrl, isLocale, uiCopy } from '@/lib/site'
+import { PortalPagination } from '@/components/PortalPagination'
+import { PortalSidebar } from '@/components/PortalSidebar'
+import {
+  formatDateByLocale,
+  formatSeoTitle,
+  getCoverForArticle,
+  getNicheCoverPool,
+  getShortCategoryLabel,
+  getSiteUrl,
+  isLocale,
+  uiCopy,
+} from '@/lib/site'
 
 export const dynamic = 'force-dynamic'
 
 type Args = {
   params: Promise<{ locale: string }>
-  searchParams: Promise<{ q?: string; category?: string }>
+  searchParams: Promise<{ q?: string; category?: string; page?: string }>
 }
 
 export async function generateMetadata({ params }: Args): Promise<Metadata> {
@@ -29,71 +40,212 @@ export default async function SearchPage({ params, searchParams }: Args) {
   const copy = uiCopy[locale]
   const filters = await searchParams
   const query = (filters.q ?? '').trim()
-  const category = (filters.category ?? '').trim().toLowerCase()
+  const categoryFilter = (filters.category ?? '').trim().toLowerCase()
   const payload = await getPayload({ config: configPromise })
-  const result = await payload.find({
-    collection: 'articles',
-    locale,
-    where: { _status: { equals: 'published' } },
-    depth: 1,
-    limit: 350,
-    sort: '-publishedAt',
-  })
-  const articles = result.docs.filter((article) => {
+
+  const [result, categoriesResult] = await Promise.all([
+    payload.find({
+      collection: 'articles',
+      locale,
+      where: { _status: { equals: 'published' } },
+      depth: 1,
+      limit: 350,
+      sort: '-publishedAt',
+    }),
+    payload.find({
+      collection: 'categories',
+      locale,
+      limit: 12,
+      sort: 'order',
+      depth: 0,
+    }),
+  ])
+
+  const filtered = result.docs.filter((article) => {
     if (!article.title || !article.slug) return false
     const title = String(article.title ?? '').toLowerCase()
     const excerpt = String(article.excerpt ?? '').toLowerCase()
-    const categoryName =
-      typeof article.category === 'object' && article.category
-        ? String(article.category.name ?? '').toLowerCase()
-        : ''
+    const catObj = typeof article.category === 'object' && article.category ? article.category : null
+    const categoryName = catObj ? String(catObj.name ?? '').toLowerCase() : ''
+    const categorySlug = catObj?.slug ? String(catObj.slug).toLowerCase() : ''
     return (
       (!query || title.includes(query.toLowerCase()) || excerpt.includes(query.toLowerCase())) &&
-      (!category || categoryName.includes(category))
+      (!categoryFilter ||
+        categoryName.includes(categoryFilter) ||
+        categorySlug === categoryFilter)
     )
   })
 
+  const pageSize = 12
+  const totalDocs = filtered.length
+  const totalPages = Math.max(1, Math.ceil(totalDocs / pageSize))
+  const currentPage = Math.min(
+    Math.max(1, Number.parseInt(filters.page ?? '1', 10) || 1),
+    totalPages,
+  )
+  const startIdx = (currentPage - 1) * pageSize
+  const pageSlice = filtered.slice(startIdx, startIdx + pageSize)
+
+  const usedImages = new Set<string>()
+  const cards = pageSlice.map((article) => {
+    const catObj = typeof article.category === 'object' && article.category ? article.category : null
+    const catName = catObj ? String(catObj.name ?? 'PratiGuide') : 'PratiGuide'
+    const catSlug = catObj?.slug ? String(catObj.slug) : undefined
+    const shortCat = getShortCategoryLabel(catSlug, catName, locale)
+    const cover = getCoverForArticle({
+      title: article.title,
+      slug: article.slug,
+      categorySlug: catSlug,
+      categoryName: catName,
+      locale,
+    })
+    let img =
+      typeof article.heroImage === 'object' && article.heroImage?.url
+        ? String(article.heroImage.url)
+        : cover.src
+    let alt = cover.alt
+    if (usedImages.has(img)) {
+      const altPick = getNicheCoverPool(catSlug).find((c) => !usedImages.has(c.src))
+      if (altPick) {
+        img = altPick.src
+        alt = `${altPick.alt} no guia ${String(article.title ?? '')}`
+      }
+    }
+    usedImages.add(img)
+    const authorObj = typeof article.author === 'object' && article.author ? article.author : null
+    return {
+      id: article.id,
+      slug: String(article.slug),
+      title: String(article.title ?? ''),
+      excerpt: String(article.excerpt ?? ''),
+      shortCat,
+      author: authorObj?.name ? String(authorObj.name) : copy.authorTeam,
+      date: formatDateByLocale(article.publishedAt ?? article.createdAt, locale, true),
+      image: img,
+      imageAlt: alt,
+    }
+  })
+
+  const buildPageHref = (page: number) => {
+    const paramsObj = new URLSearchParams()
+    if (query) paramsObj.set('q', query)
+    if (categoryFilter) paramsObj.set('category', categoryFilter)
+    if (page > 1) paramsObj.set('page', String(page))
+    const qs = paramsObj.toString()
+    return `/${locale}/busca${qs ? `?${qs}` : ''}`
+  }
+
+  const readMoreLabel =
+    locale === 'en' ? 'Read more' : locale === 'es' ? 'Leer guía' : 'Ler guia'
+  const allChipLabel = locale === 'en' ? 'All' : locale === 'es' ? 'Todas' : 'Todas'
+  const headingText = query ? `${copy.searchButton}: "${query}"` : copy.allGuides
+
   return (
-    <main className="search-page site-container">
-      <div className="article-breadcrumbs" aria-label="Breadcrumb">
-        <a href={`/${locale}`}>{copy.home}</a>
-        <span>/</span>
-        <span>{copy.allGuides}</span>
+    <main className="nxp-inner-page">
+      <div className="nxp-page-title">
+        <div className="site-container">
+          <h1 className="nxp-page-title-heading">{headingText}</h1>
+          <nav className="nxp-breadcrumb" aria-label="Breadcrumb">
+            <a href={`/${locale}`}>{copy.home}</a>
+            <span>/</span>
+            <span className="current">{copy.allGuides}</span>
+          </nav>
+        </div>
       </div>
-      <header>
-        <span className="section-kicker">PratiGuide</span>
-        <h1>{query ? `${copy.searchButton}: “${query}”` : copy.allGuides}</h1>
-        <form action={`/${locale}/busca`} className="large-search">
-          <input name="q" defaultValue={query} placeholder={copy.searchPlaceholder} />
-          <button type="submit">{copy.searchButton}</button>
-        </form>
-      </header>
-      <div className="search-results">
-        {articles.length ? (
-          articles.map((article) => {
-            const catName =
-              typeof article.category === 'object' && article.category
-                ? String(article.category.name ?? 'PratiGuide')
-                : 'PratiGuide'
-            const pubDate = formatDateByLocale(article.publishedAt ?? article.createdAt, locale, true)
-            return (
-              <article key={article.id}>
-                <span>
-                  {catName} • {pubDate}
-                </span>
-                <h2>
-                  <a href={`/${locale}/${article.slug}`}>{article.title}</a>
-                </h2>
-                <p>{article.excerpt}</p>
-              </article>
-            )
-          })
-        ) : (
-          <div className="empty-results">
-            <h2>{copy.emptyCategory}</h2>
-            <p>{copy.practicalGuideDesc}</p>
+
+      <div className="site-container nxp-article-split">
+        <div className="nxp-article-main">
+          <div className="nxp-search-panel">
+            <form action={`/${locale}/busca`} className="nxp-search-box">
+              <input
+                name="q"
+                defaultValue={query}
+                placeholder={copy.searchPlaceholder}
+                aria-label={copy.searchButton}
+              />
+              {categoryFilter ? <input type="hidden" name="category" value={categoryFilter} /> : null}
+              <button type="submit">{copy.searchButton}</button>
+            </form>
+
+            <div className="nxp-filter-chips" aria-label={copy.categories}>
+              <a
+                className={`nxp-filter-chip${!categoryFilter ? ' active' : ''}`}
+                href={`/${locale}/busca${query ? `?q=${encodeURIComponent(query)}` : ''}`}
+              >
+                {allChipLabel}
+              </a>
+              {categoriesResult.docs
+                .filter((c) => Boolean(c.slug && c.name))
+                .map((cat) => {
+                  const slug = String(cat.slug)
+                  const active =
+                    categoryFilter === slug.toLowerCase() ||
+                    categoryFilter === String(cat.name).toLowerCase()
+                  const qs = new URLSearchParams()
+                  if (query) qs.set('q', query)
+                  qs.set('category', slug)
+                  return (
+                    <a
+                      className={`nxp-filter-chip${active ? ' active' : ''}`}
+                      href={`/${locale}/busca?${qs.toString()}`}
+                      key={slug}
+                    >
+                      {getShortCategoryLabel(slug, String(cat.name), locale)}
+                    </a>
+                  )
+                })}
+            </div>
+
+            <p className="nxp-search-count">{copy.articleCount(totalDocs)}</p>
           </div>
-        )}
+
+          {cards.length ? (
+            <>
+              <div className="nxp-box-grid">
+                {cards.map((card) => (
+                  <article className="nxp-box-card" key={card.id}>
+                    <a className="nxp-box-thumb" href={`/${locale}/${card.slug}`}>
+                      <img src={card.image} alt={card.imageAlt} width={520} height={325} />
+                    </a>
+                    <div className="nxp-box-details">
+                      <div className="nxp-box-meta">
+                        <span className="nxp-tag-soft">{card.shortCat}</span>
+                        <span className="nxp-box-author">
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                            <circle cx="12" cy="7" r="4" />
+                          </svg>
+                          {card.author}
+                        </span>
+                      </div>
+                      <h2>
+                        <a href={`/${locale}/${card.slug}`}>{card.title}</a>
+                      </h2>
+                      {card.excerpt ? <p>{card.excerpt}</p> : null}
+                      <a className="nxp-btn-primary nxp-box-cta" href={`/${locale}/${card.slug}`}>
+                        {readMoreLabel}
+                      </a>
+                    </div>
+                  </article>
+                ))}
+              </div>
+
+              <PortalPagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                buildHref={buildPageHref}
+                ariaLabel="Paginação da busca"
+              />
+            </>
+          ) : (
+            <div className="empty-results">
+              <h2>{copy.emptyCategory}</h2>
+              <p>{copy.practicalGuideDesc}</p>
+            </div>
+          )}
+        </div>
+
+        <PortalSidebar locale={locale} source="search" />
       </div>
     </main>
   )

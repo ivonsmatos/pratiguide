@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
+import { MainNavbar } from '@/components/MainNavbar'
 import { formatDateByLocale, getSiteUrl, isLocale, LOCALES, type Locale, uiCopy } from '@/lib/site'
 import '../../globals.css'
 
@@ -220,79 +221,22 @@ export default async function LocaleLayout({
             </div>
           </div>
 
-          {/* Tier 3: Bright Blue Full-Width Main Navbar (#097bed) */}
-          <div className="nxp-navbar">
-            <div className="site-container nxp-navbar-inner">
-              <nav className="nxp-nav" aria-label="Menu principal">
-                <ul className="nxp-nav-list">
-                  <li className="nxp-nav-item">
-                    <a className="nxp-nav-link" href={`/${safeLocale}`}>
-                      {copy.home}
-                    </a>
-                  </li>
-                  <li className="nxp-nav-item has-dropdown">
-                    <a className="nxp-nav-link" href={`/${safeLocale}/busca`}>
-                      {copy.categories}
-                    </a>
-                    <ul className="nxp-dropdown">
-                      {categoriesMenu.map((item) => (
-                        <li key={item.href}>
-                          <a href={item.href}>{item.label}</a>
-                        </li>
-                      ))}
-                    </ul>
-                  </li>
-                  <li className="nxp-nav-item has-dropdown">
-                    <a className="nxp-nav-link" href={`/${safeLocale}/ferramentas`}>
-                      {copy.tools}
-                    </a>
-                    <ul className="nxp-dropdown">
-                      {toolsMenu.map((item) => (
-                        <li key={item.href}>
-                          <a href={item.href}>{item.label}</a>
-                        </li>
-                      ))}
-                    </ul>
-                  </li>
-                  <li className="nxp-nav-item has-dropdown">
-                    <a className="nxp-nav-link" href={`/${safeLocale}/${copy.pages.about}`}>
-                      {safeLocale === 'en' ? 'Pages' : safeLocale === 'es' ? 'Páginas' : 'Páginas'}
-                    </a>
-                    <ul className="nxp-dropdown">
-                      {pagesMenu.map((item) => (
-                        <li key={item.href}>
-                          <a href={item.href}>{item.label}</a>
-                        </li>
-                      ))}
-                    </ul>
-                  </li>
-                  <li className="nxp-nav-item">
-                    <a className="nxp-nav-link" href={`/${safeLocale}/glossario`}>
-                      {copy.glossary}
-                    </a>
-                  </li>
-                  <li className="nxp-nav-item">
-                    <a className="nxp-nav-link" href={`/${safeLocale}/busca`}>
-                      {copy.allGuides}
-                    </a>
-                  </li>
-                </ul>
-              </nav>
-
-              <form className="nxp-menu-search" action={`/${safeLocale}/busca`}>
-                <label className="sr-only" htmlFor="site-search">
-                  {copy.searchButton}
-                </label>
-                <input id="site-search" name="q" placeholder={copy.searchPlaceholder} />
-                <button type="submit" aria-label={copy.searchButton}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
-                    <circle cx="11" cy="11" r="7" />
-                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                  </svg>
-                </button>
-              </form>
-            </div>
-          </div>
+          {/* Tier 3: Bright Blue Full-Width Main Navbar (#097bed) with mobile drawer */}
+          <MainNavbar
+            locale={safeLocale}
+            homeLabel={copy.home}
+            categoriesLabel={copy.categories}
+            toolsLabel={copy.tools}
+            pagesLabel={safeLocale === 'en' ? 'Pages' : 'Páginas'}
+            glossaryLabel={copy.glossary}
+            allGuidesLabel={copy.allGuides}
+            searchPlaceholder={copy.searchPlaceholder}
+            searchButtonLabel={copy.searchButton}
+            aboutHref={`/${safeLocale}/${copy.pages.about}`}
+            categoriesMenu={categoriesMenu}
+            toolsMenu={toolsMenu}
+            pagesMenu={pagesMenu}
+          />
         </header>
 
         {children}

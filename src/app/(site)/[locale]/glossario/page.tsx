@@ -2,6 +2,7 @@ import configPromise from '@payload-config'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getPayload } from 'payload'
+import { PortalSidebar } from '@/components/PortalSidebar'
 import { formatSeoTitle, getSiteUrl } from '@/lib/site'
 
 export const dynamic = 'force-dynamic'
@@ -119,6 +120,31 @@ export default async function GlossaryPage({ params }: Args) {
     depth: 0,
   })
 
+  const mappedTerms = glossary.docs.map((item) => {
+    const displayTerm =
+      safeLocale === 'en' && item.en
+        ? String(item.en)
+        : safeLocale === 'es' && item.es
+          ? String(item.es)
+          : String(item.term)
+    const normalizedFirst = displayTerm
+      .normalize('NFKD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .charAt(0)
+      .toUpperCase()
+    const letter = /[A-Z]/.test(normalizedFirst) ? normalizedFirst : '#'
+    return {
+      id: item.id,
+      anchor: slugifyTerm(String(item.term)),
+      displayTerm,
+      note: item.note ? String(item.note) : '',
+      doNotTranslate: Boolean(item.doNotTranslate),
+      letter,
+    }
+  })
+
+  const lettersPresent = Array.from(new Set(mappedTerms.map((t) => t.letter))).sort()
+
   const jsonLd: Record<string, unknown>[] = [
     {
       '@context': 'https://schema.org',
@@ -127,20 +153,12 @@ export default async function GlossaryPage({ params }: Args) {
       description: copy.description,
       url: canonicalUrl,
       inLanguage: safeLocale,
-      hasDefinedTerm: glossary.docs.map((item) => {
-        const displayTerm =
-          safeLocale === 'en' && item.en
-            ? String(item.en)
-            : safeLocale === 'es' && item.es
-              ? String(item.es)
-              : String(item.term)
-        return {
-          '@type': 'DefinedTerm',
-          name: displayTerm,
-          description: item.note ? String(item.note) : displayTerm,
-          url: `${canonicalUrl}#${slugifyTerm(String(item.term))}`,
-        }
-      }),
+      hasDefinedTerm: mappedTerms.map((item) => ({
+        '@type': 'DefinedTerm',
+        name: item.displayTerm,
+        description: item.note || item.displayTerm,
+        url: `${canonicalUrl}#${item.anchor}`,
+      })),
     },
     {
       '@context': 'https://schema.org',
@@ -163,48 +181,72 @@ export default async function GlossaryPage({ params }: Args) {
   ]
 
   return (
-    <main className="search-page site-container">
+    <main className="nxp-inner-page">
       <script
         dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
         type="application/ld+json"
       />
-      <div className="article-breadcrumbs" aria-label="Breadcrumb">
-        <a href={`/${safeLocale}`}>{copy.home}</a>
-        <span>/</span>
-        <span>{copy.title}</span>
+
+      <div className="nxp-page-title">
+        <div className="site-container">
+          <h1 className="nxp-page-title-heading">{copy.title}</h1>
+          <nav className="nxp-breadcrumb" aria-label="Breadcrumb">
+            <a href={`/${safeLocale}`}>{copy.home}</a>
+            <span>/</span>
+            <span className="current">{copy.title}</span>
+          </nav>
+        </div>
       </div>
-      <header>
-        <span className="section-kicker">{copy.kicker}</span>
-        <h1>{copy.title}</h1>
-        <p className="hub-description">{copy.description}</p>
-      </header>
-      <div className="search-results">
-        {glossary.docs.length ? (
-          glossary.docs.map((item) => {
-            const anchor = slugifyTerm(String(item.term))
-            const displayTerm =
-              safeLocale === 'en' && item.en
-                ? String(item.en)
-                : safeLocale === 'es' && item.es
-                  ? String(item.es)
-                  : String(item.term)
-            return (
-              <article id={anchor} key={item.id}>
-                {item.doNotTranslate ? <span>{copy.doNotTranslate}</span> : null}
-                <h2>{displayTerm}</h2>
-                {item.note ? <p>{String(item.note)}</p> : null}
-              </article>
-            )
-          })
-        ) : (
-          <div className="empty-results">
-            <h2>{copy.emptyTitle}</h2>
-            <p>{copy.emptyBody}</p>
-            <p>
-              <a href={`/${safeLocale}/busca`}>{copy.allGuides} →</a>
-            </p>
+
+      <div className="site-container nxp-article-split">
+        <div className="nxp-article-main">
+          <div className="nxp-cat-intro">
+            <p>{copy.description}</p>
           </div>
-        )}
+
+          {lettersPresent.length ? (
+            <nav className="nxp-alpha-bar" aria-label="Índice alfabético">
+              {lettersPresent.map((letter) => (
+                <a href={`#letra-${letter}`} key={letter}>
+                  {letter}
+                </a>
+              ))}
+            </nav>
+          ) : null}
+
+          {mappedTerms.length ? (
+            <div className="nxp-glossary-groups">
+              {lettersPresent.map((letter) => (
+                <section className="nxp-glossary-group" id={`letra-${letter}`} key={`grp-${letter}`}>
+                  <h2 className="nxp-glossary-letter">{letter}</h2>
+                  <div className="nxp-glossary-grid">
+                    {mappedTerms
+                      .filter((t) => t.letter === letter)
+                      .map((item) => (
+                        <article className="nxp-glossary-card" id={item.anchor} key={item.id}>
+                          {item.doNotTranslate ? (
+                            <span className="nxp-tag-soft">{copy.doNotTranslate}</span>
+                          ) : null}
+                          <h3>{item.displayTerm}</h3>
+                          {item.note ? <p>{item.note}</p> : null}
+                        </article>
+                      ))}
+                  </div>
+                </section>
+              ))}
+            </div>
+          ) : (
+            <div className="empty-results">
+              <h2>{copy.emptyTitle}</h2>
+              <p>{copy.emptyBody}</p>
+              <p>
+                <a href={`/${safeLocale}/busca`}>{copy.allGuides} →</a>
+              </p>
+            </div>
+          )}
+        </div>
+
+        <PortalSidebar locale={safeLocale} source="glossary" />
       </div>
     </main>
   )

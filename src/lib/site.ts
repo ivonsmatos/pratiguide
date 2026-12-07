@@ -108,6 +108,30 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/bees-rational-hive-box.jpg',
     alt: 'Abelhas nativas uruçu sobre discos de cria internos em caixa racional para abelhas nativas de madeira',
   },
+  'raid-0-1-5-6-e-10-explicado-qual-protege-seus-arquivos-de-verdade': {
+    src: '/images/covers/homelab-media-photos.jpg',
+    alt: 'Servidor doméstico com armazenamento redundante e discos configurados para RAID no homelab',
+  },
+  'coordenador-zigbee-como-escolher-e-posicionar-para-a-rede-nao-falhar': {
+    src: '/images/covers/smarthome-ha-setup.jpg',
+    alt: 'Placa e adaptador local posicionados longe de interferência USB para coordenador Zigbee estável',
+  },
+  'golpe-do-pix-os-roteiros-mais-usados-e-como-interromper-a-conversa': {
+    src: '/images/covers/security-scam-privacy.jpg',
+    alt: 'Smartphone protegido e verificação consciente de transações para evitar o golpe do Pix',
+  },
+  'familysearch-gratuito-busca-de-registros-sem-cair-em-homonimos': {
+    src: '/images/covers/genealogy-archives.jpg',
+    alt: 'Livros históricos digitalizados e arquivos civis para pesquisa segura no FamilySearch sem homônimos',
+  },
+  'chuveiro-que-nao-esquenta-ou-desarma-resistencia-fiacao-e-disjuntor': {
+    src: '/images/covers/repair-electrical.jpg',
+    alt: 'Ferramentas isoladas e multímetro para diagnóstico seguro de chuveiro, resistência e disjuntor',
+  },
+  'onde-instalar-o-meliponario-sol-sombra-vento-agua-e-distancia-de': {
+    src: '/images/covers/bees-honey-flowers.jpg',
+    alt: 'Flores nativas e ambiente sombreado e equilibrado para instalar o meliponário com abelhas sem ferrão',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)

@@ -1,0 +1,307 @@
+import configPromise from '@payload-config'
+import { getPayload } from 'payload'
+import { PortalTabsWidget, type TabPostItem } from '@/components/PortalTabsWidget'
+import {
+  EDITORIAL_FEATURED_SLUGS,
+  formatDateByLocale,
+  getCoverForArticle,
+  getNicheCoverPool,
+  getShortCategoryLabel,
+  type Locale,
+  uiCopy,
+} from '@/lib/site'
+
+type Props = {
+  locale: Locale
+  source: string
+  excludeArticleId?: string | number
+  excludeHeroImage?: string
+  highlightCategoryId?: string | number
+  highlightCategoryName?: string
+  highlightCategoryHref?: string
+  compact?: boolean
+  hideToolsPromo?: boolean
+  hideNewsletter?: boolean
+}
+
+function dedupeImages<T extends { image: string; imageAlt: string; categorySlug?: string; title: string }>(
+  list: T[],
+  excludeImage?: string,
+): T[] {
+  const used = new Set<string>(excludeImage ? [excludeImage] : [])
+  return list.map((item) => {
+    if (!used.has(item.image)) {
+      used.add(item.image)
+      return item
+    }
+    const pool = getNicheCoverPool(item.categorySlug)
+    const alt = pool.find((c) => !used.has(c.src))
+    if (alt) {
+      used.add(alt.src)
+      return { ...item, image: alt.src, imageAlt: `${alt.alt} no guia ${item.title}` }
+    }
+    return item
+  })
+}
+
+export async function PortalSidebar({
+  locale,
+  source,
+  excludeArticleId,
+  excludeHeroImage,
+  highlightCategoryId,
+  highlightCategoryName,
+  highlightCategoryHref,
+  compact = false,
+  hideToolsPromo = false,
+  hideNewsletter = false,
+}: Props) {
+  const copy = uiCopy[locale]
+  const payload = await getPayload({ config: configPromise })
+
+  const [categoriesRes, recentRes, featuredRes, highlightRes] = await Promise.all([
+    payload.find({
+      collection: 'categories',
+      locale,
+      limit: 12,
+      sort: 'order',
+      depth: 0,
+    }),
+    payload.find({
+      collection: 'articles',
+      locale,
+      where: excludeArticleId
+        ? { and: [{ _status: { equals: 'published' } }, { id: { not_equals: excludeArticleId } }] }
+        : { _status: { equals: 'published' } },
+      depth: 1,
+      limit: 8,
+      sort: '-publishedAt',
+    }),
+    payload.find({
+      collection: 'articles',
+      locale,
+      where: {
+        and: [
+          { _status: { equals: 'published' } },
+          { slug: { in: EDITORIAL_FEATURED_SLUGS.slice(0, 12) } },
+          ...(excludeArticleId ? [{ id: { not_equals: excludeArticleId } }] : []),
+        ],
+      },
+      depth: 1,
+      limit: 12,
+    }),
+    highlightCategoryId
+      ? payload.find({
+          collection: 'articles',
+          locale,
+          where: {
+            and: [
+              { category: { equals: highlightCategoryId } },
+              { _status: { equals: 'published' } },
+              ...(excludeArticleId ? [{ id: { not_equals: excludeArticleId } }] : []),
+            ],
+          },
+          depth: 1,
+          limit: 12,
+          sort: '-publishedAt',
+        })
+      : Promise.resolve({ docs: [] }),
+  ])
+
+  const mapDoc = (doc: (typeof recentRes.docs)[number]) => {
+    const cObj = typeof doc.category === 'object' && doc.category ? doc.category : null
+    const cSlug = cObj?.slug ? String(cObj.slug) : undefined
+    const cName = cObj?.name ? String(cObj.name) : 'PratiGuide'
+    const cover = getCoverForArticle({
+      title: doc.title,
+      slug: doc.slug,
+      categorySlug: cSlug,
+      categoryName: cName,
+      locale,
+    })
+    const img =
+      typeof doc.heroImage === 'object' && doc.heroImage?.url ? String(doc.heroImage.url) : cover.src
+    return {
+      slug: String(doc.slug ?? doc.id),
+      title: String(doc.title ?? ''),
+      categorySlug: cSlug,
+      date: formatDateByLocale(doc.publishedAt ?? doc.createdAt, locale, true),
+      image: img,
+      imageAlt: cover.alt,
+      href: `/${locale}/${String(doc.slug ?? doc.id)}`,
+    }
+  }
+
+  const categoryTiles = categoriesRes.docs
+    .filter((c) => Boolean(c.slug && c.name))
+    .slice(0, 6)
+    .map((c) => {
+      const slug = String(c.slug)
+      const pool = getNicheCoverPool(slug)
+      return {
+        slug,
+        name: String(c.name),
+        shortName: getShortCategoryLabel(slug, String(c.name), locale),
+        href: `/${locale}/${slug}`,
+        image: pool[0].src,
+      }
+    })
+
+  const featuredRank = new Map(EDITORIAL_FEATURED_SLUGS.map((slug, idx) => [slug, idx]))
+  const featuredMapped = featuredRes.docs
+    .filter((d) => Boolean(d.title && d.slug))
+    .sort((a, b) => (featuredRank.get(String(a.slug)) ?? 999) - (featuredRank.get(String(b.slug)) ?? 999))
+    .map(mapDoc)
+
+  const recentMapped = dedupeImages(
+    recentRes.docs.filter((d) => Boolean(d.title && d.slug)).slice(0, 4).map(mapDoc),
+  )
+
+  const popularMapped = dedupeImages(
+    (featuredMapped.length >= 4 ? featuredMapped : recentMapped).slice(0, 4),
+  )
+
+  const overlaySource =
+    highlightRes.docs.length >= 3
+      ? highlightRes.docs.filter((d) => Boolean(d.title && d.slug)).slice(3, 6).length === 3
+        ? highlightRes.docs.filter((d) => Boolean(d.title && d.slug)).slice(3, 6).map(mapDoc)
+        : highlightRes.docs.filter((d) => Boolean(d.title && d.slug)).slice(0, 3).map(mapDoc)
+      : featuredMapped.slice(4, 7).length === 3
+        ? featuredMapped.slice(4, 7)
+        : recentMapped.slice(0, 3)
+
+  const overlayCards = dedupeImages(overlaySource, excludeHeroImage)
+
+  const overlayHeading =
+    highlightCategoryName ?? (locale === 'en' ? 'Featured guides' : locale === 'es' ? 'Guías destacadas' : 'Guias em foco')
+  const overlayHref = highlightCategoryHref ?? `/${locale}/busca`
+
+  const toTabItem = (item: (typeof recentMapped)[number]): TabPostItem => ({
+    slug: item.slug,
+    title: item.title,
+    date: item.date,
+    image: item.image,
+    imageAlt: item.imageAlt,
+    href: item.href,
+  })
+
+  return (
+    <aside className="nxp-sidebar">
+      {/* 1. Category 2x3 Photo Tiles */}
+      <section className="nxp-sidebar-widget">
+        <div className="nxp-widget-head">
+          <h2>{copy.categories}</h2>
+        </div>
+        <div className="nxp-cat-tiles">
+          {categoryTiles.map((tile) => (
+            <a className="nxp-cat-tile" href={tile.href} key={`sb-cat-${tile.slug}`}>
+              <img src={tile.image} alt={tile.name} width={240} height={160} />
+              <span className="nxp-cat-pill">{tile.shortName}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      {/* 2. Compact Tools Promo Card */}
+      {!compact && !hideToolsPromo ? (
+        <section className="nxp-sidebar-widget">
+          <a className="nxp-side-promo nxp-side-promo-flush" href={`/${locale}/ferramentas`}>
+            <span className="nxp-tag tag-blue">{copy.tools}</span>
+            <h3>
+              {locale === 'en'
+                ? 'Free interactive calculators & checklists'
+                : locale === 'es'
+                  ? 'Calculadoras y checklists gratuitos'
+                  : 'Calculadoras e checklists gratuitos'}
+            </h3>
+            <p>
+              {locale === 'en'
+                ? 'NAS/RAID capacity, Zigbee matrix and security checklist with zero signup.'
+                : locale === 'es'
+                  ? 'Capacidad NAS/RAID, matriz Zigbee y checklist de seguridad sin registro.'
+                  : 'Calcule NAS/RAID, compare sensores Zigbee e monte seu checklist de segurança.'}
+            </p>
+            <span className="nxp-side-promo-cta">{copy.tools} →</span>
+          </a>
+        </section>
+      ) : null}
+
+      {/* 3. 3 Stacked Mini Overlay Cards */}
+      {!compact && overlayCards.length ? (
+        <section className="nxp-sidebar-widget">
+          <div className="nxp-widget-head">
+            <h2>{overlayHeading}</h2>
+            <a href={overlayHref}>{copy.allGuides}</a>
+          </div>
+          <div className="nxp-mini-overlay-stack">
+            {overlayCards.map((post) => (
+              <article className="nxp-overlay-card nxp-overlay-mini" key={`sb-ov-${post.slug}`}>
+                <a className="nxp-overlay-link" href={post.href}>
+                  <img src={post.image} alt={post.imageAlt} width={400} height={240} />
+                  <div className="nxp-overlay-body">
+                    <div className="nxp-meta nxp-meta-light">
+                      <span>
+                        <svg
+                          width="13"
+                          height="13"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.2"
+                          aria-hidden="true"
+                        >
+                          <circle cx="12" cy="12" r="9" />
+                          <polyline points="12 7 12 12 15.5 14" />
+                        </svg>{' '}
+                        {post.date}
+                      </span>
+                    </div>
+                    <h3>{post.title}</h3>
+                  </div>
+                </a>
+              </article>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {/* 4. Interactive Tabbed Recent / Popular Widget */}
+      {!compact && recentMapped.length ? (
+        <section className="nxp-sidebar-widget">
+          <PortalTabsWidget
+            recentLabel={copy.recent}
+            popularLabel={copy.popular}
+            recentItems={recentMapped.map(toTabItem)}
+            popularItems={popularMapped.map(toTabItem)}
+          />
+        </section>
+      ) : null}
+
+      {/* 5. Signature Blue Newsletter Card (#097bed) */}
+      {!hideNewsletter ? (
+        <section className="nxp-sidebar-widget">
+          <div className="nxp-newsletter-card">
+            <h2>{copy.newsletter}</h2>
+            <p>{copy.newsletterDesc}</p>
+            <form action="/api/newsletter" method="post">
+              <input name="locale" type="hidden" value={locale} />
+              <input name="source" type="hidden" value={source} />
+              <input name="company" type="text" className="sr-only" tabIndex={-1} autoComplete="off" />
+              <label className="sr-only" htmlFor={`sb-nl-${source}`}>
+                Email
+              </label>
+              <input
+                id={`sb-nl-${source}`}
+                name="email"
+                type="email"
+                placeholder={copy.newsletterInputPlaceholder}
+                required
+              />
+              <button type="submit">{copy.newsletterSubmit}</button>
+            </form>
+          </div>
+        </section>
+      ) : null}
+    </aside>
+  )
+}

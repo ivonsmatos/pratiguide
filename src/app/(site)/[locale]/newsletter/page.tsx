@@ -1,6 +1,9 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { PortalSidebar } from '@/components/PortalSidebar'
 import { formatSeoTitle, getSiteUrl, isLocale, type Locale, uiCopy } from '@/lib/site'
+
+export const dynamic = 'force-dynamic'
 
 type Args = {
   params: Promise<{ locale: string }>
@@ -61,42 +64,56 @@ export default async function NewsletterPage({ params, searchParams }: Args) {
   const notice = status ? messages[locale][status] : undefined
 
   return (
-    <main className="search-page site-container">
-      <div className="article-breadcrumbs" aria-label="Breadcrumb">
-        <a href={`/${locale}`}>{copy.home}</a>
-        <span>/</span>
-        <span>{copy.newsletter}</span>
+    <main className="nxp-inner-page">
+      <div className="nxp-page-title">
+        <div className="site-container">
+          <h1 className="nxp-page-title-heading">{copy.newsletterTitle}</h1>
+          <nav className="nxp-breadcrumb" aria-label="Breadcrumb">
+            <a href={`/${locale}`}>{copy.home}</a>
+            <span>/</span>
+            <span className="current">{copy.newsletter}</span>
+          </nav>
+        </div>
       </div>
-      <header>
-        <span className="section-kicker">{copy.newsletter}</span>
-        <h1>{copy.newsletterTitle}</h1>
-        <p className="hub-description">{copy.newsletterSub}</p>
-      </header>
 
-      {notice ? (
-        <p className={`callout ${status === 'invalid' || status === 'invalid-token' ? 'callout-warning' : 'callout-tip'}`}>
-          {notice}
-        </p>
-      ) : null}
+      <div className="site-container nxp-article-split">
+        <div className="nxp-article-main">
+          {notice ? (
+            <p className={`callout ${status === 'invalid' || status === 'invalid-token' ? 'callout-warning' : 'callout-tip'}`} style={{ marginBottom: 24 }}>
+              {notice}
+            </p>
+          ) : null}
 
-      <section className="contact-box">
-        <h2>{copy.newsletterHero}</h2>
-        <p>{copy.newsletterDesc}</p>
-        <form action="/api/newsletter" method="post" className="contact-form">
-          <input type="hidden" name="locale" value={locale} />
-          <input type="hidden" name="source" value="newsletter-page" />
-          <input type="text" name="company" className="sr-only" tabIndex={-1} autoComplete="off" />
-          <label>
-            <span>E-mail</span>
-            <input type="email" name="email" placeholder={copy.newsletterInputPlaceholder} required />
-          </label>
-          <button type="submit">{copy.newsletterSubmit}</button>
-        </form>
-        <p className="tool-note">
-          Confirmação dupla obrigatória (double opt-in) e cancelamento em um clique. Leia a{' '}
-          <a href={`/${locale}/${copy.pages.privacy}`}>{copy.privacy}</a>.
-        </p>
-      </section>
+          <section className="nxp-newsletter-hero">
+            <span className="nxp-banner-kicker">{copy.newsletter.toUpperCase()}</span>
+            <h2>{copy.newsletterHero}</h2>
+            <p>{copy.newsletterSub}</p>
+            <p>{copy.newsletterDesc}</p>
+            <form action="/api/newsletter" method="post" className="nxp-newsletter-hero-form">
+              <input type="hidden" name="locale" value={locale} />
+              <input type="hidden" name="source" value="newsletter-page" />
+              <input type="text" name="company" className="sr-only" tabIndex={-1} autoComplete="off" />
+              <label className="sr-only" htmlFor="nl-page-email">
+                E-mail
+              </label>
+              <input
+                id="nl-page-email"
+                type="email"
+                name="email"
+                placeholder={copy.newsletterInputPlaceholder}
+                required
+              />
+              <button type="submit">{copy.newsletterSubmit}</button>
+            </form>
+            <p className="nxp-newsletter-legal">
+              Confirmação dupla obrigatória (double opt-in) e cancelamento em um clique. Leia a{' '}
+              <a href={`/${locale}/${copy.pages.privacy}`}>{copy.privacy}</a>.
+            </p>
+          </section>
+        </div>
+
+        <PortalSidebar locale={locale} source="newsletter-landing" compact hideNewsletter />
+      </div>
     </main>
   )
 }

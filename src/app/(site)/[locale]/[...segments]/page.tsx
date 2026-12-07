@@ -5,6 +5,8 @@ import { getPayload } from 'payload'
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import { ArticleContent } from '@/components/ArticleContent'
 import { ContactForm } from '@/components/ContactForm'
+import { PortalPagination } from '@/components/PortalPagination'
+import { PortalSidebar } from '@/components/PortalSidebar'
 import {
   EDITORIAL_FEATURED_SLUGS,
   formatDateByLocale,
@@ -33,7 +35,7 @@ function safeJsonLd(value: unknown) {
 
 type Args = {
   params: Promise<{ locale: string; segments: string[] }>
-  searchParams?: Promise<{ sent?: string; error?: string }>
+  searchParams?: Promise<{ sent?: string; error?: string; page?: string }>
 }
 
 async function resolveRoute(params: Awaited<Args['params']>) {
@@ -139,7 +141,7 @@ async function resolveRoute(params: Awaited<Args['params']>) {
         where: {
           and: [{ category: { equals: category.id } }, { _status: { equals: 'published' } }],
         },
-        depth: 0,
+        depth: 1,
         limit: 200,
         sort: '-publishedAt',
       })
@@ -308,49 +310,78 @@ export default async function DynamicSegmentPage({ params, searchParams }: Args)
     ]
 
     return (
-      <main className="search-page site-container">
+      <main className="nxp-inner-page">
         <script dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} type="application/ld+json" />
-        <div className="article-breadcrumbs" aria-label="Breadcrumb">
-          <a href={`/${route.locale}`}>{copy.home}</a>
-          <span>/</span>
-          <span>{route.page.title}</span>
+
+        <div className="nxp-page-title">
+          <div className="site-container">
+            <h1 className="nxp-page-title-heading">{route.page.title}</h1>
+            <nav className="nxp-breadcrumb" aria-label="Breadcrumb">
+              <a href={`/${route.locale}`}>{copy.home}</a>
+              <span>/</span>
+              <span className="current">{route.page.title}</span>
+            </nav>
+          </div>
         </div>
-        <article className="institutional-article">
-          <header>
-            <span className="section-kicker">{copy.institutional}</span>
-            <h1>{route.page.title}</h1>
-          </header>
-          {route.page.answer?.directAnswer ? (
-            <section className="direct-answer" aria-label={copy.directAnswer}>
-              <span className="section-kicker">{copy.directAnswer}</span>
-              <p>{route.page.answer.directAnswer}</p>
-            </section>
-          ) : null}
-          {route.page.body && typeof route.page.body === 'object' ? (
-            <div className="article-content">
-              <div className="prose">
-                <RichText
-                  data={route.page.body as Parameters<typeof RichText>[0]['data']}
-                  disableContainer
-                />
+
+        <div className="site-container nxp-article-split">
+          <article className="nxp-article-main">
+            {isAbout ? (
+              <section className="nxp-author-profile">
+                <div className="nxp-author-profile-badge" aria-hidden="true">
+                  PG
+                </div>
+                <div className="nxp-author-profile-copy">
+                  <h2>PratiGuide Editorial</h2>
+                  <p className="nxp-author-profile-url">pratiguide.com</p>
+                  <p>{copy.footerTagline}</p>
+                  <div className="nxp-author-profile-links">
+                    <a href={`/${route.locale}/${copy.pages.howWeWork}`}>{copy.howWeWork}</a>
+                    <a href={`/${route.locale}/${copy.pages.editorialPolicy}`}>{copy.editorialPolicy}</a>
+                    <a href={`/${route.locale}/${copy.pages.contact}`}>{copy.contact}</a>
+                  </div>
+                </div>
+              </section>
+            ) : null}
+
+            {route.page.answer?.directAnswer ? (
+              <section className="direct-answer" aria-label={copy.directAnswer}>
+                <span className="section-kicker">{copy.directAnswer}</span>
+                <p>{route.page.answer.directAnswer}</p>
+              </section>
+            ) : null}
+
+            {route.page.body && typeof route.page.body === 'object' ? (
+              <div className="article-content">
+                <div className="prose">
+                  <RichText
+                    data={route.page.body as Parameters<typeof RichText>[0]['data']}
+                    disableContainer
+                  />
+                </div>
               </div>
-            </div>
-          ) : null}
-          {isContact ? (
-            <ContactForm
-              locale={route.locale}
-              sent={query.sent === '1'}
-              hasError={query.error === '1'}
-            />
-          ) : null}
-        </article>
+            ) : null}
+
+            {isContact ? (
+              <ContactForm
+                locale={route.locale}
+                sent={query.sent === '1'}
+                hasError={query.error === '1'}
+              />
+            ) : null}
+          </article>
+
+          <PortalSidebar locale={route.locale} source={`page:${route.slug}`} />
+        </div>
       </main>
     )
   }
 
   if (route.kind === 'category') {
+    const query = searchParams ? await searchParams : {}
     const canonicalUrl = `${base}/${route.locale}/${route.slug}`
     const categoryName = String(route.category.name)
+    const shortCategory = getShortCategoryLabel(route.slug, categoryName, route.locale)
     const categoryDescription =
       route.category.description ??
       `Guias práticos de ${categoryName.toLowerCase()} com passo a passo, critérios claros e fontes oficiais.`
@@ -387,46 +418,179 @@ export default async function DynamicSegmentPage({ params, searchParams }: Args)
       })
     }
 
-    return (
-      <main className="search-page site-container">
-        <script dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} type="application/ld+json" />
-        <div className="article-breadcrumbs" aria-label="Breadcrumb">
-          <a href={`/${route.locale}`}>{copy.home}</a>
-          <span>/</span>
-          <span>{categoryName}</span>
-        </div>
-        <header>
-          <span className="section-kicker">{copy.categoryKicker}</span>
-          <h1>{categoryName}</h1>
-          <p className="hub-description">{categoryDescription}</p>
-          <div className="hub-meta">
-            <span>{copy.articleCount(route.articles.length)}</span>
-            <a href={`/${route.locale}/glossario`}>{copy.glossary} →</a>
-            <a href={`/${route.locale}/ferramentas`}>{copy.tools} →</a>
-            <a href={`/${route.locale}/busca`}>{copy.allGuides} →</a>
+    const pageSize = 12
+    const totalDocs = route.articles.length
+    const totalPages = Math.max(1, Math.ceil(totalDocs / pageSize))
+    const currentPage = Math.min(
+      Math.max(1, Number.parseInt(query.page ?? '1', 10) || 1),
+      totalPages,
+    )
+    const startIdx = (currentPage - 1) * pageSize
+    const pageSlice = route.articles.slice(startIdx, startIdx + pageSize)
+
+    const nichePool = getNicheCoverPool(route.slug)
+
+    // Keep covers strictly on-topic within this category's own pool and guarantee
+    // zero repeated covers within any 3-card horizontal row.
+    const rowUsed = new Set<string>()
+    const cards = pageSlice.map((article, idx) => {
+      if (idx % 3 === 0) rowUsed.clear()
+      const cover = getCoverForArticle({
+        title: article.title,
+        slug: article.slug,
+        categorySlug: route.slug,
+        categoryName,
+        locale: route.locale,
+      })
+      let img =
+        typeof article.heroImage === 'object' && article.heroImage?.url
+          ? String(article.heroImage.url)
+          : cover.src
+      let alt = cover.alt
+
+      if (rowUsed.has(img)) {
+        const startOffset = (startIdx + idx) % nichePool.length
+        const rotated = [...nichePool.slice(startOffset), ...nichePool.slice(0, startOffset)]
+        const pick = rotated.find((c) => !rowUsed.has(c.src))
+        if (pick) {
+          img = pick.src
+          alt = `${pick.alt} no guia ${String(article.title ?? '')}`
+        }
+      }
+      rowUsed.add(img)
+
+      const authorObj =
+        typeof article.author === 'object' && article.author ? article.author : null
+      return {
+        id: article.id,
+        slug: String(article.slug),
+        title: String(article.title ?? ''),
+        excerpt: String(article.excerpt ?? ''),
+        author: authorObj?.name ? String(authorObj.name) : copy.authorTeam,
+        date: formatDateByLocale(article.publishedAt ?? article.createdAt, route.locale, true),
+        image: img,
+        imageAlt: alt,
+      }
+    })
+
+    const topRowCards = cards.slice(0, 6)
+    const bottomRowCards = cards.slice(6)
+    const readMoreLabel =
+      route.locale === 'en' ? 'Read more' : route.locale === 'es' ? 'Leer guía' : 'Ler guia'
+    const promoKicker =
+      route.locale === 'en'
+        ? 'FREE PRACTICAL TOOLS'
+        : route.locale === 'es'
+          ? 'HERRAMIENTAS GRATUITAS'
+          : 'FERRAMENTAS GRATUITAS DO PORTAL'
+    const promoTitle =
+      route.locale === 'en'
+        ? 'Calculate NAS/RAID capacity, compare Zigbee devices and generate your security checklist'
+        : route.locale === 'es'
+          ? 'Calcula capacidad NAS/RAID, compara dispositivos Zigbee y genera tu checklist de seguridad'
+          : 'Calcule NAS/RAID, compare sensores Zigbee e gere seu checklist de segurança sem cadastro'
+    const promoCta =
+      route.locale === 'en'
+        ? 'Open tools'
+        : route.locale === 'es'
+          ? 'Abrir herramientas'
+          : 'Abrir ferramentas'
+
+    const renderBoxCard = (card: (typeof cards)[number]) => (
+      <article className="nxp-box-card" key={card.id}>
+        <a className="nxp-box-thumb" href={`/${route.locale}/${card.slug}`}>
+          <img src={card.image} alt={card.imageAlt} width={520} height={325} />
+        </a>
+        <div className="nxp-box-details">
+          <div className="nxp-box-meta">
+            <span className="nxp-tag-soft">{shortCategory}</span>
+            <span className="nxp-box-author">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
+              {card.author}
+            </span>
           </div>
-        </header>
-        <div className="search-results">
-          {route.articles.length ? (
-            route.articles.map((article) => (
-              <article key={article.id}>
-                <span>
-                  {categoryName} • {formatDateByLocale(article.publishedAt ?? article.createdAt, route.locale, true)}
-                </span>
-                <h2>
-                  <a href={`/${route.locale}/${article.slug}`}>{article.title}</a>
-                </h2>
-                {article.excerpt ? <p>{article.excerpt}</p> : null}
-              </article>
-            ))
-          ) : (
-            <div className="empty-results">
-              <h2>{copy.emptyCategory}</h2>
-              <p>
-                <a href={`/${route.locale}/busca`}>{copy.allGuides}</a>
-              </p>
+          <h2>
+            <a href={`/${route.locale}/${card.slug}`}>{card.title}</a>
+          </h2>
+          {card.excerpt ? <p>{card.excerpt}</p> : null}
+          <a className="nxp-btn-primary nxp-box-cta" href={`/${route.locale}/${card.slug}`}>
+            {readMoreLabel}
+          </a>
+        </div>
+      </article>
+    )
+
+    return (
+      <main className="nxp-inner-page">
+        <script dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} type="application/ld+json" />
+
+        {/* NextPage #/cat-page Breadcrumb Bar (#e6f2fd) */}
+        <div className="nxp-page-title">
+          <div className="site-container">
+            <h1 className="nxp-page-title-heading">{categoryName}</h1>
+            <nav className="nxp-breadcrumb" aria-label="Breadcrumb">
+              <a href={`/${route.locale}`}>{copy.home}</a>
+              <span>/</span>
+              <span className="current">{shortCategory}</span>
+            </nav>
+          </div>
+        </div>
+
+        <div className="site-container nxp-article-split">
+          <div className="nxp-article-main">
+            <div className="nxp-cat-intro">
+              <p>{categoryDescription}</p>
+              <div className="nxp-cat-intro-meta">
+                <span>{copy.articleCount(totalDocs)}</span>
+                <a href={`/${route.locale}/glossario`}>{copy.glossary} →</a>
+                <a href={`/${route.locale}/ferramentas`}>{copy.tools} →</a>
+              </div>
             </div>
-          )}
+
+            {cards.length ? (
+              <>
+                <div className="nxp-box-grid">{topRowCards.map(renderBoxCard)}</div>
+
+                {bottomRowCards.length ? (
+                  <>
+                    <a className="nxp-inline-banner" href={`/${route.locale}/ferramentas`}>
+                      <div>
+                        <span className="nxp-banner-kicker">{promoKicker}</span>
+                        <strong>{promoTitle}</strong>
+                      </div>
+                      <span className="nxp-banner-cta">{promoCta} →</span>
+                    </a>
+                    <div className="nxp-box-grid">{bottomRowCards.map(renderBoxCard)}</div>
+                  </>
+                ) : null}
+
+                <PortalPagination
+                  currentPage={currentPage}
+                  totalPages={totalPages}
+                  buildHref={(p) => `/${route.locale}/${route.slug}?page=${p}`}
+                  ariaLabel={`Paginação de ${categoryName}`}
+                />
+              </>
+            ) : (
+              <div className="empty-results">
+                <h2>{copy.emptyCategory}</h2>
+                <p>
+                  <a href={`/${route.locale}/busca`}>{copy.allGuides}</a>
+                </p>
+              </div>
+            )}
+          </div>
+
+          <PortalSidebar
+            locale={route.locale}
+            source={`category:${route.slug}`}
+            highlightCategoryId={route.category.id}
+            highlightCategoryName={shortCategory}
+            highlightCategoryHref={`/${route.locale}/${route.slug}`}
+          />
         </div>
       </main>
     )
@@ -469,44 +633,25 @@ export default async function DynamicSegmentPage({ params, searchParams }: Args)
   const categoryUrl = `${base}${categoryPath}`
   const absoluteHero = heroImage.startsWith('http') ? heroImage : `${base}${heroImage}`
 
-  const [sameCategoryRes, recentSidebarRes, allCategoriesRes] = await Promise.all([
-    categoryId
-      ? payload.find({
-          collection: 'articles',
-          locale: route.locale,
-          where: {
-            and: [
-              { category: { equals: categoryId } },
-              { _status: { equals: 'published' } },
-              { id: { not_equals: route.article.id } },
-            ],
-          },
-          depth: 1,
-          limit: 20,
-          sort: 'publishedAt',
-        })
-      : Promise.resolve({ docs: [] }),
-    payload.find({
-      collection: 'articles',
-      locale: route.locale,
-      where: {
-        and: [{ _status: { equals: 'published' } }, { id: { not_equals: route.article.id } }],
-      },
-      depth: 1,
-      limit: 6,
-      sort: '-publishedAt',
-    }),
-    payload.find({
-      collection: 'categories',
-      locale: route.locale,
-      limit: 12,
-      sort: 'order',
-      depth: 0,
-    }),
-  ])
+  const sameCategoryRes = categoryId
+    ? await payload.find({
+        collection: 'articles',
+        locale: route.locale,
+        where: {
+          and: [
+            { category: { equals: categoryId } },
+            { _status: { equals: 'published' } },
+            { id: { not_equals: route.article.id } },
+          ],
+        },
+        depth: 1,
+        limit: 20,
+        sort: 'publishedAt',
+      })
+    : { docs: [] }
 
   const featuredSet = new Set(EDITORIAL_FEATURED_SLUGS)
-  const mapCard = (doc: (typeof recentSidebarRes.docs)[number]) => {
+  const mapCard = (doc: (typeof sameCategoryRes.docs)[number]) => {
     const cObj = typeof doc.category === 'object' && doc.category ? doc.category : null
     const cSlug = cObj?.slug ? String(cObj.slug) : categorySlug
     const cName = cObj?.name ? String(cObj.name) : category
@@ -562,26 +707,8 @@ export default async function DynamicSegmentPage({ params, searchParams }: Args)
     .sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured))
 
   const relatedPosts = dedupeCards(sameCatMapped.slice(0, 3), heroImage)
-  const sidebarOverlayPosts = dedupeCards(sameCatMapped.slice(3, 6), heroImage)
   const prevPost = sameCatMapped[0] ?? null
   const nextPost = sameCatMapped[1] ?? null
-  const sidebarRecentPosts = dedupeCards(
-    recentSidebarRes.docs.filter((d) => Boolean(d.title && d.slug)).slice(0, 4).map(mapCard),
-  )
-  const sidebarCategoryTiles = allCategoriesRes.docs
-    .filter((c) => Boolean(c.slug && c.name))
-    .slice(0, 6)
-    .map((c) => {
-      const slug = String(c.slug)
-      const pool = getNicheCoverPool(slug)
-      return {
-        slug,
-        name: String(c.name),
-        shortName: getShortCategoryLabel(slug, String(c.name), route.locale),
-        href: `/${route.locale}/${slug}`,
-        image: pool[0].src,
-      }
-    })
 
   const relatedPills = ['tag-red', 'tag-blue', 'tag-green']
   const relatedHeading =
@@ -874,103 +1001,16 @@ export default async function DynamicSegmentPage({ params, searchParams }: Args)
           ) : null}
         </article>
 
-        {/* Right Sidebar (25% / col-lg-3) matching NextPage #/blog-details */}
-        <aside className="nxp-sidebar">
-          {/* 1. Category 2x3 Photo Tiles */}
-          <section className="nxp-sidebar-widget">
-            <div className="nxp-widget-head">
-              <h2>{copy.categories}</h2>
-            </div>
-            <div className="nxp-cat-tiles">
-              {sidebarCategoryTiles.map((tile) => (
-                <a className="nxp-cat-tile" href={tile.href} key={`sb-cat-${tile.slug}`}>
-                  <img src={tile.image} alt={tile.name} width={240} height={160} />
-                  <span className="nxp-cat-pill">{tile.shortName}</span>
-                </a>
-              ))}
-            </div>
-          </section>
-
-          {/* 2. More from this Category (3 stacked overlay cards) */}
-          {sidebarOverlayPosts.length ? (
-            <section className="nxp-sidebar-widget">
-              <div className="nxp-widget-head">
-                <h2>{shortCategory}</h2>
-                <a href={categoryPath}>{copy.allGuides}</a>
-              </div>
-              <div className="nxp-mini-overlay-stack">
-                {sidebarOverlayPosts.map((post) => (
-                  <article className="nxp-overlay-card nxp-overlay-mini" key={`sb-ov-${post.slug}`}>
-                    <a className="nxp-overlay-link" href={`/${route.locale}/${post.slug}`}>
-                      <img src={post.image} alt={post.imageAlt} width={400} height={240} />
-                      <div className="nxp-overlay-body">
-                        <div className="nxp-meta nxp-meta-light">
-                          <span>
-                            <ClockSvg /> {post.date}
-                          </span>
-                        </div>
-                        <h3>{post.title}</h3>
-                      </div>
-                    </a>
-                  </article>
-                ))}
-              </div>
-            </section>
-          ) : null}
-
-          {/* 3. Tabbed Recent / Popular Widget */}
-          {sidebarRecentPosts.length ? (
-            <section className="nxp-sidebar-widget nxp-tab-widget">
-              <div className="nxp-tab-headers">
-                <span className="active">{copy.recent}</span>
-                <a href={`/${route.locale}/busca`}>{copy.popular}</a>
-              </div>
-              <div className="nxp-compact-list nxp-tab-list">
-                {sidebarRecentPosts.map((post) => (
-                  <article className="nxp-compact-item" key={`sb-rec-${post.slug}`}>
-                    <a className="nxp-compact-thumb" href={`/${route.locale}/${post.slug}`}>
-                      <img src={post.image} alt={post.imageAlt} width={96} height={72} />
-                    </a>
-                    <div className="nxp-compact-copy">
-                      <div className="nxp-meta">
-                        <span>
-                          <ClockSvg /> {post.date}
-                        </span>
-                      </div>
-                      <h3>
-                        <a href={`/${route.locale}/${post.slug}`}>{post.title}</a>
-                      </h3>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </section>
-          ) : null}
-
-          {/* 4. Signature Blue Newsletter Card (#097bed) */}
-          <section className="nxp-sidebar-widget">
-            <div className="nxp-newsletter-card">
-              <h2>{copy.newsletter}</h2>
-              <p>{copy.newsletterDesc}</p>
-              <form action="/api/newsletter" method="post">
-                <input name="locale" type="hidden" value={route.locale} />
-                <input name="source" type="hidden" value={`article:${route.slug}`} />
-                <input name="company" type="text" className="sr-only" tabIndex={-1} autoComplete="off" />
-                <label className="sr-only" htmlFor="sidebar-newsletter-email">
-                  Email
-                </label>
-                <input
-                  id="sidebar-newsletter-email"
-                  name="email"
-                  type="email"
-                  placeholder={copy.newsletterInputPlaceholder}
-                  required
-                />
-                <button type="submit">{copy.newsletterSubmit}</button>
-              </form>
-            </div>
-          </section>
-        </aside>
+        {/* Right Sidebar (25% / col-lg-3) shared across all inner pages */}
+        <PortalSidebar
+          locale={route.locale}
+          source={`article:${route.slug}`}
+          excludeArticleId={route.article.id}
+          excludeHeroImage={heroImage}
+          highlightCategoryId={categoryId}
+          highlightCategoryName={shortCategory}
+          highlightCategoryHref={categoryPath}
+        />
       </div>
     </main>
   )

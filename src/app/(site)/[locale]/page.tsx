@@ -2,6 +2,8 @@ import configPromise from '@payload-config'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getPayload } from 'payload'
+import { PortalPagination } from '@/components/PortalPagination'
+import { PortalTabsWidget } from '@/components/PortalTabsWidget'
 import {
   EDITORIAL_FEATURED_SLUGS,
   formatDateByLocale,
@@ -255,7 +257,8 @@ export default async function HomePage({
     { slug: 'automacao-residencial-local-sem-nuvem', items: pickByCat('automacao-residencial-local-sem-nuvem', 4) },
     { slug: 'seguranca-digital-pratica', items: pickByCat('seguranca-digital-pratica', 4) },
   ]
-  const tabWidgetItems = dedupeCoversInList(recentStoriesAll.slice(0, 5))
+  const tabWidgetRecent = dedupeCoversInList(recentStoriesAll.slice(0, 5))
+  const tabWidgetPopular = dedupeCoversInList(showcasePool.slice(0, 5))
 
   // Section 4: Dark Navy 2x2 showcase + Blue Newsletter Card
   const darkGridStories = dedupeCoversInList([
@@ -571,31 +574,28 @@ export default async function HomePage({
             )
           })}
 
-          {/* 4th Column: Tabbed Recent / Popular Widget */}
-          <aside className="nxp-tab-widget">
-            <div className="nxp-tab-headers">
-              <span className="active">{copy.recent}</span>
-              <a href={`/${safeLocale}/busca`}>{copy.popular}</a>
-            </div>
-            <div className="nxp-compact-list nxp-tab-list">
-              {tabWidgetItems.map((story) => (
-                <article className="nxp-compact-item" key={`tab-${story.slug}`}>
-                  <a className="nxp-compact-thumb" href={storyPath(story)}>
-                    <img src={story.image} alt={story.imageAlt} width={96} height={72} />
-                  </a>
-                  <div className="nxp-compact-copy">
-                    <div className="nxp-meta">
-                      <span>
-                        <ClockIcon /> {story.date}
-                      </span>
-                    </div>
-                    <h3>
-                      <a href={storyPath(story)}>{story.title}</a>
-                    </h3>
-                  </div>
-                </article>
-              ))}
-            </div>
+          {/* 4th Column: Interactive Tabbed Recent / Popular Widget */}
+          <aside>
+            <PortalTabsWidget
+              recentLabel={copy.recent}
+              popularLabel={copy.popular}
+              recentItems={tabWidgetRecent.map((story) => ({
+                slug: story.slug,
+                title: story.title,
+                date: story.date,
+                image: story.image,
+                imageAlt: story.imageAlt,
+                href: storyPath(story),
+              }))}
+              popularItems={tabWidgetPopular.map((story) => ({
+                slug: story.slug,
+                title: story.title,
+                date: story.date,
+                image: story.image,
+                imageAlt: story.imageAlt,
+                href: storyPath(story),
+              }))}
+            />
           </aside>
         </div>
       </section>
@@ -719,34 +719,12 @@ export default async function HomePage({
             ))}
           </div>
 
-          <nav className="pagination-bar" aria-label="Paginação de artigos">
-            {currentPage > 1 ? (
-              <a className="pagination-btn" href={`/${safeLocale}?page=${currentPage - 1}#catalogo`}>
-                ← {safeLocale === 'en' ? 'Previous' : 'Anterior'}
-              </a>
-            ) : (
-              <span className="pagination-btn disabled">
-                ← {safeLocale === 'en' ? 'Previous' : 'Anterior'}
-              </span>
-            )}
-            <span className="pagination-info">
-              {safeLocale === 'en'
-                ? `Page ${currentPage} of ${totalPages}`
-                : `Página ${currentPage} de ${totalPages}`}
-            </span>
-            {currentPage < totalPages ? (
-              <a className="pagination-btn" href={`/${safeLocale}?page=${currentPage + 1}#catalogo`}>
-                {safeLocale === 'en' ? 'Next' : safeLocale === 'es' ? 'Siguiente' : 'Próxima'} →
-              </a>
-            ) : (
-              <span className="pagination-btn disabled">
-                {safeLocale === 'en' ? 'Next' : safeLocale === 'es' ? 'Siguiente' : 'Próxima'} →
-              </span>
-            )}
-            <a className="pagination-all" href={`/${safeLocale}/busca`}>
-              {copy.allGuides} ({totalDocs}) →
-            </a>
-          </nav>
+          <PortalPagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            buildHref={(p) => `/${safeLocale}?page=${p}#catalogo`}
+            ariaLabel="Paginação de artigos"
+          />
         </div>
       </section>
     </main>
