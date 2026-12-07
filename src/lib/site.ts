@@ -156,6 +156,30 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/bees-species-comparison.jpg',
     alt: 'Abelhas nativas sem ferrão saudáveis em potes de cerume para avaliar a primeira colônia',
   },
+  'docker-para-iniciantes-seu-primeiro-container-em-30-minutos': {
+    src: '/images/covers/homelab-minipc-vs-desktop.jpg',
+    alt: 'Mini servidor Linux rodando contêineres leves com Docker Compose no homelab',
+  },
+  'interruptores-ou-lampadas-smart-a-decisao-que-muda-custo-e-praticidade': {
+    src: '/images/covers/smarthome-zigbee-sensors.jpg',
+    alt: 'Dispositivos locais Zigbee para escolher entre interruptores ou lâmpadas smart em casa',
+  },
+  'backup-do-celular-fotos-conversas-e-contatos-antes-de-perder-o': {
+    src: '/images/covers/security-passwords-2fa.jpg',
+    alt: 'Smartphone protegido com cópias de segurança de fotos, conversas, contatos e 2FA',
+  },
+  'imigracao-italiana-no-brasil-navio-hospedaria-e-registro-de': {
+    src: '/images/covers/genealogy-grandparents-interview.jpg',
+    alt: 'Caderno de pesquisa genealógica para rastrear navio, hospedaria e registro de imigrantes italianos',
+  },
+  'pintura-sem-bolha-e-sem-mancha-preparo-da-parede-que-faz-80-do': {
+    src: '/images/covers/repair-tools-home.jpg',
+    alt: 'Ferramentas de preparo e acabamento doméstico para pintura de parede sem bolha nem mancha',
+  },
+  'transferencia-para-a-caixa-nova-passo-a-passo-sem-perder-a-rainha': {
+    src: '/images/covers/bees-rational-hive-box.jpg',
+    alt: 'Discos de cria de abelhas sem ferrão acomodados em caixa racional de madeira após transferência',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)
