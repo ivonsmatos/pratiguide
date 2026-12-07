@@ -3,9 +3,11 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getPayload } from 'payload'
 import {
+  EDITORIAL_FEATURED_SLUGS,
   formatDateByLocale,
   formatSeoTitle,
   getCoverForArticle,
+  getNicheCoverPool,
   getSiteUrl,
   isLocale,
   type Locale,
@@ -24,6 +26,27 @@ type Story = {
   imageAlt: string
   slug: string
   readingTime: string
+}
+
+function dedupeCoversInList(items: Story[], alreadyUsed: Set<string>): Story[] {
+  const used = new Set(alreadyUsed)
+  return items.map((story) => {
+    if (!used.has(story.image)) {
+      used.add(story.image)
+      return story
+    }
+    const pool = getNicheCoverPool(story.categorySlug)
+    const alternative = pool.find((candidate) => !used.has(candidate.src))
+    if (alternative) {
+      used.add(alternative.src)
+      return {
+        ...story,
+        image: alternative.src,
+        imageAlt: `${alternative.alt} no guia ${story.title}`,
+      }
+    }
+    return story
+  })
 }
 
 export async function generateMetadata({
@@ -56,20 +79,42 @@ export async function generateMetadata({
   }
 }
 
-export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
+export default async function HomePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>
+  searchParams?: Promise<{ page?: string }>
+}) {
   const { locale } = await params
   if (!isLocale(locale)) notFound()
   const safeLocale: Locale = locale
   const copy = uiCopy[safeLocale]
+  const resolvedSearch = searchParams ? await searchParams : {}
+  const requestedPage = Math.max(1, Number.parseInt(resolvedSearch.page ?? '1', 10) || 1)
+  const pageSize = 12
   const payload = await getPayload({ config: configPromise })
 
-  const [articlesResult, categoriesResult] = await Promise.all([
+  const [featuredResult, catalogResult, categoriesResult] = await Promise.all([
+    payload.find({
+      collection: 'articles',
+      locale: safeLocale,
+      where: {
+        and: [
+          { _status: { equals: 'published' } },
+          { slug: { in: EDITORIAL_FEATURED_SLUGS } },
+        ],
+      },
+      depth: 1,
+      limit: 30,
+    }),
     payload.find({
       collection: 'articles',
       locale: safeLocale,
       where: { _status: { equals: 'published' } },
       depth: 1,
-      limit: 18,
+      limit: pageSize,
+      page: requestedPage,
       sort: '-publishedAt',
     }),
     payload.find({
@@ -81,40 +126,51 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     }),
   ])
 
-  const stories: Story[] = articlesResult.docs
-    .filter((article) => Boolean(article.title && article.slug))
-    .map((article) => {
-      const catObj = typeof article.category === 'object' && article.category ? article.category : null
-      const categoryName = catObj ? String(catObj.name ?? 'Homelab') : 'Homelab'
-      const categorySlug = catObj?.slug ? String(catObj.slug) : undefined
-      const cover = getCoverForArticle({
-        title: article.title,
-        slug: article.slug,
-        categorySlug,
-        categoryName,
-        locale: safeLocale,
-      })
-      const heroUrl =
-        typeof article.heroImage === 'object' && article.heroImage?.url
-          ? String(article.heroImage.url)
-          : cover.src
-      const heroAlt =
-        typeof article.heroImage === 'object' && article.heroImage?.alt
-          ? String(article.heroImage.alt)
-          : cover.alt
-      const dateSource = article.publishedAt ?? article.createdAt
-      return {
-        title: String(article.title ?? ''),
-        excerpt: String(article.excerpt ?? ''),
-        category: categoryName,
-        categorySlug,
-        date: formatDateByLocale(dateSource, safeLocale, true),
-        image: heroUrl,
-        imageAlt: heroAlt,
-        slug: String(article.slug ?? article.id),
-        readingTime: String(Math.max(6, Math.ceil(String(article.excerpt ?? '').length / 22))),
-      }
+  const toStory = (article: (typeof catalogResult.docs)[number]): Story => {
+    const catObj = typeof article.category === 'object' && article.category ? article.category : null
+    const categoryName = catObj ? String(catObj.name ?? 'Homelab') : 'Homelab'
+    const categorySlug = catObj?.slug ? String(catObj.slug) : undefined
+    const cover = getCoverForArticle({
+      title: article.title,
+      slug: article.slug,
+      categorySlug,
+      categoryName,
+      locale: safeLocale,
     })
+    const heroUrl =
+      typeof article.heroImage === 'object' && article.heroImage?.url
+        ? String(article.heroImage.url)
+        : cover.src
+    const heroAlt =
+      typeof article.heroImage === 'object' && article.heroImage?.alt
+        ? String(article.heroImage.alt)
+        : cover.alt
+    const dateSource = article.publishedAt ?? article.createdAt
+    return {
+      title: String(article.title ?? ''),
+      excerpt: String(article.excerpt ?? ''),
+      category: categoryName,
+      categorySlug,
+      date: formatDateByLocale(dateSource, safeLocale, true),
+      image: heroUrl,
+      imageAlt: heroAlt,
+      slug: String(article.slug ?? article.id),
+      readingTime: String(Math.max(6, Math.ceil(String(article.excerpt ?? '').length / 22))),
+    }
+  }
+
+  // Order featured editorial guides #1..#18 in calendar order so every single one has a unique cover
+  const featuredRank = new Map(EDITORIAL_FEATURED_SLUGS.map((slug, idx) => [slug, idx]))
+  const featuredStories = featuredResult.docs
+    .filter((a) => Boolean(a.title && a.slug))
+    .sort((a, b) => (featuredRank.get(String(a.slug)) ?? 999) - (featuredRank.get(String(b.slug)) ?? 999))
+    .map(toStory)
+
+  const pageStoriesRaw = catalogResult.docs
+    .filter((article) => Boolean(article.title && article.slug))
+    .map(toStory)
+
+  const showcasePool = featuredStories.length >= 17 ? featuredStories : pageStoriesRaw
 
   const categoryList = categoriesResult.docs
     .filter((cat) => Boolean(cat.slug && cat.name))
@@ -124,7 +180,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       href: `/${safeLocale}/${String(cat.slug)}`,
     }))
 
-  if (!stories.length) {
+  if (!showcasePool.length) {
     return (
       <main className="search-page site-container">
         <header>
@@ -136,7 +192,23 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     )
   }
 
-  const lead = stories[0]
+  // Assign non-overlapping stories across all top showcase bands (all 18 flagship guides, 18 unique covers!)
+  const lead = showcasePool[0]
+  const secondaryStories = showcasePool.slice(1, 3)
+  const sidebarStories = showcasePool.slice(3, 8)
+  const trendingStories = showcasePool.slice(8, 12)
+  const featureMain = showcasePool[12] ?? lead
+  const featureList = showcasePool.slice(13, 18)
+  const popularStories = showcasePool.slice(0, 6)
+
+  // Deduplicate covers inside the paginated 12-card editorial grid so no two cards share an image on the same page
+  const editorialStories = dedupeCoversInList(pageStoriesRaw, new Set<string>())
+  const totalDocs = catalogResult.totalDocs
+  const totalPages = Math.max(1, catalogResult.totalPages)
+  const currentPage = Math.min(requestedPage, totalPages)
+  const rangeStart = totalDocs ? (currentPage - 1) * pageSize + 1 : 0
+  const rangeEnd = Math.min(currentPage * pageSize, totalDocs)
+
   const storyPath = (story: Story) => `/${safeLocale}/${story.slug}`
 
   return (
@@ -163,7 +235,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </article>
 
           <div className="secondary-stories">
-            {stories.slice(1, 3).map((story) => (
+            {secondaryStories.map((story) => (
               <article className="secondary-story" key={story.slug}>
                 <img src={story.image} alt={story.imageAlt} width={800} height={450} />
                 <div className="story-shade" />
@@ -185,7 +257,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             <a href={`/${safeLocale}/busca`}>{copy.allGuides}</a>
           </div>
           <div className="latest-list">
-            {stories.slice(0, 5).map((story) => (
+            {sidebarStories.map((story) => (
               <article className="latest-item" key={`latest-${story.slug}`}>
                 <img src={story.image} alt={story.imageAlt} width={90} height={76} />
                 <div>
@@ -220,10 +292,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             <span className="section-kicker">{copy.trending}</span>
             <h2>{copy.trending}</h2>
           </div>
-          <a href={`/${safeLocale}/busca`}>{copy.allGuides} →</a>
+          <a href={`/${safeLocale}/busca`}>{copy.allGuides} ({totalDocs}) →</a>
         </div>
         <div className="trending-grid">
-          {stories.slice(0, 4).map((story, index) => (
+          {trendingStories.map((story, index) => (
             <article className={`trending-card trend-${index + 1}`} key={`trend-${story.slug}`}>
               <a className="trending-image" href={storyPath(story)}>
                 <img src={story.image} alt={story.imageAlt} width={800} height={450} />
@@ -251,23 +323,23 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <div className="site-container feature-layout">
           <div className="feature-main">
             <img
-              src={(stories[3] ?? lead).image}
-              alt={(stories[3] ?? lead).imageAlt}
+              src={featureMain.image}
+              alt={featureMain.imageAlt}
               width={1200}
               height={675}
             />
             <div className="feature-overlay">
-              <span className="story-category">{(stories[3] ?? lead).category}</span>
-              <h2>{(stories[3] ?? lead).title}</h2>
-              <p>{(stories[3] ?? lead).excerpt}</p>
-              <a href={storyPath(stories[3] ?? lead)}>{copy.readGuide} →</a>
+              <span className="story-category">{featureMain.category}</span>
+              <h2>{featureMain.title}</h2>
+              <p>{featureMain.excerpt}</p>
+              <a href={storyPath(featureMain)}>{copy.readGuide} →</a>
             </div>
           </div>
           <div className="feature-list">
             <div className="section-heading inverse">
               <h2>{copy.freshGuides}</h2>
             </div>
-            {stories.slice(4, 8).map((story) => (
+            {featureList.map((story) => (
               <article key={`feature-${story.slug}`}>
                 <img src={story.image} alt={story.imageAlt} width={110} height={86} />
                 <div>
@@ -283,16 +355,19 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </div>
       </section>
 
-      <section className="section-block site-container editorial-layout">
+      <section className="section-block site-container editorial-layout" id="catalogo">
         <div>
           <div className="section-heading">
             <div>
-              <span className="section-kicker">PratiGuide</span>
-              <h2>{copy.freshGuides}</h2>
+              <span className="section-kicker">
+                {copy.articleCount(totalDocs)} ({rangeStart} a {rangeEnd})
+              </span>
+              <h2>{copy.allGuides}</h2>
             </div>
+            <a href={`/${safeLocale}/busca`}>{copy.searchButton} →</a>
           </div>
           <div className="editorial-grid">
-            {stories.slice(6, 12).map((story) => (
+            {editorialStories.map((story) => (
               <article className="editorial-card" key={`editorial-${story.slug}`}>
                 <a className="editorial-image" href={storyPath(story)}>
                   <img src={story.image} alt={story.imageAlt} width={600} height={338} />
@@ -310,6 +385,37 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               </article>
             ))}
           </div>
+
+          <nav className="pagination-bar" aria-label="Paginação de artigos">
+            {currentPage > 1 ? (
+              <a className="pagination-btn" href={`/${safeLocale}?page=${currentPage - 1}#catalogo`}>
+                ← {safeLocale === 'en' ? 'Previous' : safeLocale === 'es' ? 'Anterior' : 'Anterior'}
+              </a>
+            ) : (
+              <span className="pagination-btn disabled">
+                ← {safeLocale === 'en' ? 'Previous' : safeLocale === 'es' ? 'Anterior' : 'Anterior'}
+              </span>
+            )}
+            <span className="pagination-info">
+              {safeLocale === 'en'
+                ? `Page ${currentPage} of ${totalPages}`
+                : safeLocale === 'es'
+                  ? `Página ${currentPage} de ${totalPages}`
+                  : `Página ${currentPage} de ${totalPages}`}
+            </span>
+            {currentPage < totalPages ? (
+              <a className="pagination-btn" href={`/${safeLocale}?page=${currentPage + 1}#catalogo`}>
+                {safeLocale === 'en' ? 'Next' : safeLocale === 'es' ? 'Siguiente' : 'Próxima'} →
+              </a>
+            ) : (
+              <span className="pagination-btn disabled">
+                {safeLocale === 'en' ? 'Next' : safeLocale === 'es' ? 'Siguiente' : 'Próxima'} →
+              </span>
+            )}
+            <a className="pagination-all" href={`/${safeLocale}/busca`}>
+              {copy.allGuides} ({totalDocs}) →
+            </a>
+          </nav>
         </div>
 
         <aside className="editorial-sidebar">
@@ -340,7 +446,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               <span>{copy.popular}</span>
               <span>{copy.recent}</span>
             </div>
-            {stories.slice(0, 4).map((story, index) => (
+            {popularStories.map((story, index) => (
               <article key={`popular-${story.slug}`}>
                 <span>{index + 1}</span>
                 <div>

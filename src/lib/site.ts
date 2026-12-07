@@ -110,6 +110,60 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
   },
 }
 
+export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)
+
+const NICHE_COVER_POOLS: Record<string, CoverInfo[]> = {
+  'homelab-self-hosting-nas': [
+    { src: '/images/covers/homelab-server.jpg', alt: 'Bancada de homelab com mini PC cabeado e serviços locais' },
+    { src: '/images/covers/homelab-minipc-vs-desktop.jpg', alt: 'Mini PC compacto, medidor de energia e desktop reciclado para homelab' },
+    { src: '/images/covers/homelab-nas-raid.jpg', alt: 'Servidor NAS doméstico de quatro baias com cabo Ethernet' },
+    { src: '/images/covers/homelab-media-photos.jpg', alt: 'Servidor doméstico para biblioteca de fotos e mídia local' },
+  ],
+  'automacao-residencial-local-sem-nuvem': [
+    { src: '/images/covers/smarthome-zigbee-sensors.jpg', alt: 'Coordenador Zigbee e sensores residenciais sem nuvem' },
+    { src: '/images/covers/smarthome-ha-setup.jpg', alt: 'Hardware dedicado com porta Ethernet para automação residencial local' },
+    { src: '/images/covers/smarthome-protocols-mesh.jpg', alt: 'Iluminação inteligente conectada em rede mesh local' },
+  ],
+  'seguranca-digital-pratica': [
+    { src: '/images/covers/security-passwords-2fa.jpg', alt: 'Gerenciador de senhas, chave física e proteção familiar' },
+    { src: '/images/covers/security-2fa-keys.jpg', alt: 'Chave física de segurança USB-C e autenticação em duas etapas' },
+    { src: '/images/covers/security-scam-privacy.jpg', alt: 'Proteção prática de smartphone, privacidade e defesa contra golpes' },
+  ],
+  'genealogia-historia-da-familia': [
+    { src: '/images/covers/genealogy-family-tree.jpg', alt: 'Fotografias antigas de família, caderno e pesquisa genealógica' },
+    { src: '/images/covers/genealogy-grandparents-interview.jpg', alt: 'Caderno, caneta e café prontos para registro de memórias da família' },
+    { src: '/images/covers/genealogy-archives.jpg', alt: 'Livros históricos abertos em arquivo para pesquisa documental' },
+  ],
+  'reparo-domestico-manutencao-da-casa': [
+    { src: '/images/covers/repair-plumbing.jpg', alt: 'Ferramentas e peças de reparo hidráulico doméstico na bancada' },
+    { src: '/images/covers/repair-toilet-flush.jpg', alt: 'Válvula de descarga dupla em banheiro residencial para diagnóstico' },
+    { src: '/images/covers/repair-sink-siphon.jpg', alt: 'Lavatório residencial com sifão metálico aparente sob a cuba' },
+    { src: '/images/covers/repair-electrical.jpg', alt: 'Ferramentas isoladas e multímetro para diagnóstico elétrico seguro' },
+    { src: '/images/covers/repair-tools-home.jpg', alt: 'Bancada organizada de manutenção residencial com ferramentas básicas' },
+  ],
+  'meliponicultura-abelhas-sem-ferrao': [
+    { src: '/images/covers/bees-stingless-hive.jpg', alt: 'Caixa racional de madeira para criação responsável de abelhas sem ferrão' },
+    { src: '/images/covers/bees-species-comparison.jpg', alt: 'Abelhas nativas sem ferrão mandaçaia trabalhando nos potes de cerume' },
+    { src: '/images/covers/bees-rational-hive-box.jpg', alt: 'Abelhas nativas uruçu sobre discos de cria em caixa racional' },
+    { src: '/images/covers/bees-honey-flowers.jpg', alt: 'Potes naturais de mel e flores nativas para abelhas sem ferrão' },
+  ],
+}
+
+export function getNicheCoverPool(categorySlug?: string | null): CoverInfo[] {
+  if (categorySlug && NICHE_COVER_POOLS[categorySlug]) {
+    return NICHE_COVER_POOLS[categorySlug]
+  }
+  return NICHE_COVER_POOLS['homelab-self-hosting-nas']
+}
+
+function stableHash(input: string): number {
+  let h = 0
+  for (let i = 0; i < input.length; i++) {
+    h = (h * 31 + input.charCodeAt(i)) >>> 0
+  }
+  return h
+}
+
 export function getCoverForArticle(params: {
   title?: string | null
   slug?: string | null
@@ -122,139 +176,155 @@ export function getCoverForArticle(params: {
     return EXACT_COVER_BY_SLUG[cleanSlug]
   }
 
-  const haystack = `${params.slug ?? ''} ${params.title ?? ''} ${params.categorySlug ?? ''} ${params.categoryName ?? ''}`
+  // Match topic keywords ONLY against the article's own slug and title (never categorySlug/categoryName)
+  // and always enforce word boundaries so Portuguese words like "nas" or "rotinas" never false-match.
+  const topicText = `${params.slug ?? ''} ${params.title ?? ''}`
     .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
+    .replace(/-/g, ' ')
   const title = String(params.title ?? 'Guia prático').replace(/\s*—\s*/g, ': ')
+  const cat = (params.categorySlug ?? '').trim().toLowerCase()
 
-  // Specific topic matching first so every cover matches the actual article subject
-  if (/mini-pc|pc-antigo|consumo|energia|watt|hardware/.test(haystack) && /homelab|servidor|self-hosting/.test(haystack)) {
-    return {
-      src: '/images/covers/homelab-minipc-vs-desktop.jpg',
-      alt: `Comparação de mini PC e desktop reciclado para servidor doméstico no guia ${title}`,
+  if (cat === 'homelab-self-hosting-nas') {
+    if (/\b(immich|jellyfin|plex|midia|fotos|galeria|nextcloud|streaming)\b/.test(topicText)) {
+      return {
+        src: '/images/covers/homelab-media-photos.jpg',
+        alt: `Servidor doméstico para biblioteca de fotos e mídia local no guia ${title}`,
+      }
     }
-  }
-  if (/immich|jellyfin|plex|midia|fotos|galeria|nextcloud/.test(haystack) && !/genealogia|antigas|digitalizar|familia|celular/.test(haystack)) {
-    return {
-      src: '/images/covers/homelab-media-photos.jpg',
-      alt: `Servidor doméstico para biblioteca de fotos e mídia local no guia ${title}`,
+    if (/\b(mini pc|pc antigo|consumo|energia|watt|hardware|nobreak|ups|silencioso)\b/.test(topicText)) {
+      return {
+        src: '/images/covers/homelab-minipc-vs-desktop.jpg',
+        alt: `Comparação de mini PC e desktop reciclado para servidor doméstico no guia ${title}`,
+      }
     }
-  }
-  if (/nas|raid|truenas|zfs|disco|hd|ssd|armazenamento|backup-3-2-1|baia/.test(haystack)) {
-    return {
-      src: '/images/covers/homelab-nas-raid.jpg',
-      alt: `Servidor NAS doméstico com discos em RAID e backup local no guia ${title}`,
+    if (/\b(nas|raid|truenas|zfs|disco|discos|hd|hds|ssd|armazenamento|backup 3 2 1|baia|baias|openmediavault|omv)\b/.test(topicText)) {
+      return {
+        src: '/images/covers/homelab-nas-raid.jpg',
+        alt: `Servidor NAS doméstico com discos em RAID e backup local no guia ${title}`,
+      }
     }
-  }
-  if (/docker|proxmox|container|virtualiz|pi-hole|vaultwarden|homelab|self-hosting|mini-pc|rede-2-5|vlan|wireguard|tailscale|caddy|nginx|monitoramento|ups|nobreak/.test(haystack)) {
-    return {
-      src: '/images/covers/homelab-server.jpg',
-      alt: `Bancada de homelab com mini PC cabeado e serviços locais no guia ${title}`,
-    }
-  }
-  if (/home-assistant|onboarding|instalacao|painel|dashboard/.test(haystack) && /automacao|home-assistant|casa-inteligente/.test(haystack)) {
-    return {
-      src: '/images/covers/smarthome-ha-setup.jpg',
-      alt: `Hardware dedicado com porta Ethernet para automação residencial local no guia ${title}`,
-    }
-  }
-  if (/zigbee|thread|matter|z-wave|coordenador|sensor|presenca|movimento|vazamento|porta-e-janela|tomada.*energia/.test(haystack)) {
-    return {
-      src: '/images/covers/smarthome-zigbee-sensors.jpg',
-      alt: `Coordenador Zigbee e sensores residenciais sem nuvem no guia ${title}`,
-    }
-  }
-  if (/home-assistant|automacao|lampada|interruptor|fechadura|cortina|persiana|ar-condicionado|irrigacao|aquario|casa-inteligente/.test(haystack)) {
-    return {
-      src: '/images/covers/smarthome-zigbee-sensors.jpg',
-      alt: `Central de automação residencial local rodando sem internet no guia ${title}`,
-    }
-  }
-  if (/chave-fisica|yubikey|fido|2fa|duas-etapas|passkey/.test(haystack)) {
-    return {
-      src: '/images/covers/security-2fa-keys.jpg',
-      alt: `Chave física de segurança e autenticação em duas etapas no guia ${title}`,
-    }
-  }
-  if (/pix|phishing|golpe|fraude|roubado|celular|whatsapp|wi-fi-publico|privacidade|antivirus|crianca|idoso/.test(haystack)) {
-    return {
-      src: '/images/covers/security-scam-privacy.jpg',
-      alt: `Proteção prática contra golpes digitais e privacidade em dispositivos no guia ${title}`,
-    }
-  }
-  if (/senha|passkey|autenticacao|duas-etapas|2fa|seguranca-digital|backup-do-celular|criptografia|vazadas|atualizacoes/.test(haystack)) {
-    return {
-      src: '/images/covers/security-passwords-2fa.jpg',
-      alt: `Gerenciador de senhas, chave física e autenticação em duas etapas no guia ${title}`,
-    }
-  }
-  if (/entrevist|avos|historia-oral|memorias/.test(haystack)) {
-    return {
-      src: '/images/covers/genealogy-grandparents-interview.jpg',
-      alt: `Caderno, caneta e café preparados para entrevista de história familiar no guia ${title}`,
-    }
-  }
-  if (/igreja|paroqu|batismo|imigracao|navio|italiana|portuguesa|japonesa|alema|africanos|cemiterio|certid|cartorio|arquivo-nacional|paleografia/.test(haystack)) {
-    return {
-      src: '/images/covers/genealogy-archives.jpg',
-      alt: `Livros antigos de registros históricos, certidões e pesquisa documental no guia ${title}`,
-    }
-  }
-  if (/genealog|arvore|avos|entrevist|sobrenome|fotos-antigas|digitalizar|ancestral|historia-da-familia|familysearch/.test(haystack)) {
-    return {
-      src: '/images/covers/genealogy-family-tree.jpg',
-      alt: `Pesquisa genealógica com fotografias de família, caderno e árvore documental no guia ${title}`,
-    }
-  }
-  if (/torneira|vaso|sifao|ralo|caixa-d-agua|vazamento|hidraul|vedacao|silicone|rejunte|goteira|infiltracao/.test(haystack)) {
-    return {
-      src: '/images/covers/repair-plumbing.jpg',
-      alt: `Ferramentas e peças de reparo hidráulico doméstico na bancada para ${title}`,
-    }
-  }
-  if (/chuveiro|tomada|disjuntor|eletric|fia|interruptor/.test(haystack) && /reparo|manutencao|casa|chuveiro|tomada|disjuntor/.test(haystack)) {
-    return {
-      src: '/images/covers/repair-electrical.jpg',
-      alt: `Ferramentas isoladas e multímetro para diagnóstico elétrico seguro em ${title}`,
-    }
-  }
-  if (/pintura|mofo|parede|furadeira|prateleira|porta|dobradica|fechadura|bucha|broca|ferramenta|reparo|manutencao/.test(haystack)) {
-    return {
-      src: '/images/covers/repair-tools-home.jpg',
-      alt: `Bancada organizada de manutenção residencial com furadeira, nível e brocas para ${title}`,
-    }
-  }
-  if (/mel|pote|polen|propolis|geopropolis|colheita|flor|planta|pastagem|alimentacao/.test(haystack)) {
-    return {
-      src: '/images/covers/bees-honey-flowers.jpg',
-      alt: `Potes naturais de mel e flores nativas para abelhas sem ferrão no guia ${title}`,
-    }
-  }
-  if (/abelha|jatai|mandacaia|urucu|melipon|enxame|colonia|caixa-racional|isca|forideo|divisao|rainha/.test(haystack)) {
-    return {
-      src: '/images/covers/bees-stingless-hive.jpg',
-      alt: `Caixa racional de madeira para criação responsável de abelhas sem ferrão no guia ${title}`,
-    }
+    const pool = NICHE_COVER_POOLS['homelab-self-hosting-nas']
+    const picked = pool[stableHash(cleanSlug || title) % pool.length]
+    return { src: picked.src, alt: `${picked.alt} no guia ${title}` }
   }
 
-  // Fallback by category slug
-  switch (params.categorySlug) {
-    case 'homelab-self-hosting-nas':
-      return { src: '/images/covers/homelab-server.jpg', alt: `Bancada de homelab e servidor doméstico no guia ${title}` }
-    case 'automacao-residencial-local-sem-nuvem':
-      return { src: '/images/covers/smarthome-zigbee-sensors.jpg', alt: `Sistema de automação residencial local sem nuvem no guia ${title}` }
-    case 'seguranca-digital-pratica':
-      return { src: '/images/covers/security-passwords-2fa.jpg', alt: `Práticas de segurança digital, senhas e autenticação no guia ${title}` }
-    case 'genealogia-historia-da-familia':
-      return { src: '/images/covers/genealogy-family-tree.jpg', alt: `Documentos e registros para pesquisa de genealogia no guia ${title}` }
-    case 'reparo-domestico-manutencao-da-casa':
-      return { src: '/images/covers/repair-tools-home.jpg', alt: `Ferramentas de manutenção e reparo doméstico seguro no guia ${title}` }
-    case 'meliponicultura-abelhas-sem-ferrao':
-      return { src: '/images/covers/bees-stingless-hive.jpg', alt: `Manejo responsável de abelhas sem ferrão em caixa racional no guia ${title}` }
-    default:
-      return { src: '/images/covers/homelab-server.jpg', alt: `Guia prático ilustrado do PratiGuide: ${title}` }
+  if (cat === 'automacao-residencial-local-sem-nuvem') {
+    if (/\b(home assistant|onboarding|instalacao|painel|dashboard|backup|migrar|rotinas)\b/.test(topicText)) {
+      return {
+        src: '/images/covers/smarthome-ha-setup.jpg',
+        alt: `Hardware dedicado com porta Ethernet para automação residencial local no guia ${title}`,
+      }
+    }
+    if (/\b(lampada|iluminacao|matter|thread|z wave|protocolo|protocolos|dimmer|luz|luzes)\b/.test(topicText)) {
+      return {
+        src: '/images/covers/smarthome-protocols-mesh.jpg',
+        alt: `Iluminação inteligente conectada em rede local sem nuvem no guia ${title}`,
+      }
+    }
+    if (/\b(zigbee|coordenador|sensor|sensores|presenca|movimento|vazamento|porta|janela|tomada)\b/.test(topicText)) {
+      return {
+        src: '/images/covers/smarthome-zigbee-sensors.jpg',
+        alt: `Coordenador Zigbee e sensores residenciais sem nuvem no guia ${title}`,
+      }
+    }
+    const pool = NICHE_COVER_POOLS['automacao-residencial-local-sem-nuvem']
+    const picked = pool[stableHash(cleanSlug || title) % pool.length]
+    return { src: picked.src, alt: `${picked.alt} no guia ${title}` }
   }
+
+  if (cat === 'seguranca-digital-pratica') {
+    if (/\b(chave fisica|yubikey|fido|2fa|duas etapas|autenticacao|autenticador|codigos)\b/.test(topicText)) {
+      return {
+        src: '/images/covers/security-2fa-keys.jpg',
+        alt: `Chave física de segurança e autenticação em duas etapas no guia ${title}`,
+      }
+    }
+    if (/\b(pix|phishing|golpe|golpes|fraude|roubado|celular|whatsapp|wi fi|privacidade|vazamento|dados|crianca|idoso|passkey|passkeys)\b/.test(topicText)) {
+      return {
+        src: '/images/covers/security-scam-privacy.jpg',
+        alt: `Proteção prática contra golpes digitais e vazamentos no guia ${title}`,
+      }
+    }
+    const pool = NICHE_COVER_POOLS['seguranca-digital-pratica']
+    const picked = pool[stableHash(cleanSlug || title) % pool.length]
+    return { src: picked.src, alt: `${picked.alt} no guia ${title}` }
+  }
+
+  if (cat === 'genealogia-historia-da-familia') {
+    if (/\b(entrevist|entrevista|avos|historia oral|memorias|calendario|datas|historias)\b/.test(topicText)) {
+      return {
+        src: '/images/covers/genealogy-grandparents-interview.jpg',
+        alt: `Caderno, caneta e café preparados para organizar memórias familiares no guia ${title}`,
+      }
+    }
+    if (/\b(igreja|paroquia|paroquial|batismo|imigracao|navio|italiana|portuguesa|japonesa|alema|cemiterio|certidao|certidoes|cartorio|arquivo nacional|paleografia|dossie)\b/.test(topicText)) {
+      return {
+        src: '/images/covers/genealogy-archives.jpg',
+        alt: `Livros antigos de registros históricos, certidões e pesquisa documental no guia ${title}`,
+      }
+    }
+    const pool = NICHE_COVER_POOLS['genealogia-historia-da-familia']
+    const picked = pool[stableHash(cleanSlug || title) % pool.length]
+    return { src: picked.src, alt: `${picked.alt} no guia ${title}` }
+  }
+
+  if (cat === 'reparo-domestico-manutencao-da-casa') {
+    if (/\b(vaso|descarga|caixa acoplada|valvula)\b/.test(topicText)) {
+      return {
+        src: '/images/covers/repair-toilet-flush.jpg',
+        alt: `Acionador duplo de descarga em banheiro residencial no guia ${title}`,
+      }
+    }
+    if (/\b(sifao|ralo|pia|lavatorio|mau cheiro)\b/.test(topicText)) {
+      return {
+        src: '/images/covers/repair-sink-siphon.jpg',
+        alt: `Lavatório residencial com sifão aparente sob a cuba no guia ${title}`,
+      }
+    }
+    if (/\b(torneira|vedante|courinho|vazamento|caixa d agua|hidraulica|goteira|infiltracao|silicone|rejunte)\b/.test(topicText)) {
+      return {
+        src: '/images/covers/repair-plumbing.jpg',
+        alt: `Ferramentas e peças de reparo hidráulico doméstico na bancada para ${title}`,
+      }
+    }
+    if (/\b(chuveiro|tomada|disjuntor|quadro de luz|eletrica|fiacao|interruptor|resistencia)\b/.test(topicText)) {
+      return {
+        src: '/images/covers/repair-electrical.jpg',
+        alt: `Ferramentas isoladas e multímetro para diagnóstico elétrico seguro em ${title}`,
+      }
+    }
+    const pool = NICHE_COVER_POOLS['reparo-domestico-manutencao-da-casa']
+    const picked = pool[stableHash(cleanSlug || title) % pool.length]
+    return { src: picked.src, alt: `${picked.alt} no guia ${title}` }
+  }
+
+  if (cat === 'meliponicultura-abelhas-sem-ferrao') {
+    if (/\b(mel|pote|potes|polen|propolis|geopropolis|colheita|flor|flores|planta|plantas|pastagem|alimentacao)\b/.test(topicText)) {
+      return {
+        src: '/images/covers/bees-honey-flowers.jpg',
+        alt: `Potes naturais de mel e flores nativas para abelhas sem ferrão no guia ${title}`,
+      }
+    }
+    if (/\b(jatai|mandacaia|urucu|especie|especies)\b/.test(topicText)) {
+      return {
+        src: '/images/covers/bees-species-comparison.jpg',
+        alt: `Abelhas nativas sem ferrão em detalhe nos potes de cerume no guia ${title}`,
+      }
+    }
+    if (/\b(caixa racional|inpa|medidas|madeira|transferencia|divisao|cria)\b/.test(topicText)) {
+      return {
+        src: '/images/covers/bees-rational-hive-box.jpg',
+        alt: `Abelhas nativas sobre discos de cria em caixa racional no guia ${title}`,
+      }
+    }
+    const pool = NICHE_COVER_POOLS['meliponicultura-abelhas-sem-ferrao']
+    const picked = pool[stableHash(cleanSlug || title) % pool.length]
+    return { src: picked.src, alt: `${picked.alt} no guia ${title}` }
+  }
+
+  return { src: '/images/covers/homelab-server.jpg', alt: `Guia prático ilustrado do PratiGuide: ${title}` }
 }
 
 export const uiCopy: Record<
