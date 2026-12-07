@@ -180,6 +180,30 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/bees-rational-hive-box.jpg',
     alt: 'Discos de cria de abelhas sem ferrão acomodados em caixa racional de madeira após transferência',
   },
+  'proxmox-ve-passo-a-passo-virtualizacao-gratuita-em-casa': {
+    src: '/images/covers/homelab-server.jpg',
+    alt: 'Servidor doméstico compacto cabeado rodando virtualização gratuita com Proxmox VE',
+  },
+  'sensor-de-presenca-ou-de-movimento-automacao-de-luz-que-nao-irrita': {
+    src: '/images/covers/smarthome-ha-setup.jpg',
+    alt: 'Automação residencial local com sensores de presença e movimento integrados ao Home Assistant',
+  },
+  'celular-roubado-roteiro-das-primeiras-2-horas-na-ordem-certa': {
+    src: '/images/covers/security-scam-privacy.jpg',
+    alt: 'Proteção de smartphone e bloqueio imediato de contas após furto ou roubo',
+  },
+  'imigracao-portuguesa-passaportes-paroquias-e-arquivos-distritais': {
+    src: '/images/covers/genealogy-archives.jpg',
+    alt: 'Livros paroquiais históricos e passaportes antigos em arquivos distritais de Portugal',
+  },
+  'mofo-e-infiltracao-descubra-a-origem-antes-de-pintar-por-cima': {
+    src: '/images/covers/repair-plumbing.jpg',
+    alt: 'Inspeção hidráulica e ferramentas básicas para identificar a origem de infiltração e mofo',
+  },
+  'alimentacao-de-apoio-quando-oferecer-quanto-e-o-que-nunca-dar': {
+    src: '/images/covers/bees-honey-flowers.jpg',
+    alt: 'Flores nativas e manejo alimentar responsável de apoio para abelhas sem ferrão',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)
