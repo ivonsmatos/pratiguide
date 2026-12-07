@@ -6,8 +6,10 @@ import {
   EDITORIAL_FEATURED_SLUGS,
   formatDateByLocale,
   formatSeoTitle,
+  getCategoryTagClass,
   getCoverForArticle,
   getNicheCoverPool,
+  getShortCategoryLabel,
   getSiteUrl,
   isLocale,
   type Locale,
@@ -20,15 +22,18 @@ type Story = {
   title: string
   excerpt: string
   category: string
+  shortCategory: string
   categorySlug?: string
+  tagClass: string
   date: string
+  author: string
   image: string
   imageAlt: string
   slug: string
   readingTime: string
 }
 
-function dedupeCoversInList(items: Story[], alreadyUsed: Set<string>): Story[] {
+function dedupeCoversInList(items: Story[], alreadyUsed: Set<string> = new Set()): Story[] {
   const used = new Set(alreadyUsed)
   return items.map((story) => {
     if (!used.has(story.image)) {
@@ -48,6 +53,20 @@ function dedupeCoversInList(items: Story[], alreadyUsed: Set<string>): Story[] {
     return story
   })
 }
+
+const ClockIcon = () => (
+  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+    <circle cx="12" cy="12" r="9" />
+    <polyline points="12 7 12 12 15.5 14" />
+  </svg>
+)
+
+const UserIcon = () => (
+  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+    <circle cx="12" cy="7" r="4" />
+  </svg>
+)
 
 export async function generateMetadata({
   params,
@@ -95,7 +114,7 @@ export default async function HomePage({
   const pageSize = 12
   const payload = await getPayload({ config: configPromise })
 
-  const [featuredResult, catalogResult, categoriesResult] = await Promise.all([
+  const [featuredResult, catalogResult, recentExtrasResult, categoriesResult, glossaryCount] = await Promise.all([
     payload.find({
       collection: 'articles',
       locale: safeLocale,
@@ -118,11 +137,22 @@ export default async function HomePage({
       sort: '-publishedAt',
     }),
     payload.find({
+      collection: 'articles',
+      locale: safeLocale,
+      where: { _status: { equals: 'published' } },
+      depth: 1,
+      limit: 42,
+      sort: '-publishedAt',
+    }),
+    payload.find({
       collection: 'categories',
       locale: safeLocale,
       limit: 20,
       sort: 'order',
       depth: 0,
+    }),
+    payload.count({
+      collection: 'glossary',
     }),
   ])
 
@@ -146,12 +176,16 @@ export default async function HomePage({
         ? String(article.heroImage.alt)
         : cover.alt
     const dateSource = article.publishedAt ?? article.createdAt
+    const authorObj = typeof article.author === 'object' && article.author ? article.author : null
     return {
       title: String(article.title ?? ''),
       excerpt: String(article.excerpt ?? ''),
       category: categoryName,
+      shortCategory: getShortCategoryLabel(categorySlug, categoryName, safeLocale),
       categorySlug,
+      tagClass: getCategoryTagClass(categorySlug),
       date: formatDateByLocale(dateSource, safeLocale, true),
+      author: authorObj?.name ? String(authorObj.name) : copy.authorTeam,
       image: heroUrl,
       imageAlt: heroAlt,
       slug: String(article.slug ?? article.id),
@@ -159,26 +193,21 @@ export default async function HomePage({
     }
   }
 
-  // Order featured editorial guides #1..#18 in calendar order so every single one has a unique cover
   const featuredRank = new Map(EDITORIAL_FEATURED_SLUGS.map((slug, idx) => [slug, idx]))
   const featuredStories = featuredResult.docs
     .filter((a) => Boolean(a.title && a.slug))
     .sort((a, b) => (featuredRank.get(String(a.slug)) ?? 999) - (featuredRank.get(String(b.slug)) ?? 999))
     .map(toStory)
 
+  const recentStoriesAll = recentExtrasResult.docs
+    .filter((a) => Boolean(a.title && a.slug))
+    .map(toStory)
+
   const pageStoriesRaw = catalogResult.docs
     .filter((article) => Boolean(article.title && article.slug))
     .map(toStory)
 
-  const showcasePool = featuredStories.length >= 17 ? featuredStories : pageStoriesRaw
-
-  const categoryList = categoriesResult.docs
-    .filter((cat) => Boolean(cat.slug && cat.name))
-    .slice(0, 6)
-    .map((cat) => ({
-      name: String(cat.name),
-      href: `/${safeLocale}/${String(cat.slug)}`,
-    }))
+  const showcasePool = featuredStories.length >= 18 ? featuredStories : recentStoriesAll
 
   if (!showcasePool.length) {
     return (
@@ -192,16 +221,56 @@ export default async function HomePage({
     )
   }
 
-  // Assign non-overlapping stories across all top showcase bands (all 18 flagship guides, 18 unique covers!)
+  const categoryTiles = categoriesResult.docs
+    .filter((cat) => Boolean(cat.slug && cat.name))
+    .slice(0, 6)
+    .map((cat) => {
+      const slug = String(cat.slug)
+      const pool = getNicheCoverPool(slug)
+      return {
+        slug,
+        name: String(cat.name),
+        shortName: getShortCategoryLabel(slug, String(cat.name), safeLocale),
+        href: `/${safeLocale}/${slug}`,
+        image: pool[0].src,
+        tagClass: getCategoryTagClass(slug),
+      }
+    })
+
+  // Section 1: Hero 3-col (1 lead + 2 sub + 6 latest news list) = #1..#9
   const lead = showcasePool[0]
   const secondaryStories = showcasePool.slice(1, 3)
-  const sidebarStories = showcasePool.slice(3, 8)
-  const trendingStories = showcasePool.slice(8, 12)
-  const featureMain = showcasePool[12] ?? lead
-  const featureList = showcasePool.slice(13, 18)
-  const popularStories = showcasePool.slice(0, 6)
+  const heroLatestList = showcasePool.slice(3, 9)
 
-  // Deduplicate covers inside the paginated 12-card editorial grid so no two cards share an image on the same page
+  // Section 2: 4-column sky band (#10..#18)
+  const bandCol1Overlay = showcasePool.slice(9, 12)
+  const bandCol2List = showcasePool.slice(12, 17)
+  const bandCol3Feature = showcasePool[17] ?? showcasePool[0]
+
+  // Section 3: 3-column category stacks (fresh recent articles grouped by 3 niches) + tabbed sidebar
+  const pickByCat = (slug: string, count: number) =>
+    dedupeCoversInList(recentStoriesAll.filter((s) => s.categorySlug === slug).slice(0, count))
+  const catStackCols = [
+    { slug: 'homelab-self-hosting-nas', items: pickByCat('homelab-self-hosting-nas', 4) },
+    { slug: 'automacao-residencial-local-sem-nuvem', items: pickByCat('automacao-residencial-local-sem-nuvem', 4) },
+    { slug: 'seguranca-digital-pratica', items: pickByCat('seguranca-digital-pratica', 4) },
+  ]
+  const tabWidgetItems = dedupeCoversInList(recentStoriesAll.slice(0, 5))
+
+  // Section 4: Dark Navy 2x2 showcase + Blue Newsletter Card
+  const darkGridStories = dedupeCoversInList([
+    ...pickByCat('genealogia-historia-da-familia', 1),
+    ...pickByCat('reparo-domestico-manutencao-da-casa', 1),
+    ...pickByCat('meliponicultura-abelhas-sem-ferrao', 1),
+    ...pickByCat('homelab-self-hosting-nas', 2).slice(1, 2),
+  ]).slice(0, 4)
+
+  // Section 5: 4-column Portrait Overlay Cards with semantic category pills
+  const portraitStories = dedupeCoversInList(recentStoriesAll.slice(12, 24)).slice(0, 4)
+  const editorialPicksHeading =
+    safeLocale === 'en' ? "Editor's Picks" : safeLocale === 'es' ? 'Selección editorial' : 'Seleção editorial'
+
+  // Section 6: Full Paginated Catalog Grid (12 cards per page across all 300 guides, 0 duplicate images per page!)
   const editorialStories = dedupeCoversInList(pageStoriesRaw, new Set<string>())
   const totalDocs = catalogResult.totalDocs
   const totalPages = Math.max(1, catalogResult.totalPages)
@@ -212,170 +281,340 @@ export default async function HomePage({
   const storyPath = (story: Story) => `/${safeLocale}/${story.slug}`
 
   return (
-    <main className="magazine-page">
-      <section className="lead-grid site-container" aria-label={copy.latest}>
-        <div className="lead-stack">
-          <article className="lead-story">
-            <img src={lead.image} alt={lead.imageAlt} width={1600} height={900} />
-            <div className="story-shade" />
-            <div className="lead-copy">
-              <span className="story-category">{lead.category}</span>
-              <h1>{lead.title}</h1>
-              <p>{lead.excerpt}</p>
-              <div className="story-meta">
-                <span>{lead.date}</span>
-                <span>
-                  {lead.readingTime} {copy.minRead}
-                </span>
-              </div>
-              <a className="story-link" href={storyPath(lead)}>
-                {copy.readGuide} <span aria-hidden="true">→</span>
+    <main className="nxp-home">
+      {/* SECTION 1: NextPage Home v2 3-Column Editorial Hero Grid (50% | 25% | 25%) */}
+      <section className="nxp-section nxp-hero-section">
+        <div className="site-container nxp-hero-grid">
+          {/* Col 1 (50%): Large Overlay Lead + 2 Small Overlay Sub-cards */}
+          <div className="nxp-hero-main">
+            <article className="nxp-overlay-card nxp-overlay-lead">
+              <a className="nxp-overlay-link" href={storyPath(lead)}>
+                <img src={lead.image} alt={lead.imageAlt} width={1600} height={900} />
+                <span className={`nxp-tag ${lead.tagClass}`}>{lead.shortCategory}</span>
+                <div className="nxp-overlay-body">
+                  <div className="nxp-meta nxp-meta-light">
+                    <span>
+                      <ClockIcon /> {lead.date}
+                    </span>
+                    <span>
+                      <UserIcon /> {lead.author}
+                    </span>
+                  </div>
+                  <h1>{lead.title}</h1>
+                </div>
               </a>
-            </div>
-          </article>
+            </article>
 
-          <div className="secondary-stories">
-            {secondaryStories.map((story) => (
-              <article className="secondary-story" key={story.slug}>
-                <img src={story.image} alt={story.imageAlt} width={800} height={450} />
-                <div className="story-shade" />
-                <div className="secondary-copy">
-                  <span className="story-category">{story.category}</span>
-                  <h2>
-                    <a href={storyPath(story)}>{story.title}</a>
-                  </h2>
-                  <span>{story.date}</span>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-
-        <aside className="news-sidebar">
-          <div className="section-heading compact">
-            <h2>{copy.latest}</h2>
-            <a href={`/${safeLocale}/busca`}>{copy.allGuides}</a>
-          </div>
-          <div className="latest-list">
-            {sidebarStories.map((story) => (
-              <article className="latest-item" key={`latest-${story.slug}`}>
-                <img src={story.image} alt={story.imageAlt} width={90} height={76} />
-                <div>
-                  <time>{story.date}</time>
-                  <h3>
-                    <a href={storyPath(story)}>{story.title}</a>
-                  </h3>
-                </div>
-              </article>
-            ))}
-          </div>
-
-          <div className="category-box">
-            <div className="section-heading compact">
-              <h2>{copy.categories}</h2>
-            </div>
-            <div className="category-grid">
-              {categoryList.map((category, index) => (
-                <a href={category.href} key={category.href}>
-                  <span className={`category-dot dot-${index}`} />
-                  {category.name}
-                </a>
+            <div className="nxp-hero-subgrid">
+              {secondaryStories.map((story) => (
+                <article className="nxp-overlay-card nxp-overlay-sub" key={story.slug}>
+                  <a className="nxp-overlay-link" href={storyPath(story)}>
+                    <img src={story.image} alt={story.imageAlt} width={800} height={450} />
+                    <span className={`nxp-tag ${story.tagClass}`}>{story.shortCategory}</span>
+                    <div className="nxp-overlay-body">
+                      <div className="nxp-meta nxp-meta-light">
+                        <span>
+                          <ClockIcon /> {story.date}
+                        </span>
+                      </div>
+                      <h2>{story.title}</h2>
+                    </div>
+                  </a>
+                </article>
               ))}
             </div>
           </div>
-        </aside>
-      </section>
 
-      <section className="section-block site-container">
-        <div className="section-heading">
-          <div>
-            <span className="section-kicker">{copy.trending}</span>
-            <h2>{copy.trending}</h2>
-          </div>
-          <a href={`/${safeLocale}/busca`}>{copy.allGuides} ({totalDocs}) →</a>
-        </div>
-        <div className="trending-grid">
-          {trendingStories.map((story, index) => (
-            <article className={`trending-card trend-${index + 1}`} key={`trend-${story.slug}`}>
-              <a className="trending-image" href={storyPath(story)}>
-                <img src={story.image} alt={story.imageAlt} width={800} height={450} />
-                <span>{String(index + 1).padStart(2, '0')}</span>
-              </a>
-              <div className="trending-copy">
-                <span className="story-category text-category">{story.category}</span>
-                <h3>
-                  <a href={storyPath(story)}>{story.title}</a>
-                </h3>
-                <p>{story.excerpt}</p>
-                <div className="story-meta dark-meta">
-                  <span>{story.date}</span>
-                  <span>
-                    {story.readingTime} {copy.minRead}
-                  </span>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="feature-band">
-        <div className="site-container feature-layout">
-          <div className="feature-main">
-            <img
-              src={featureMain.image}
-              alt={featureMain.imageAlt}
-              width={1200}
-              height={675}
-            />
-            <div className="feature-overlay">
-              <span className="story-category">{featureMain.category}</span>
-              <h2>{featureMain.title}</h2>
-              <p>{featureMain.excerpt}</p>
-              <a href={storyPath(featureMain)}>{copy.readGuide} →</a>
+          {/* Col 2 (25%): Latest News Compact Horizontal List */}
+          <div className="nxp-hero-latest">
+            <div className="nxp-widget-head">
+              <h2>{copy.latest}</h2>
+              <a href={`/${safeLocale}/busca`}>{copy.allGuides}</a>
+            </div>
+            <div className="nxp-compact-list">
+              {heroLatestList.map((story) => (
+                <article className="nxp-compact-item" key={`hero-latest-${story.slug}`}>
+                  <a className="nxp-compact-thumb" href={storyPath(story)}>
+                    <img src={story.image} alt={story.imageAlt} width={120} height={84} />
+                  </a>
+                  <div className="nxp-compact-copy">
+                    <div className="nxp-meta">
+                      <span>
+                        <ClockIcon /> {story.date}
+                      </span>
+                    </div>
+                    <h3>
+                      <a href={storyPath(story)}>{story.title}</a>
+                    </h3>
+                  </div>
+                </article>
+              ))}
             </div>
           </div>
-          <div className="feature-list">
-            <div className="section-heading inverse">
+
+          {/* Col 3 (25%): 2x3 Category Photo Tiles + Tools Promo */}
+          <aside className="nxp-hero-cats">
+            <div className="nxp-widget-head">
+              <h2>{copy.categories}</h2>
+            </div>
+            <div className="nxp-cat-tiles">
+              {categoryTiles.map((tile) => (
+                <a className="nxp-cat-tile" href={tile.href} key={tile.slug}>
+                  <img src={tile.image} alt={tile.name} width={280} height={180} />
+                  <span className="nxp-cat-pill">{tile.shortName}</span>
+                </a>
+              ))}
+            </div>
+
+            <a className="nxp-side-promo" href={`/${safeLocale}/ferramentas`}>
+              <span className="nxp-tag tag-blue">{copy.tools}</span>
+              <h3>
+                {safeLocale === 'en'
+                  ? 'Free practical calculators & checklists'
+                  : safeLocale === 'es'
+                    ? 'Calculadoras y checklists gratuitos'
+                    : 'Calculadoras e checklists gratuitos'}
+              </h3>
+              <p>
+                {safeLocale === 'en'
+                  ? 'NAS/RAID sizing, Zigbee device matrix, and family security checklist.'
+                  : safeLocale === 'es'
+                    ? 'NAS/RAID, comparador Zigbee y checklist de seguridad familiar.'
+                    : 'Dimensione NAS/RAID, compare sensores Zigbee e gere seu checklist de segurança.'}
+              </p>
+              <span className="nxp-side-promo-cta">{copy.readGuide} →</span>
+            </a>
+          </aside>
+        </div>
+      </section>
+
+      {/* SECTION 2: 4-Column Light Sky Band (.bg-sky #f7fbff) */}
+      <section className="nxp-section nxp-bg-sky">
+        <div className="site-container nxp-four-col">
+          {/* Col 1: 3 Stacked Small Overlay Cards */}
+          <div>
+            <div className="nxp-widget-head">
+              <h2>{copy.trending}</h2>
+            </div>
+            <div className="nxp-mini-overlay-stack">
+              {bandCol1Overlay.map((story) => (
+                <article className="nxp-overlay-card nxp-overlay-mini" key={`mini-${story.slug}`}>
+                  <a className="nxp-overlay-link" href={storyPath(story)}>
+                    <img src={story.image} alt={story.imageAlt} width={480} height={270} />
+                    <div className="nxp-overlay-body">
+                      <div className="nxp-meta nxp-meta-light">
+                        <span>
+                          <ClockIcon /> {story.date}
+                        </span>
+                      </div>
+                      <h3>{story.title}</h3>
+                    </div>
+                  </a>
+                </article>
+              ))}
+            </div>
+          </div>
+
+          {/* Col 2: 5 Compact List Items */}
+          <div>
+            <div className="nxp-widget-head">
               <h2>{copy.freshGuides}</h2>
             </div>
-            {featureList.map((story) => (
-              <article key={`feature-${story.slug}`}>
-                <img src={story.image} alt={story.imageAlt} width={110} height={86} />
-                <div>
-                  <span>{story.category}</span>
-                  <h3>
-                    <a href={storyPath(story)}>{story.title}</a>
-                  </h3>
-                  <time>{story.date}</time>
-                </div>
-              </article>
-            ))}
+            <div className="nxp-compact-list">
+              {bandCol2List.map((story) => (
+                <article className="nxp-compact-item" key={`band-list-${story.slug}`}>
+                  <a className="nxp-compact-thumb" href={storyPath(story)}>
+                    <img src={story.image} alt={story.imageAlt} width={110} height={78} />
+                  </a>
+                  <div className="nxp-compact-copy">
+                    <div className="nxp-meta">
+                      <span>
+                        <ClockIcon /> {story.date}
+                      </span>
+                    </div>
+                    <h3>
+                      <a href={storyPath(story)}>{story.title}</a>
+                    </h3>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+
+          {/* Col 3: Single Featured Vertical Story Card */}
+          <div>
+            <div className="nxp-widget-head">
+              <h2>{safeLocale === 'en' ? "What's new" : safeLocale === 'es' ? 'Destacado' : 'Guia em foco'}</h2>
+            </div>
+            <article className="nxp-vertical-card">
+              <a className="nxp-vertical-thumb" href={storyPath(bandCol3Feature)}>
+                <img src={bandCol3Feature.image} alt={bandCol3Feature.imageAlt} width={600} height={380} />
+              </a>
+              <div className="nxp-vertical-meta">
+                <span className={`nxp-tag nxp-tag-inline ${bandCol3Feature.tagClass}`}>
+                  {bandCol3Feature.shortCategory}
+                </span>
+                <span className="nxp-meta-item">
+                  <ClockIcon /> {bandCol3Feature.date}
+                </span>
+              </div>
+              <h3>
+                <a href={storyPath(bandCol3Feature)}>{bandCol3Feature.title}</a>
+              </h3>
+              <p>{bandCol3Feature.excerpt}</p>
+            </article>
+          </div>
+
+          {/* Col 4: Directory Counters (matching NextPage Join With Us rows) */}
+          <div>
+            <div className="nxp-widget-head">
+              <h2>{copy.explore}</h2>
+            </div>
+            <ul className="nxp-directory-list">
+              <li>
+                <a href={`/${safeLocale}/busca`}>
+                  <span className="nxp-dir-icon dir-blue">G</span>
+                  <div>
+                    <strong>{totalDocs}</strong>
+                    <span>{copy.allGuides}</span>
+                  </div>
+                  <span className="nxp-dir-plus">+</span>
+                </a>
+              </li>
+              <li>
+                <a href={`/${safeLocale}/glossario`}>
+                  <span className="nxp-dir-icon dir-cyan">T</span>
+                  <div>
+                    <strong>{glossaryCount.totalDocs}</strong>
+                    <span>{copy.glossary}</span>
+                  </div>
+                  <span className="nxp-dir-plus">+</span>
+                </a>
+              </li>
+              <li>
+                <a href={`/${safeLocale}/ferramentas`}>
+                  <span className="nxp-dir-icon dir-purple">F</span>
+                  <div>
+                    <strong>3</strong>
+                    <span>{copy.tools}</span>
+                  </div>
+                  <span className="nxp-dir-plus">+</span>
+                </a>
+              </li>
+              <li>
+                <a href={`/${safeLocale}/homelab-self-hosting-nas`}>
+                  <span className="nxp-dir-icon dir-orange">6</span>
+                  <div>
+                    <strong>6</strong>
+                    <span>{copy.categories}</span>
+                  </div>
+                  <span className="nxp-dir-plus">+</span>
+                </a>
+              </li>
+              <li>
+                <a href={`/${safeLocale}/newsletter`}>
+                  <span className="nxp-dir-icon dir-green">N</span>
+                  <div>
+                    <strong>1x/sem</strong>
+                    <span>{copy.newsletter}</span>
+                  </div>
+                  <span className="nxp-dir-plus">+</span>
+                </a>
+              </li>
+            </ul>
           </div>
         </div>
       </section>
 
-      <section className="section-block site-container editorial-layout" id="catalogo">
-        <div>
-          <div className="section-heading">
-            <div>
-              <span className="section-kicker">
-                {copy.articleCount(totalDocs)} ({rangeStart} a {rangeEnd})
-              </span>
-              <h2>{copy.allGuides}</h2>
+      {/* SECTION 3: 3-Column Category Feature Stacks + Tabbed Sidebar Widget (#ffffff) */}
+      <section className="nxp-section">
+        <div className="site-container nxp-four-col">
+          {catStackCols.map((col) => {
+            const top = col.items[0]
+            if (!top) return null
+            return (
+              <div key={col.slug}>
+                <article className="nxp-overlay-card nxp-overlay-stack-top">
+                  <a className="nxp-overlay-link" href={storyPath(top)}>
+                    <img src={top.image} alt={top.imageAlt} width={480} height={310} />
+                    <span className={`nxp-tag ${top.tagClass}`}>{top.shortCategory}</span>
+                    <div className="nxp-overlay-body">
+                      <div className="nxp-meta nxp-meta-light">
+                        <span>
+                          <ClockIcon /> {top.date}
+                        </span>
+                      </div>
+                      <h3>{top.title}</h3>
+                    </div>
+                  </a>
+                </article>
+                <div className="nxp-compact-list nxp-stack-sublist">
+                  {col.items.slice(1, 4).map((story) => (
+                    <article className="nxp-compact-item" key={`stack-${story.slug}`}>
+                      <a className="nxp-compact-thumb" href={storyPath(story)}>
+                        <img src={story.image} alt={story.imageAlt} width={100} height={74} />
+                      </a>
+                      <div className="nxp-compact-copy">
+                        <div className="nxp-meta">
+                          <span>
+                            <ClockIcon /> {story.date}
+                          </span>
+                        </div>
+                        <h3>
+                          <a href={storyPath(story)}>{story.title}</a>
+                        </h3>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            )
+          })}
+
+          {/* 4th Column: Tabbed Recent / Popular Widget */}
+          <aside className="nxp-tab-widget">
+            <div className="nxp-tab-headers">
+              <span className="active">{copy.recent}</span>
+              <a href={`/${safeLocale}/busca`}>{copy.popular}</a>
             </div>
-            <a href={`/${safeLocale}/busca`}>{copy.searchButton} →</a>
-          </div>
-          <div className="editorial-grid">
-            {editorialStories.map((story) => (
-              <article className="editorial-card" key={`editorial-${story.slug}`}>
-                <a className="editorial-image" href={storyPath(story)}>
-                  <img src={story.image} alt={story.imageAlt} width={600} height={338} />
+            <div className="nxp-compact-list nxp-tab-list">
+              {tabWidgetItems.map((story) => (
+                <article className="nxp-compact-item" key={`tab-${story.slug}`}>
+                  <a className="nxp-compact-thumb" href={storyPath(story)}>
+                    <img src={story.image} alt={story.imageAlt} width={96} height={72} />
+                  </a>
+                  <div className="nxp-compact-copy">
+                    <div className="nxp-meta">
+                      <span>
+                        <ClockIcon /> {story.date}
+                      </span>
+                    </div>
+                    <h3>
+                      <a href={storyPath(story)}>{story.title}</a>
+                    </h3>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      {/* SECTION 4: Dark Navy 2x2 Showcase + Signature Blue Newsletter Card (#102950) */}
+      <section className="nxp-section nxp-bg-dark">
+        <div className="site-container nxp-dark-layout">
+          <div className="nxp-dark-grid">
+            {darkGridStories.map((story) => (
+              <article className="nxp-dark-card" key={`dark-${story.slug}`}>
+                <a className="nxp-dark-thumb" href={storyPath(story)}>
+                  <img src={story.image} alt={story.imageAlt} width={320} height={220} />
                 </a>
-                <div>
-                  <div className="editorial-meta">
-                    <span>{story.category}</span>
-                    <time>{story.date}</time>
+                <div className="nxp-dark-copy">
+                  <div className="nxp-vertical-meta">
+                    <span className={`nxp-tag nxp-tag-inline ${story.tagClass}`}>{story.shortCategory}</span>
+                    <span className="nxp-meta-item nxp-meta-light">
+                      <ClockIcon /> {story.date}
+                    </span>
                   </div>
                   <h3>
                     <a href={storyPath(story)}>{story.title}</a>
@@ -386,22 +625,114 @@ export default async function HomePage({
             ))}
           </div>
 
+          <aside className="nxp-newsletter-card">
+            <h2>{copy.newsletter}</h2>
+            <p>{copy.newsletterDesc}</p>
+            <form action="/api/newsletter" method="post">
+              <input name="locale" type="hidden" value={safeLocale} />
+              <input name="source" type="hidden" value="homepage" />
+              <input name="company" type="text" className="sr-only" tabIndex={-1} autoComplete="off" />
+              <label className="sr-only" htmlFor="home-newsletter-email">
+                Email
+              </label>
+              <input
+                id="home-newsletter-email"
+                name="email"
+                type="email"
+                placeholder={copy.newsletterInputPlaceholder}
+                required
+              />
+              <button type="submit">{copy.newsletterSubmit}</button>
+            </form>
+          </aside>
+        </div>
+      </section>
+
+      {/* SECTION 5: 4-Column Portrait Overlay Strip with Semantic Category Pills (#ffffff) */}
+      <section className="nxp-section">
+        <div className="site-container">
+          <div className="nxp-section-bar">
+            <h2>{editorialPicksHeading}</h2>
+            <a href={`/${safeLocale}/busca`}>{copy.allGuides} ({totalDocs}) →</a>
+          </div>
+          <div className="nxp-four-col">
+            {portraitStories.map((story) => (
+              <article className="nxp-overlay-card nxp-overlay-portrait" key={`portrait-${story.slug}`}>
+                <a className="nxp-overlay-link" href={storyPath(story)}>
+                  <img src={story.image} alt={story.imageAlt} width={440} height={520} />
+                  <span className={`nxp-tag ${story.tagClass}`}>
+                    {story.shortCategory}
+                  </span>
+                  <div className="nxp-overlay-body">
+                    <div className="nxp-meta nxp-meta-light">
+                      <span>
+                        <ClockIcon /> {story.date}
+                      </span>
+                      <span>
+                        <UserIcon /> {story.author}
+                      </span>
+                    </div>
+                    <h3>{story.title}</h3>
+                  </div>
+                </a>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 6: Full Paginated Catalog Grid across all 300 Guides (#f7fbff) */}
+      <section className="nxp-section nxp-bg-sky" id="catalogo">
+        <div className="site-container">
+          <div className="nxp-section-bar">
+            <div>
+              <h2>{copy.allGuides}</h2>
+              <span className="nxp-section-sub">
+                {copy.articleCount(totalDocs)} ({rangeStart} a {rangeEnd})
+              </span>
+            </div>
+            <a href={`/${safeLocale}/busca`}>{copy.searchButton} →</a>
+          </div>
+
+          <div className="nxp-card-grid-3">
+            {editorialStories.map((story, idx) => (
+              <article className="nxp-post-card" key={`catalog-${story.slug}`}>
+                <a className="nxp-post-card-thumb" href={storyPath(story)}>
+                  <img src={story.image} alt={story.imageAlt} width={600} height={380} />
+                  <span className={`nxp-tag ${getCategoryTagClass(story.categorySlug, idx)}`}>
+                    {story.shortCategory}
+                  </span>
+                </a>
+                <div className="nxp-meta">
+                  <span>
+                    <ClockIcon /> {story.date}
+                  </span>
+                  <span>
+                    <UserIcon /> {story.author}
+                  </span>
+                </div>
+                <h3>
+                  <a href={storyPath(story)}>{story.title}</a>
+                </h3>
+                <p>{story.excerpt}</p>
+              </article>
+            ))}
+          </div>
+
           <nav className="pagination-bar" aria-label="Paginação de artigos">
             {currentPage > 1 ? (
               <a className="pagination-btn" href={`/${safeLocale}?page=${currentPage - 1}#catalogo`}>
-                ← {safeLocale === 'en' ? 'Previous' : safeLocale === 'es' ? 'Anterior' : 'Anterior'}
+                ← {safeLocale === 'en' ? 'Previous' : 'Anterior'}
               </a>
             ) : (
               <span className="pagination-btn disabled">
-                ← {safeLocale === 'en' ? 'Previous' : safeLocale === 'es' ? 'Anterior' : 'Anterior'}
+                ← {safeLocale === 'en' ? 'Previous' : 'Anterior'}
               </span>
             )}
             <span className="pagination-info">
               {safeLocale === 'en'
                 ? `Page ${currentPage} of ${totalPages}`
-                : safeLocale === 'es'
-                  ? `Página ${currentPage} de ${totalPages}`
-                  : `Página ${currentPage} de ${totalPages}`}
+                : `Página ${currentPage} de ${totalPages}`}
             </span>
             {currentPage < totalPages ? (
               <a className="pagination-btn" href={`/${safeLocale}?page=${currentPage + 1}#catalogo`}>
@@ -417,50 +748,6 @@ export default async function HomePage({
             </a>
           </nav>
         </div>
-
-        <aside className="editorial-sidebar">
-          <div className="newsletter-card">
-            <span>{copy.newsletter}</span>
-            <h2>{copy.newsletterHero}</h2>
-            <p>{copy.newsletterSub}</p>
-            <form action="/api/newsletter" method="post">
-              <input name="locale" type="hidden" value={safeLocale} />
-              <input name="source" type="hidden" value="homepage" />
-              <input name="company" type="text" className="sr-only" tabIndex={-1} autoComplete="off" />
-              <label className="sr-only" htmlFor="newsletter-email">
-                Email
-              </label>
-              <input
-                id="newsletter-email"
-                name="email"
-                type="email"
-                placeholder={copy.newsletterInputPlaceholder}
-                required
-              />
-              <button type="submit">{copy.newsletterSubmit}</button>
-            </form>
-          </div>
-
-          <div className="popular-widget">
-            <div className="tab-title">
-              <span>{copy.popular}</span>
-              <span>{copy.recent}</span>
-            </div>
-            {popularStories.map((story, index) => (
-              <article key={`popular-${story.slug}`}>
-                <span>{index + 1}</span>
-                <div>
-                  <h3>
-                    <a href={storyPath(story)}>{story.title}</a>
-                  </h3>
-                  <time>
-                    {story.date} • {story.readingTime} {copy.minRead}
-                  </time>
-                </div>
-              </article>
-            ))}
-          </div>
-        </aside>
       </section>
     </main>
   )

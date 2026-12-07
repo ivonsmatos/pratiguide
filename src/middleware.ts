@@ -34,6 +34,8 @@ export function middleware(request: NextRequest) {
     pathname === '/robots.txt' ||
     pathname === '/sitemap.xml' ||
     pathname === '/llms.txt' ||
+    pathname === '/icon.svg' ||
+    pathname === '/favicon.ico' ||
     locales.some((locale) => pathname === `/${locale}` || pathname.startsWith(`/${locale}/`))
   ) {
     return NextResponse.next()
@@ -60,5 +62,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'],
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|icon.svg).*)'],
 }

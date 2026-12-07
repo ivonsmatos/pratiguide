@@ -123,16 +123,19 @@ const NICHE_COVER_POOLS: Record<string, CoverInfo[]> = {
     { src: '/images/covers/smarthome-zigbee-sensors.jpg', alt: 'Coordenador Zigbee e sensores residenciais sem nuvem' },
     { src: '/images/covers/smarthome-ha-setup.jpg', alt: 'Hardware dedicado com porta Ethernet para automação residencial local' },
     { src: '/images/covers/smarthome-protocols-mesh.jpg', alt: 'Iluminação inteligente conectada em rede mesh local' },
+    { src: '/images/covers/homelab-server.jpg', alt: 'Mini servidor local cabeado executando rotinas de automação sem nuvem' },
   ],
   'seguranca-digital-pratica': [
     { src: '/images/covers/security-passwords-2fa.jpg', alt: 'Gerenciador de senhas, chave física e proteção familiar' },
     { src: '/images/covers/security-2fa-keys.jpg', alt: 'Chave física de segurança USB-C e autenticação em duas etapas' },
     { src: '/images/covers/security-scam-privacy.jpg', alt: 'Proteção prática de smartphone, privacidade e defesa contra golpes' },
+    { src: '/images/covers/homelab-nas-raid.jpg', alt: 'Backup local criptografado e recuperação segura de arquivos importantes' },
   ],
   'genealogia-historia-da-familia': [
     { src: '/images/covers/genealogy-family-tree.jpg', alt: 'Fotografias antigas de família, caderno e pesquisa genealógica' },
     { src: '/images/covers/genealogy-grandparents-interview.jpg', alt: 'Caderno, caneta e café prontos para registro de memórias da família' },
     { src: '/images/covers/genealogy-archives.jpg', alt: 'Livros históricos abertos em arquivo para pesquisa documental' },
+    { src: '/images/covers/homelab-media-photos.jpg', alt: 'Digitalização e preservação de acervos fotográficos da família' },
   ],
   'reparo-domestico-manutencao-da-casa': [
     { src: '/images/covers/repair-plumbing.jpg', alt: 'Ferramentas e peças de reparo hidráulico doméstico na bancada' },
@@ -154,6 +157,38 @@ export function getNicheCoverPool(categorySlug?: string | null): CoverInfo[] {
     return NICHE_COVER_POOLS[categorySlug]
   }
   return NICHE_COVER_POOLS['homelab-self-hosting-nas']
+}
+
+export const CATEGORY_TAG_CLASS: Record<string, string> = {
+  'homelab-self-hosting-nas': 'tag-blue',
+  'automacao-residencial-local-sem-nuvem': 'tag-purple',
+  'seguranca-digital-pratica': 'tag-red',
+  'genealogia-historia-da-familia': 'tag-orange',
+  'reparo-domestico-manutencao-da-casa': 'tag-cyan',
+  'meliponicultura-abelhas-sem-ferrao': 'tag-green',
+}
+
+export function getCategoryTagClass(categorySlug?: string | null, fallbackIndex = 0): string {
+  if (categorySlug && CATEGORY_TAG_CLASS[categorySlug]) {
+    return CATEGORY_TAG_CLASS[categorySlug]
+  }
+  const palette = ['tag-red', 'tag-blue', 'tag-green', 'tag-cyan', 'tag-purple', 'tag-orange']
+  return palette[fallbackIndex % palette.length]
+}
+
+export function getShortCategoryLabel(categorySlug?: string | null, categoryName?: string | null, locale: Locale = 'pt'): string {
+  const map: Record<string, Record<Locale, string>> = {
+    'homelab-self-hosting-nas': { pt: 'Homelab', en: 'Homelab', es: 'Homelab' },
+    'automacao-residencial-local-sem-nuvem': { pt: 'Automação', en: 'Smart Home', es: 'Automatización' },
+    'seguranca-digital-pratica': { pt: 'Segurança', en: 'Security', es: 'Seguridad' },
+    'genealogia-historia-da-familia': { pt: 'Genealogia', en: 'Genealogy', es: 'Genealogía' },
+    'reparo-domestico-manutencao-da-casa': { pt: 'Reparos', en: 'Home Repair', es: 'Reparaciones' },
+    'meliponicultura-abelhas-sem-ferrao': { pt: 'Meliponicultura', en: 'Stingless Bees', es: 'Meliponicultura' },
+  }
+  if (categorySlug && map[categorySlug]) {
+    return map[categorySlug][locale]
+  }
+  return categoryName ? String(categoryName).split('/')[0].trim() : 'PratiGuide'
 }
 
 function stableHash(input: string): number {
