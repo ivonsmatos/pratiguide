@@ -252,6 +252,30 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/bees-species-comparison.jpg',
     alt: 'Abelhas mandaçaia e uruçu em discos de cria prontas para divisão racional por módulos',
   },
+  'pi-hole-na-rede-inteira-bloqueie-anuncios-e-rastreadores-para-todos': {
+    src: '/images/covers/homelab-server.jpg',
+    alt: 'Servidor doméstico cabeado rodando Pi-hole como filtro DNS para toda a rede da casa',
+  },
+  'fechadura-inteligente-sem-nuvem-seguranca-bateria-e-plano-b-sem-chave': {
+    src: '/images/covers/smarthome-ha-setup.jpg',
+    alt: 'Automação residencial local integrando fechadura inteligente Zigbee ou Matter sem nuvem',
+  },
+  'atualizacoes-automaticas-a-defesa-gratuita-que-quase-todo-mundo-adia': {
+    src: '/images/covers/security-scam-privacy.jpg',
+    alt: 'Smartphone e sistemas atualizados automaticamente contra vulnerabilidades conhecidas',
+  },
+  'ancestrais-africanos-e-escravizados-fontes-limites-e-pesquisa-com': {
+    src: '/images/covers/genealogy-grandparents-interview.jpg',
+    alt: 'Caderno de memória familiar e pesquisa respeitosa de ancestrais africanos e libertos no Brasil',
+  },
+  'furadeira-sem-medo-broca-certa-para-parede-madeira-metal-e-concreto': {
+    src: '/images/covers/repair-electrical.jpg',
+    alt: 'Ferramentas organizadas para perfuração segura com broca certa em parede, madeira e metal',
+  },
+  'forideos-e-outros-inimigos-armadilhas-higiene-e-prevencao-no': {
+    src: '/images/covers/bees-rational-hive-box.jpg',
+    alt: 'Caixa racional limpa e bem vedada protegida contra forídeos e outros inimigos do meliponário',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)
