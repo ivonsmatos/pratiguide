@@ -684,6 +684,30 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/bees-stingless-hive.jpg',
     alt: 'Manejo preventivo de abelhas nativas sem ferrão evitando forídeos, excesso de abertura e erros comuns do primeiro ano',
   },
+  'atualizar-o-homelab-sem-quebrar-tudo-rotina-snapshot-e-rollback': {
+    src: '/images/covers/homelab-media-photos.jpg',
+    alt: 'Servidor homelab com rotina mensal de atualização segura usando pinning Docker, snapshots Proxmox/ZFS e rollback',
+  },
+  'esphome-para-iniciantes-faca-seu-proprio-sensor-com-esp32': {
+    src: '/images/covers/smarthome-ha-setup.jpg',
+    alt: 'Placa ESP32 com ESPHome criando sensor local de temperatura, umidade e Bluetooth Proxy integrado ao Home Assistant',
+  },
+  'extensoes-do-navegador-as-uteis-as-espias-e-como-auditar-as-suas': {
+    src: '/images/covers/security-passwords-2fa.jpg',
+    alt: 'Auditoria de extensões do navegador mantendo apenas gerenciador de senhas e bloqueador confiável com permissões restritas',
+  },
+  'genealogia-para-criancas-envolva-os-netos-sem-transformar-em-aula': {
+    src: '/images/covers/genealogy-family-tree.jpg',
+    alt: 'Atividades práticas e lúdicas de genealogia para envolver crianças e netos na história da família com fotos e mapas',
+  },
+  'trocar-flexivel-engate-e-valvula-da-pia-antes-que-virem-vazamento': {
+    src: '/images/covers/repair-plumbing.jpg',
+    alt: 'Troca preventiva de flexível em malha de aço inox 304, engate e válvula de pia antes que causem vazamento',
+  },
+  'comprar-mel-de-abelha-nativa-como-reconhecer-origem-e-qualidade': {
+    src: '/images/covers/bees-honey-flowers.jpg',
+    alt: 'Vidro de mel de abelha nativa sem ferrão com origem rastreável, espécie identificada e conservação correta',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)
