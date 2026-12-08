@@ -612,6 +612,30 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/bees-stingless-hive.jpg',
     alt: 'Observação educativa e segura de abelhas nativas sem ferrão com crianças e escolas em jardim polinizador',
   },
+  'raspberry-pi-como-servidor-o-que-ele-aguenta-e-o-que-ele-nao-aguenta': {
+    src: '/images/covers/homelab-minipc-vs-desktop.jpg',
+    alt: 'Raspberry Pi e mini PC doméstico comparados para rodar serviços leves 24/7 no homelab com baixo consumo',
+  },
+  'atualizar-o-home-assistant-sem-medo-backup-changelog-e-janela-de': {
+    src: '/images/covers/smarthome-ha-setup.jpg',
+    alt: 'Rotina segura de atualização do Home Assistant com backup externo, leitura de changelog e snapshot de VM',
+  },
+  'como-criar-uma-senha-forte-que-voce-realmente-consegue-lembrar': {
+    src: '/images/covers/security-2fa-keys.jpg',
+    alt: 'Criação de frase-senha forte e memorizável combinada com gerenciador de senhas e autenticação em duas etapas',
+  },
+  'monte-um-livro-da-familia-simples-texto-fotos-e-arvore-para-imprimir': {
+    src: '/images/covers/genealogy-archives.jpg',
+    alt: 'Livro impresso da família organizado com retratos antigos legendados, histórias e árvore genealógica',
+  },
+  'montar-e-desmontar-moveis-sem-espanar-parafuso-nem-rachar-a-madeira': {
+    src: '/images/covers/repair-tools-home.jpg',
+    alt: 'Parafusadeira com ajuste de torque, ponteiras PH2 e ferramentas básicas para montar e desmontar móveis sem danos',
+  },
+  'polinizacao-na-horta-e-no-pomar-abelhas-nativas-trabalhando-por-voce': {
+    src: '/images/covers/bees-honey-flowers.jpg',
+    alt: 'Abelhas nativas sem ferrão polinizando flores de horta e pomar doméstico com pasto contínuo seguro',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)

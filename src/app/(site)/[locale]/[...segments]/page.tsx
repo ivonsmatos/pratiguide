@@ -34,6 +34,21 @@ function safeJsonLd(value: unknown) {
   return JSON.stringify(value).replace(/</g, '\\u003c')
 }
 
+function renderCleanInlineText(value: string) {
+  if (!value.includes('**')) return value
+  const parts: Array<string | { bold: string }> = []
+  const re = /\*\*([^*]+?)\*\*/g
+  let last = 0
+  let m: RegExpExecArray | null
+  while ((m = re.exec(value)) !== null) {
+    if (m.index > last) parts.push(value.slice(last, m.index).replace(/\*\*/g, ''))
+    parts.push({ bold: m[1] })
+    last = re.lastIndex
+  }
+  if (last < value.length) parts.push(value.slice(last).replace(/\*\*/g, ''))
+  return parts.map((p, i) => (typeof p === 'string' ? p : <strong key={i}>{p.bold}</strong>))
+}
+
 type Args = {
   params: Promise<{ locale: string; segments: string[] }>
   searchParams?: Promise<{ sent?: string; error?: string; page?: string }>
@@ -904,7 +919,7 @@ export default async function DynamicSegmentPage({ params, searchParams }: Args)
           {route.article.answer?.directAnswer ? (
             <section className="direct-answer" aria-label={copy.directAnswer}>
               <span className="section-kicker">{copy.directAnswer}</span>
-              <p>{route.article.answer.directAnswer}</p>
+              <p>{renderCleanInlineText(route.article.answer.directAnswer)}</p>
             </section>
           ) : null}
 
@@ -915,7 +930,7 @@ export default async function DynamicSegmentPage({ params, searchParams }: Args)
                 {takeaways.map((takeaway, index) => (
                   <li key={takeaway?.id ?? index}>
                     <span>{String(index + 1).padStart(2, '0')}</span>
-                    <p>{takeaway?.text}</p>
+                    <p>{takeaway?.text ? renderCleanInlineText(takeaway.text) : null}</p>
                   </li>
                 ))}
               </ul>
