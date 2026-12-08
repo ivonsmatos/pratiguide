@@ -708,6 +708,30 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/bees-honey-flowers.jpg',
     alt: 'Vidro de mel de abelha nativa sem ferrão com origem rastreável, espécie identificada e conservação correta',
   },
+  'servidor-de-arquivos-para-a-familia-pastas-permissoes-e-cotas-simples': {
+    src: '/images/covers/homelab-nas-raid.jpg',
+    alt: 'Servidor NAS familiar organizado com pastas individuais, permissões por grupo, lixeira de rede e cotas simples',
+  },
+  'sensor-de-qualidade-do-ar-em-casa-co2-umidade-e-quando-ventilar': {
+    src: '/images/covers/smarthome-zigbee-sensors.jpg',
+    alt: 'Sensor local de CO2 NDIR e umidade integrado ao Home Assistant indicando a hora certa de ventilar o cômodo',
+  },
+  'cookies-rastreamento-e-modo-anonimo-o-que-cada-um-realmente-esconde': {
+    src: '/images/covers/security-scam-privacy.jpg',
+    alt: 'Configurações de privacidade do navegador bloqueando cookies de terceiros, rastreadores e fingerprinting',
+  },
+  'preservar-cartas-cadernos-e-receitas-o-acervo-que-nao-esta-em-cartorio': {
+    src: '/images/covers/genealogy-archives.jpg',
+    alt: 'Cartas antigas, cadernos de receitas e envelopes preservados em papel livre de ácido e digitalizados com cuidado',
+  },
+  'pressao-da-agua-fraca-ou-forte-demais-arejador-registro-e-redutor': {
+    src: '/images/covers/repair-sink-siphon.jpg',
+    alt: 'Arejador de torneira, registro de gaveta e válvula redutora de pressão para equilibrar a pressão da água em casa',
+  },
+  'multiplicar-o-meliponario-aos-poucos-plano-de-crescimento-em-1-ano': {
+    src: '/images/covers/bees-species-comparison.jpg',
+    alt: 'Planejamento anual de crescimento sustentável do meliponário com divisões cruzadas na primavera e pasto floral contínuo',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)
