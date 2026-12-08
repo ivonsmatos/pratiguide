@@ -228,6 +228,30 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/bees-stingless-hive.jpg',
     alt: 'Caixa racional de madeira com abelhas jataí prontas para multiplicação e divisão de colônia',
   },
+  'jellyfin-em-casa-sua-biblioteca-de-midia-sem-mensalidade': {
+    src: '/images/covers/homelab-media-photos.jpg',
+    alt: 'Servidor doméstico para biblioteca de mídia, filmes e vídeos locais com Jellyfin',
+  },
+  'tomadas-com-medicao-de-energia-descubra-o-vilao-da-conta-de-luz': {
+    src: '/images/covers/smarthome-protocols-mesh.jpg',
+    alt: 'Monitoramento local de energia elétrica residencial com tomadas inteligentes sem nuvem',
+  },
+  'wi-fi-publico-do-hotel-e-do-aeroporto-o-que-fazer-e-o-que-nunca-fazer': {
+    src: '/images/covers/security-passwords-2fa.jpg',
+    alt: 'Smartphone e notebook protegidos por VPN e boas práticas em redes Wi-Fi públicas',
+  },
+  'imigracao-alema-e-pomerana-igrejas-colonias-e-livros-de-membros': {
+    src: '/images/covers/genealogy-archives.jpg',
+    alt: 'Livros paroquiais e registros históricos de colônias alemãs e pomeranas no Brasil',
+  },
+  'porta-emperrando-rangendo-ou-batendo-ajuste-de-dobradica-e-fechadura': {
+    src: '/images/covers/repair-tools-home.jpg',
+    alt: 'Chaves e ferramentas básicas de manutenção para ajustar dobradiças e fechaduras de portas',
+  },
+  'divisao-de-mandacaia-e-urucu-diferencas-que-mudam-o-manejo': {
+    src: '/images/covers/bees-species-comparison.jpg',
+    alt: 'Abelhas mandaçaia e uruçu em discos de cria prontas para divisão racional por módulos',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)
