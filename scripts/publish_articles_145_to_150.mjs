@@ -413,7 +413,7 @@ const batch = [
     file: 'docs/artigos/148-livro-da-familia-simples-texto-fotos-arvore-imprimir.md',
     publishedAt: '2025-12-10T12:00:00.000Z',
     metaTitle: 'Monte um livro da família para imprimir | PratiGuide',
-    metaDescription: 'Passo a passo para criar e imprimir um livro da família simples com histórias, fotos em 300 DPI e árvore genealógica usando ferramentas grátis e gráfica sob demanda.',
+    metaDescription: 'Passo a passo para criar e imprimir um livro da família simples com histórias, fotos em 300 DPI e árvore genealógica usando ferramentas gratuitas.',
     targetQuestion: 'Como montar, diagramar e imprimir um livro da família simples com texto, fotos antigas e árvore genealógica sem gastar muito?',
     terms: ['árvore genealógica', 'ancestral', 'FamilySearch', 'registro civil', 'backup'],
     sources: [
