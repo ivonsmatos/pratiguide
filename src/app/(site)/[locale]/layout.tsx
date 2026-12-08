@@ -8,10 +8,6 @@ import { VLibrasWidget } from '@/components/VLibrasWidget'
 import { formatDateByLocale, getSiteUrl, isLocale, LOCALES, type Locale, uiCopy } from '@/lib/site'
 import '../../globals.css'
 
-export function generateStaticParams() {
-  return LOCALES.map((locale) => ({ locale }))
-}
-
 export async function generateMetadata({
   params,
 }: {

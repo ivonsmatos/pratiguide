@@ -3,7 +3,8 @@ import type { MetadataRoute } from 'next'
 import { getPayload } from 'payload'
 import { getSiteUrl } from '@/lib/site'
 
-export const revalidate = 3600
+// Cached for 1h at Cloudflare Edge via Cache Rule; kept dynamic on origin to avoid DB calls at build time.
+export const dynamic = 'force-dynamic'
 
 const TOOL_SLUGS = ['calculadora-nas-raid', 'comparador-zigbee', 'checklist-seguranca-homelab']
 
