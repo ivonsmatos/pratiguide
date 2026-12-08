@@ -636,6 +636,30 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/bees-honey-flowers.jpg',
     alt: 'Abelhas nativas sem ferrão polinizando flores de horta e pomar doméstico com pasto contínuo seguro',
   },
+  'como-montar-um-homelab-silencioso-para-apartamento-pequeno': {
+    src: '/images/covers/homelab-server.jpg',
+    alt: 'Mini PC compacto, SSD e switch sem ventoinha organizados para montar um homelab silencioso em apartamento pequeno',
+  },
+  'zigbee-com-repetidores-mapa-da-rede-sinal-fraco-e-dispositivos-que': {
+    src: '/images/covers/smarthome-protocols-mesh.jpg',
+    alt: 'Rede malha Zigbee distribuída com repetidores na tomada, extensor USB e bom LQI para automação residencial local',
+  },
+  'chaves-de-seguranca-fisicas-yubikey-e-similares-para-quem-vale-a-pena': {
+    src: '/images/covers/security-2fa-keys.jpg',
+    alt: 'Par de chaves de segurança físicas FIDO2 USB-C e NFC para proteção antiphishing de contas principais',
+  },
+  'linha-do-tempo-do-ancestral-cruze-datas-e-descubra-erros-na-arvore': {
+    src: '/images/covers/genealogy-family-tree.jpg',
+    alt: 'Planilha cronológica de linha do tempo genealógica cruzando datas, idades e certidões para corrigir erros na árvore',
+  },
+  'remover-manchas-e-riscos-de-parede-piso-e-bancada-sem-piorar-o-estrago': {
+    src: '/images/covers/repair-tools-home.jpg',
+    alt: 'Produtos neutros e cuidados técnicos para remover manchas e riscos de parede, porcelanato e bancadas sem estragar o acabamento',
+  },
+  'registrar-o-meliponario-em-fotos-e-ficha-historico-de-cada-colonia': {
+    src: '/images/covers/bees-rational-hive-box.jpg',
+    alt: 'Caixas racionais identificadas com códigos e ficha de manejo para acompanhar o histórico de cada colônia no meliponário',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)
