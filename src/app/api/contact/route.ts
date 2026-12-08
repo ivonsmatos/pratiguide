@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { isLocale, uiCopy } from '@/lib/site'
 
 const ALLOWED_SUBJECTS = new Set(['correcao', 'pauta', 'duvida', 'lgpd', 'parceria'])
+const DEFAULT_CONTACT_TO = 'contato@ivonmatos.com.br'
+const DEFAULT_EMAIL_FROM = 'PratiGuide <contato@pratiguide.com>'
 
 export async function POST(request: NextRequest) {
   const form = await request.formData()
@@ -23,27 +25,45 @@ export async function POST(request: NextRequest) {
     return NextResponse.redirect(new URL(`/${locale}/${contactSlug}?error=1`, request.url), 303)
   }
 
-  if (process.env.RESEND_API_KEY && process.env.EMAIL_FROM && process.env.CONTACT_TO_EMAIL) {
+  const contactTo = (process.env.CONTACT_TO_EMAIL || DEFAULT_CONTACT_TO).trim()
+  const emailFrom = (process.env.EMAIL_FROM || DEFAULT_EMAIL_FROM).trim()
+
+  if (process.env.RESEND_API_KEY) {
     try {
-      await fetch('https://api.resend.com/emails', {
+      const res = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          from: process.env.EMAIL_FROM,
-          to: [process.env.CONTACT_TO_EMAIL],
+          from: emailFrom,
+          to: [contactTo],
           reply_to: email,
           subject: `[PratiGuide ${subject.toUpperCase()}] ${name}`,
           text: `Locale: ${locale}\nNome: ${name}\nE-mail: ${email}\nAssunto: ${subject}\n\n${message}`,
         }),
       })
+      if (!res.ok) {
+        const errBody = await res.text().catch(() => '')
+        console.error('Contact Resend delivery error:', res.status, errBody)
+      }
     } catch (error) {
       console.error('Contact email delivery error:', error)
     }
   } else {
-    console.info('[contact]', JSON.stringify({ date: new Date().toISOString(), locale, name, email, subject, length: message.length }))
+    console.info(
+      '[contact]',
+      JSON.stringify({
+        date: new Date().toISOString(),
+        to: contactTo,
+        locale,
+        name,
+        email,
+        subject,
+        message,
+      }),
+    )
   }
 
   return NextResponse.redirect(new URL(`/${locale}/${contactSlug}?sent=1&subject=${encodeURIComponent(subject)}`, request.url), 303)

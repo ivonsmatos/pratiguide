@@ -80,6 +80,16 @@ export function ContactForm({
   return (
     <section className="contact-box" aria-labelledby="contact-form-title">
       <h2 id="contact-form-title">{c.title}</h2>
+      <p style={{ marginBottom: 16, fontSize: '0.94rem', color: '#475569' }}>
+        {locale === 'en'
+          ? 'Direct email: '
+          : locale === 'es'
+            ? 'Correo directo: '
+            : 'E-mail direto: '}
+        <a href="mailto:contato@pratiguide.com" style={{ color: '#097bed', fontWeight: 600 }}>
+          contato@pratiguide.com
+        </a>
+      </p>
       {sent ? <p className="callout callout-tip">{c.sent}</p> : null}
       {hasError ? <p className="callout callout-warning">{c.error}</p> : null}
       <form action="/api/contact" method="post" className="contact-form">

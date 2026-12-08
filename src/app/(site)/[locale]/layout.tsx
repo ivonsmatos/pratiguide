@@ -2,6 +2,7 @@ import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
+import { GoogleTracking } from '@/components/GoogleTracking'
 import { MainNavbar } from '@/components/MainNavbar'
 import { VLibrasWidget } from '@/components/VLibrasWidget'
 import { formatDateByLocale, getSiteUrl, isLocale, LOCALES, type Locale, uiCopy } from '@/lib/site'
@@ -32,6 +33,9 @@ export async function generateMetadata({
       type: 'website',
       locale: safeLocale === 'pt' ? 'pt_BR' : safeLocale === 'es' ? 'es_ES' : 'en_US',
     },
+    verification: process.env.NEXT_PUBLIC_GSC_VERIFICATION
+      ? { google: process.env.NEXT_PUBLIC_GSC_VERIFICATION }
+      : undefined,
   }
 }
 
@@ -166,6 +170,7 @@ export default async function LocaleLayout({
   return (
     <html lang={htmlLang}>
       <body>
+        <GoogleTracking />
         {/* Tier 1: Dark Navy Topbar (#1c3459) matching NextPage */}
         <div className="nxp-topbar">
           <div className="site-container nxp-topbar-inner">
