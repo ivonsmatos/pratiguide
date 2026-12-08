@@ -396,6 +396,30 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/bees-honey-flowers.jpg',
     alt: 'Flores nativas e pasto meliponícola fornecendo néctar e pólen para abelhas sem ferrão o ano todo',
   },
+  'ssd-ou-hdd-no-nas-onde-cada-um-rende-mais-e-onde-e-desperdicio': {
+    src: '/images/covers/homelab-server.jpg',
+    alt: 'Servidor NAS doméstico combinando SSD para apps e HDD CMR para grande capacidade de armazenamento',
+  },
+  'campainha-com-video-local-veja-quem-tocou-sem-mandar-imagem-para-a': {
+    src: '/images/covers/smarthome-ha-setup.jpg',
+    alt: 'Automação local no Home Assistant integrando campainha com vídeo PoE ou Wi-Fi sem nuvem',
+  },
+  'e-mail-principal-e-a-chave-de-tudo-como-blindar-a-conta-de-recuperacao': {
+    src: '/images/covers/security-2fa-keys.jpg',
+    alt: 'Chave física de segurança e verificação em duas etapas para blindar a conta de e-mail principal',
+  },
+  'testamentos-e-inventarios-o-que-revelam-sobre-bens-filhos-e-conflitos': {
+    src: '/images/covers/genealogy-archives.jpg',
+    alt: 'Livros históricos e processos antigos de inventários e testamentos para pesquisa genealógica no Brasil',
+  },
+  'parede-com-trinca-ou-rachadura-qual-e-cosmetica-e-qual-e-sinal-de': {
+    src: '/images/covers/repair-tools-home.jpg',
+    alt: 'Ferramentas básicas de inspeção e reparo para avaliar fissuras, trincas e rachaduras em paredes',
+  },
+  'meliponario-urbano-regras-bom-convivio-com-vizinhos-e-voo-das-abelhas': {
+    src: '/images/covers/bees-stingless-hive.jpg',
+    alt: 'Caixa racional de abelhas sem ferrão instalada em jardim urbano com manejo seguro e harmonioso',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)
