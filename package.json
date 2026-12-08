@@ -11,6 +11,7 @@
     "generate:types": "payload generate:types",
     "migrate:create": "payload migrate:create",
     "migrate": "payload migrate",
+    "translate:sync": "tsx scripts/translate_articles.mjs",
     "backup": "sh scripts/backup.sh"
   },
   "dependencies": {

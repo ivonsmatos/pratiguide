@@ -139,7 +139,11 @@ async function resolveRoute(params: Awaited<Args['params']>) {
         collection: 'articles',
         locale,
         where: {
-          and: [{ category: { equals: category.id } }, { _status: { equals: 'published' } }],
+          and: [
+            { category: { equals: category.id } },
+            { _status: { equals: 'published' } },
+            ...(locale === 'pt' ? [] : [{ title: { exists: true } }, { slug: { exists: true } }]),
+          ],
         },
         depth: 1,
         limit: 200,

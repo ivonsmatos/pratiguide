@@ -1,5 +1,5 @@
 import configPromise from '@payload-config'
-import { getPayload } from 'payload'
+import { getPayload, type Where } from 'payload'
 import { PortalTabsWidget, type TabPostItem } from '@/components/PortalTabsWidget'
 import {
   EDITORIAL_FEATURED_SLUGS,
@@ -59,6 +59,9 @@ export async function PortalSidebar({
   const copy = uiCopy[locale]
   const payload = await getPayload({ config: configPromise })
 
+  const localizedGuard: Where[] =
+    locale === 'pt' ? [] : [{ title: { exists: true } }, { slug: { exists: true } }]
+
   const [categoriesRes, recentRes, featuredRes, highlightRes] = await Promise.all([
     payload.find({
       collection: 'categories',
@@ -70,9 +73,13 @@ export async function PortalSidebar({
     payload.find({
       collection: 'articles',
       locale,
-      where: excludeArticleId
-        ? { and: [{ _status: { equals: 'published' } }, { id: { not_equals: excludeArticleId } }] }
-        : { _status: { equals: 'published' } },
+      where: {
+        and: [
+          { _status: { equals: 'published' } },
+          ...localizedGuard,
+          ...(excludeArticleId ? [{ id: { not_equals: excludeArticleId } }] : []),
+        ],
+      },
       depth: 1,
       limit: 8,
       sort: '-publishedAt',
@@ -83,12 +90,14 @@ export async function PortalSidebar({
       where: {
         and: [
           { _status: { equals: 'published' } },
-          { slug: { in: EDITORIAL_FEATURED_SLUGS.slice(0, 12) } },
+          ...localizedGuard,
+          ...(locale === 'pt' ? [{ slug: { in: EDITORIAL_FEATURED_SLUGS.slice(0, 12) } }] : []),
           ...(excludeArticleId ? [{ id: { not_equals: excludeArticleId } }] : []),
         ],
       },
       depth: 1,
       limit: 12,
+      sort: '-publishedAt',
     }),
     highlightCategoryId
       ? payload.find({
@@ -98,6 +107,7 @@ export async function PortalSidebar({
             and: [
               { category: { equals: highlightCategoryId } },
               { _status: { equals: 'published' } },
+              ...localizedGuard,
               ...(excludeArticleId ? [{ id: { not_equals: excludeArticleId } }] : []),
             ],
           },

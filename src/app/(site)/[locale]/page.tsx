@@ -1,7 +1,7 @@
 import configPromise from '@payload-config'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { getPayload } from 'payload'
+import { getPayload, type Where } from 'payload'
 import { PortalPagination } from '@/components/PortalPagination'
 import { PortalTabsWidget } from '@/components/PortalTabsWidget'
 import {
@@ -116,6 +116,17 @@ export default async function HomePage({
   const pageSize = 12
   const payload = await getPayload({ config: configPromise })
 
+  const publishedInLocaleWhere: Where =
+    safeLocale === 'pt'
+      ? { _status: { equals: 'published' } }
+      : {
+          and: [
+            { _status: { equals: 'published' } },
+            { title: { exists: true } },
+            { slug: { exists: true } },
+          ],
+        }
+
   const [featuredResult, catalogResult, recentExtrasResult, categoriesResult, glossaryCount] = await Promise.all([
     payload.find({
       collection: 'articles',
@@ -132,7 +143,7 @@ export default async function HomePage({
     payload.find({
       collection: 'articles',
       locale: safeLocale,
-      where: { _status: { equals: 'published' } },
+      where: publishedInLocaleWhere,
       depth: 1,
       limit: pageSize,
       page: requestedPage,
@@ -141,7 +152,7 @@ export default async function HomePage({
     payload.find({
       collection: 'articles',
       locale: safeLocale,
-      where: { _status: { equals: 'published' } },
+      where: publishedInLocaleWhere,
       depth: 1,
       limit: 42,
       sort: '-publishedAt',

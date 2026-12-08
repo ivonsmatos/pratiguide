@@ -1,6 +1,5 @@
 import type { TaskConfig } from 'payload'
-import { sql } from '@payloadcms/db-postgres'
-import { translateDeep, translateText } from '../services/translate.ts'
+import { translateDeep } from '../services/translate.ts'
 
 function slugify(value: string): string {
   return value
@@ -9,6 +8,19 @@ function slugify(value: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')
+    .slice(0, 96)
+    .replace(/-$/g, '')
+}
+
+function clampText(value: unknown, maxLen: number): string | undefined {
+  if (typeof value !== 'string') return undefined
+  const clean = value.replace(/\s+/g, ' ').trim()
+  if (!clean) return undefined
+  if (clean.length <= maxLen) return clean
+  const slice = clean.slice(0, maxLen)
+  const lastSpace = slice.lastIndexOf(' ')
+  const cut = lastSpace > Math.floor(maxLen * 0.6) ? slice.slice(0, lastSpace) : slice
+  return cut.replace(/[\s,.;:!?-]+$/, '').trim()
 }
 
 export const translateArticleTask: TaskConfig<'translate-article'> = {
@@ -71,23 +83,47 @@ export const translateArticleTask: TaskConfig<'translate-article'> = {
     }
 
     try {
-      const title = await translateText(String(source.title ?? ''), locale, terms)
-      const excerpt = await translateText(String(source.excerpt ?? ''), locale, terms)
-      const content = await translateDeep(source.content, locale, terms)
-      const seo = await translateDeep(source.seo, locale, terms)
-      const translatedAnswer = await translateDeep(source.answer, locale, terms)
-      const translatedTakeaways = Array.isArray(translatedAnswer?.keyTakeaways)
-        ? translatedAnswer.keyTakeaways.flatMap((takeaway) =>
-            takeaway?.id && typeof takeaway.text === 'string'
-              ? [{ id: String(takeaway.id), text: takeaway.text }]
-              : [],
-          )
+      const translatedPayload = await translateDeep(
+        {
+          title: String(source.title ?? ''),
+          excerpt: String(source.excerpt ?? ''),
+          content: source.content,
+          seo: source.seo,
+          answer: source.answer,
+        },
+        locale,
+        terms,
+      )
+
+      const title = String(translatedPayload.title ?? '').trim()
+      const excerpt = String(translatedPayload.excerpt ?? '').trim()
+      const content = translatedPayload.content
+      const seo = translatedPayload.seo
+        ? {
+            ...translatedPayload.seo,
+            metaTitle: clampText(translatedPayload.seo.metaTitle ?? title, 60),
+            metaDescription: clampText(translatedPayload.seo.metaDescription ?? excerpt, 160),
+          }
+        : undefined
+      const sourceTakeaways = Array.isArray(source.answer?.keyTakeaways)
+        ? source.answer.keyTakeaways
         : []
-      const answerWithoutTakeaways = translatedAnswer
-        ? Object.fromEntries(
-            Object.entries(translatedAnswer).filter(([key]) => key !== 'keyTakeaways'),
-          )
-        : translatedAnswer
+      const translatedTakeaways = Array.isArray(translatedPayload.answer?.keyTakeaways)
+        ? translatedPayload.answer.keyTakeaways
+        : []
+      const answer = translatedPayload.answer
+        ? {
+            ...translatedPayload.answer,
+            keyTakeaways: sourceTakeaways.map((orig, idx) => ({
+              id: orig.id,
+              text:
+                typeof translatedTakeaways[idx]?.text === 'string' &&
+                translatedTakeaways[idx].text.trim()
+                  ? translatedTakeaways[idx].text.trim()
+                  : String(orig.text ?? ''),
+            })),
+          }
+        : undefined
 
       let translatedSlug = slugify(title) || `article-${articleId}`
       const collision = await req.payload.find({
@@ -111,7 +147,7 @@ export const translateArticleTask: TaskConfig<'translate-article'> = {
         excerpt,
         content,
         seo,
-        answer: answerWithoutTakeaways,
+        answer,
         translationStatus: { ...statuses, [locale]: autoPublish ? 'published' : 'draft' },
         _status: autoPublish ? ('published' as const) : ('draft' as const),
       }
@@ -125,17 +161,6 @@ export const translateArticleTask: TaskConfig<'translate-article'> = {
         overrideAccess: true,
         context: { skipTranslation: true },
       })
-
-      for (const takeaway of translatedTakeaways) {
-        await req.payload.db.drizzle.execute(sql`
-          INSERT INTO articles_answer_key_takeaways_locales
-            (text, _locale, _parent_id)
-          VALUES
-            (${takeaway.text}, ${locale}::_locales, ${takeaway.id})
-          ON CONFLICT (_locale, _parent_id)
-          DO UPDATE SET text = EXCLUDED.text
-        `)
-      }
     } catch (error) {
       const statuses = await readStatuses()
       await req.payload.update({

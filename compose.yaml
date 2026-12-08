@@ -29,13 +29,15 @@ services:
   libretranslate:
     image: libretranslate/libretranslate:v1.7.3
     restart: unless-stopped
-    command: ["--host", "0.0.0.0", "--port", "5000", "--load-only", "pt,en,es", "--threads", "1"]
+    command: ["--host", "0.0.0.0", "--port", "5000", "--load-only", "pt,en,es", "--threads", "8"]
     volumes:
       - libretranslate-data:/home/libretranslate/.local
+    ports:
+      - "127.0.0.1:5000:5000"
     expose:
       - "5000"
-    mem_limit: 420m
-    pids_limit: 64
+    mem_limit: 3072m
+    pids_limit: 512
 
   app:
     build:
