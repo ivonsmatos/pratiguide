@@ -5,7 +5,7 @@ import { InteractiveToolClient } from '@/components/tools/InteractiveToolClient'
 import { TOOLS_CATALOG } from '@/lib/toolsCatalog'
 import { formatSeoTitle, getSiteUrl, isLocale, uiCopy } from '@/lib/site'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 86400
 
 type Args = { params: Promise<{ locale: string; slug: string }> }
 

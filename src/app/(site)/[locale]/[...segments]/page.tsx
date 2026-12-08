@@ -2,6 +2,7 @@ import configPromise from '@payload-config'
 import type { Metadata } from 'next'
 import { notFound, permanentRedirect, redirect } from 'next/navigation'
 import { getPayload } from 'payload'
+import { cache } from 'react'
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import { ArticleContent } from '@/components/ArticleContent'
 import { ContactForm } from '@/components/ContactForm'
@@ -21,7 +22,7 @@ import {
   uiCopy,
 } from '@/lib/site'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 3600
 
 type StructuredBlock = {
   blockType?: string
@@ -38,11 +39,11 @@ type Args = {
   searchParams?: Promise<{ sent?: string; error?: string; page?: string }>
 }
 
-async function resolveRoute(params: Awaited<Args['params']>) {
-  if (!isLocale(params.locale)) return null
-  const locale: Locale = params.locale
+const resolveRouteCached = cache(async (localeParam: string, segmentsKey: string) => {
+  if (!isLocale(localeParam)) return null
+  const locale: Locale = localeParam
 
-  const segments = params.segments
+  const segments = segmentsKey ? segmentsKey.split('/') : []
   if (segments.length !== 1 && segments.length !== 2) return null
 
   const slug = segments.at(-1)
@@ -183,6 +184,10 @@ async function resolveRoute(params: Awaited<Args['params']>) {
   }
 
   return null
+})
+
+async function resolveRoute(params: Awaited<Args['params']>) {
+  return resolveRouteCached(params.locale, params.segments.join('/'))
 }
 
 export async function generateMetadata({ params }: Args): Promise<Metadata> {
@@ -283,10 +288,10 @@ export default async function DynamicSegmentPage({ params, searchParams }: Args)
   const copy = uiCopy[route.locale]
 
   if (route.kind === 'page') {
-    const query = searchParams ? await searchParams : {}
     const canonicalUrl = `${base}/${route.locale}/${route.slug}`
     const isAbout = ['sobre', 'about', 'sobre-nosotros'].includes(route.slug)
     const isContact = ['contato', 'contact', 'contacto'].includes(route.slug)
+    const query = isContact && searchParams ? await searchParams : {}
     const schemaType = isAbout ? 'AboutPage' : isContact ? 'ContactPage' : 'WebPage'
     const jsonLd: Record<string, unknown>[] = [
       {

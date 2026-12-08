@@ -3,7 +3,7 @@ import type { MetadataRoute } from 'next'
 import { getPayload } from 'payload'
 import { getSiteUrl } from '@/lib/site'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 3600
 
 const TOOL_SLUGS = ['calculadora-nas-raid', 'comparador-zigbee', 'checklist-seguranca-homelab']
 

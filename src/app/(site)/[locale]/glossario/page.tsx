@@ -5,7 +5,7 @@ import { getPayload } from 'payload'
 import { PortalSidebar } from '@/components/PortalSidebar'
 import { formatSeoTitle, getSiteUrl } from '@/lib/site'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 3600
 
 type Locale = 'pt' | 'en' | 'es'
 

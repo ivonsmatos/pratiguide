@@ -4,7 +4,7 @@ import { PortalSidebar } from '@/components/PortalSidebar'
 import { formatSeoTitle, getSiteUrl, isLocale, uiCopy } from '@/lib/site'
 import { TOOLS_CATALOG } from '@/lib/toolsCatalog'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 86400
 
 type Args = { params: Promise<{ locale: string }> }
 

@@ -18,7 +18,7 @@ import {
   uiCopy,
 } from '@/lib/site'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 3600
 
 type Story = {
   title: string
