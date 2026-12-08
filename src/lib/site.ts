@@ -300,6 +300,30 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/bees-stingless-hive.jpg',
     alt: 'Caixa racional de madeira para abelhas sem ferrão protegida com barreira física sem veneno',
   },
+  'immich-alternativa-self-hosted-ao-google-fotos-sem-abrir-mao-da-busca': {
+    src: '/images/covers/homelab-media-photos.jpg',
+    alt: 'Servidor doméstico rodando Immich para organizar fotos e vídeos com busca local sem mensalidade',
+  },
+  'cortinas-e-persianas-automatizadas-motores-trilhos-e-integracao-local': {
+    src: '/images/covers/smarthome-protocols-mesh.jpg',
+    alt: 'Automação residencial local para controlar cortinas e persianas por Zigbee, Thread ou módulo relé',
+  },
+  'privacidade-no-whatsapp-foto-visto-por-ultimo-grupos-e-confirmacao': {
+    src: '/images/covers/security-scam-privacy.jpg',
+    alt: 'Smartphone configurado com privacidade no WhatsApp, verificação em duas etapas e proteção contra golpes',
+  },
+  'fotos-antigas-sem-legenda-datacao-por-roupa-estudio-e-tipo-de-papel': {
+    src: '/images/covers/genealogy-family-tree.jpg',
+    alt: 'Fotografias antigas de família sobre mesa de madeira para datação por roupa, papel e estúdio',
+  },
+  'vedacao-de-box-pia-e-janela-com-silicone-aplicacao-limpa-e-duravel': {
+    src: '/images/covers/repair-sink-siphon.jpg',
+    alt: 'Lavatório e acabamento limpo para aplicação durável de vedação com silicone em box, pia e janela',
+  },
+  'colheita-de-mel-de-abelhas-nativas-epoca-higiene-e-quanto-deixar-para': {
+    src: '/images/covers/bees-honey-flowers.jpg',
+    alt: 'Flores nativas e colheita higiênica de mel de abelhas sem ferrão respeitando a reserva da colônia',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)
