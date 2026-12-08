@@ -348,6 +348,30 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/bees-species-comparison.jpg',
     alt: 'Abelhas nativas sem ferrão organizando potes de mel e potes de pólen dentro da caixa racional',
   },
+  'quanto-custa-manter-um-homelab-ligado-24h-medindo-o-consumo-real': {
+    src: '/images/covers/homelab-minipc-vs-desktop.jpg',
+    alt: 'Mini PC, desktop antigo e medidor de energia elétrica para calcular quanto custa manter um homelab 24h',
+  },
+  'aquario-automatizado-localmente-luz-co2-temperatura-e-alertas': {
+    src: '/images/covers/smarthome-zigbee-sensors.jpg',
+    alt: 'Sensores locais e automação residencial sem nuvem aplicados ao controle seguro de aquário',
+  },
+  'golpes-em-marketplaces-venda-compra-e-o-falso-intermediario': {
+    src: '/images/covers/security-scam-privacy.jpg',
+    alt: 'Smartphone protegido e verificação prática para bloquear golpes em marketplaces e falso intermediário',
+  },
+  'organizar-o-arquivo-da-familia-nomes-de-arquivo-pastas-e-backup': {
+    src: '/images/covers/genealogy-archives.jpg',
+    alt: 'Acervo documental organizado com pastas claras, nomes padronizados e backup 3-2-1 da família',
+  },
+  'caixa-d-agua-limpeza-semestral-segura-e-sinais-de-contaminacao': {
+    src: '/images/covers/repair-tools-home.jpg',
+    alt: 'Itens de manutenção residencial preventiva para limpeza semestral segura da caixa d água',
+  },
+  'propolis-e-geopropolis-coleta-usos-e-cuidados-na-manipulacao': {
+    src: '/images/covers/bees-rational-hive-box.jpg',
+    alt: 'Caixa racional de abelhas sem ferrão com vedação natural de própolis e geoprópolis',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)
