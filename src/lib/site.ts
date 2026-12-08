@@ -492,6 +492,30 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/bees-species-comparison.jpg',
     alt: 'Abelhas nativas sem ferrão em manejo racional mostrando sinais de rainha, princesas e realeiras nos discos de cria',
   },
+  'home-assistant-server-em-mini-pc-instalacao-local-do-zero': {
+    src: '/images/covers/homelab-minipc-vs-desktop.jpg',
+    alt: 'Mini PC compacto dedicado rodando Home Assistant OS localmente com SSD e cabo Ethernet',
+  },
+  'rotina-de-bom-dia-e-boa-noite-100-local-sem-assistente-de-voz-na-nuvem': {
+    src: '/images/covers/smarthome-zigbee-sensors.jpg',
+    alt: 'Botão sem fio Zigbee e sensores locais para rotinas de bom dia e boa noite sem assistente de voz na nuvem',
+  },
+  'rastreadores-e-airtag-usados-contra-voce-como-detectar-no-android-e': {
+    src: '/images/covers/security-2fa-keys.jpg',
+    alt: 'Proteção prática de privacidade e detecção de rastreadores Bluetooth desconhecidos e AirTag no Android e iPhone',
+  },
+  'dna-genealogico-o-que-o-teste-mostra-o-que-nao-mostra-e-privacidade': {
+    src: '/images/covers/genealogy-family-tree.jpg',
+    alt: 'Pesquisa familiar combinando árvore genealógica documental com limites e privacidade do teste de DNA',
+  },
+  'ferramentas-basicas-para-casa-kit-enxuto-de-15-itens-que-resolve': {
+    src: '/images/covers/repair-tools-home.jpg',
+    alt: 'Bancada organizada com kit enxuto de 15 ferramentas básicas essenciais para manutenção residencial',
+  },
+  'enxameacao-e-captura-com-caixa-isca-epoca-isca-e-etica-na-captura': {
+    src: '/images/covers/bees-stingless-hive.jpg',
+    alt: 'Manejo ecológico e captura ética de abelhas nativas sem ferrão com ninho-isca e caixa racional',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)
