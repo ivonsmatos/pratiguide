@@ -420,6 +420,30 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/bees-stingless-hive.jpg',
     alt: 'Caixa racional de abelhas sem ferrão instalada em jardim urbano com manejo seguro e harmonioso',
   },
+  'nobreak-ups-para-homelab-como-dimensionar-e-desligar-com-seguranca': {
+    src: '/images/covers/homelab-minipc-vs-desktop.jpg',
+    alt: 'Bancada de homelab com medição de energia para dimensionar nobreak UPS e desligamento automático',
+  },
+  'cameras-locais-com-gravacao-em-nas-privacidade-dentro-de-casa': {
+    src: '/images/covers/smarthome-zigbee-sensors.jpg',
+    alt: 'Automação residencial local sem nuvem integrando câmeras IP locais gravando no NAS doméstico',
+  },
+  'criancas-online-controles-parentais-que-respeitam-e-funcionam': {
+    src: '/images/covers/security-scam-privacy.jpg',
+    alt: 'Smartphone configurado com controles parentais nativos e filtro familiar para crianças online',
+  },
+  'registros-militares-alistamento-reservista-e-arquivos-do-exercito': {
+    src: '/images/covers/genealogy-grandparents-interview.jpg',
+    alt: 'Caderno de pesquisa familiar para localizar registros militares, reservista e arquivos do Exército',
+  },
+  'piso-estufado-taco-solto-e-ceramica-oca-causas-e-reparos-possiveis': {
+    src: '/images/covers/repair-tools-home.jpg',
+    alt: 'Bancada de ferramentas básicas de manutenção residencial para reparar piso estufado e taco solto',
+  },
+  'legislacao-e-cadastro-de-meliponario-o-que-a-lei-pede-no-seu-estado': {
+    src: '/images/covers/bees-species-comparison.jpg',
+    alt: 'Abelhas nativas sem ferrão criadas legalmente conforme a Resolução CONAMA 496 e normas estaduais',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)
