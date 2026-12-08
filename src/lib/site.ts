@@ -204,6 +204,30 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/bees-honey-flowers.jpg',
     alt: 'Flores nativas e manejo alimentar responsável de apoio para abelhas sem ferrão',
   },
+  'truenas-em-pc-antigo-transforme-hardware-parado-em-servidor-de': {
+    src: '/images/covers/homelab-minipc-vs-desktop.jpg',
+    alt: 'Desktop antigo reaproveitado com armazenamento em rede rodando TrueNAS e ZFS',
+  },
+  'sensor-de-porta-e-janela-7-automacoes-uteis-alem-do-alarme': {
+    src: '/images/covers/smarthome-zigbee-sensors.jpg',
+    alt: 'Sensores magnéticos Zigbee de porta e janela integrados à automação residencial local',
+  },
+  'senhas-vazadas-como-descobrir-se-a-sua-apareceu-e-o-que-trocar': {
+    src: '/images/covers/security-2fa-keys.jpg',
+    alt: 'Chave física de segurança e revisão de credenciais para proteger contas contra senhas vazadas',
+  },
+  'imigracao-japonesa-no-brasil-koseki-associacoes-e-listas-de-bordo': {
+    src: '/images/covers/genealogy-family-tree.jpg',
+    alt: 'Fotografias históricas e documentos familiares para pesquisa da imigração japonesa e koseki',
+  },
+  'rejunte-encardido-ou-falhando-no-banheiro-renovacao-sem-quebrar': {
+    src: '/images/covers/repair-sink-siphon.jpg',
+    alt: 'Banheiro residencial limpo ilustrando renovação de rejunte e vedação sem quebrar azulejos',
+  },
+  'divisao-de-colonia-de-jatai-epoca-certa-disco-de-cria-e-nova-rainha': {
+    src: '/images/covers/bees-stingless-hive.jpg',
+    alt: 'Caixa racional de madeira com abelhas jataí prontas para multiplicação e divisão de colônia',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)
