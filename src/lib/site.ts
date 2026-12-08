@@ -540,6 +540,30 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/bees-rational-hive-box.jpg',
     alt: 'Revisão interna rápida de colônia de abelhas sem ferrão observando postura, potes e sanidade sem estressar o enxame',
   },
+  'smart-do-disco-rigido-os-sinais-de-que-o-hd-vai-morrer': {
+    src: '/images/covers/homelab-media-photos.jpg',
+    alt: 'Diagnóstico S.M.A.R.T. de disco rígido e SSD no homelab para identificar sinais precoces de falha do HD',
+  },
+  'dashboard-da-casa-no-tablet-painel-simples-para-a-familia-inteira-usar': {
+    src: '/images/covers/smarthome-protocols-mesh.jpg',
+    alt: 'Painel simples do Home Assistant em tablet de parede para a família controlar luzes, cenas e sensores localmente',
+  },
+  'casa-conectada-segura-senhas-padrao-atualizacoes-e-rede-de-visitas': {
+    src: '/images/covers/security-passwords-2fa.jpg',
+    alt: 'Segurança de rede doméstica e casa conectada trocando senhas padrão, atualizando roteador e isolando rede de visitas',
+  },
+  'filhos-naturais-expostos-e-adocoes-em-registros-antigos-leitura': {
+    src: '/images/covers/genealogy-grandparents-interview.jpg',
+    alt: 'Pesquisa genealógica sensível sobre filhos naturais, expostos e adoções em registros paroquiais e civis antigos',
+  },
+  'geladeira-ar-condicionado-e-coifa-limpeza-que-reduz-consumo-e-quebra': {
+    src: '/images/covers/repair-tools-home.jpg',
+    alt: 'Limpeza preventiva residencial de geladeira, ar-condicionado e coifa para economizar energia e evitar quebras',
+  },
+  'umidade-mofo-e-condensacao-na-caixa-ventilacao-e-localizacao-certas': {
+    src: '/images/covers/bees-honey-flowers.jpg',
+    alt: 'Proteção contra umidade, mofo e condensação na caixa racional de abelhas sem ferrão com abrigo e ventilação corretos',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)
