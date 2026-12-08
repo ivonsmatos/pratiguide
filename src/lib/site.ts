@@ -660,6 +660,30 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/bees-rational-hive-box.jpg',
     alt: 'Caixas racionais identificadas com códigos e ficha de manejo para acompanhar o histórico de cada colônia no meliponário',
   },
+  'organizando-cabos-rack-caseiro-e-etiquetas-homelab-que-da-para-manter': {
+    src: '/images/covers/homelab-nas-raid.jpg',
+    alt: 'Rack caseiro organizado com patch cords curtos, velcros reutilizáveis e etiquetas claras nas pontas e fontes do homelab',
+  },
+  'matter-sobre-thread-na-pratica-promessas-limites-e-quando-esperar': {
+    src: '/images/covers/smarthome-zigbee-sensors.jpg',
+    alt: 'Automação local combinando Matter sobre Thread e Zigbee no Home Assistant com Border Router dedicado',
+  },
+  'limpeza-digital-de-fim-de-ano-contas-antigas-apps-e-permissoes': {
+    src: '/images/covers/security-scam-privacy.jpg',
+    alt: 'Smartphone e checklist de limpeza digital revisando permissões, apps antigos, sessões conectadas e contas esquecidas',
+  },
+  'erros-mais-comuns-ao-copiar-arvores-prontas-da-internet': {
+    src: '/images/covers/genealogy-grandparents-interview.jpg',
+    alt: 'Verificação documental de registros históricos para evitar erros e homônimos ao consultar árvores genealógicas online',
+  },
+  'pequenos-reparos-em-drywall-furo-de-bucha-batida-de-porta-e-remendo': {
+    src: '/images/covers/repair-sink-siphon.jpg',
+    alt: 'Espátula, massa pronta e placa de gesso acartonado para reparar furo de bucha e batida de porta em parede drywall',
+  },
+  'erros-de-iniciante-que-matam-colonias-e-como-corrigir-a-tempo': {
+    src: '/images/covers/bees-stingless-hive.jpg',
+    alt: 'Manejo preventivo de abelhas nativas sem ferrão evitando forídeos, excesso de abertura e erros comuns do primeiro ano',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)
