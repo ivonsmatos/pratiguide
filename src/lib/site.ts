@@ -516,6 +516,30 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/bees-stingless-hive.jpg',
     alt: 'Manejo ecológico e captura ética de abelhas nativas sem ferrão com ninho-isca e caixa racional',
   },
+  'monitoramento-do-homelab-temperatura-disco-e-alertas-antes-da-falha': {
+    src: '/images/covers/homelab-nas-raid.jpg',
+    alt: 'Monitoramento preventivo de discos S.M.A.R.T., temperatura e alertas no homelab com Scrutiny, Beszel e Uptime Kuma',
+  },
+  'controle-por-voz-local-no-home-assistant-o-que-ja-funciona-em': {
+    src: '/images/covers/smarthome-ha-setup.jpg',
+    alt: 'Hardware local executando controle por voz em português no Home Assistant Assist com Whisper e Piper sem nuvem',
+  },
+  'bluetooth-qr-code-e-carregador-publico-riscos-reais-e-mitos-comuns': {
+    src: '/images/covers/security-scam-privacy.jpg',
+    alt: 'Segurança prática fora de casa distinguindo riscos reais de QR Code falso, carregador USB público e Bluetooth',
+  },
+  'primagem-e-casamento-entre-parentes-entendendo-registros-antigos': {
+    src: '/images/covers/genealogy-archives.jpg',
+    alt: 'Livros paroquiais e processos de dispensa matrimonial para entender primagem e casamento entre parentes na genealogia',
+  },
+  'manutencao-preventiva-por-estacao-calendario-anual-da-casa-em-uma': {
+    src: '/images/covers/repair-plumbing.jpg',
+    alt: 'Ferramentas e inspeção preventiva sazonal no calendário anual de manutenção residencial',
+  },
+  'revisao-interna-da-colonia-com-que-frequencia-abrir-e-o-que-observar': {
+    src: '/images/covers/bees-rational-hive-box.jpg',
+    alt: 'Revisão interna rápida de colônia de abelhas sem ferrão observando postura, potes e sanidade sem estressar o enxame',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)
