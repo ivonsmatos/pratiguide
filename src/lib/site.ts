@@ -468,6 +468,30 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/bees-rational-hive-box.jpg',
     alt: 'Caixa racional bem vedada preparada para o manejo sazonal de abelhas nativas no inverno e na seca',
   },
+  'acesso-remoto-seguro-ao-homelab-vpn-tailscale-e-o-que-evitar-expor': {
+    src: '/images/covers/homelab-server.jpg',
+    alt: 'Servidor doméstico cabeado acessado com segurança fora de casa por VPN WireGuard e Tailscale sem portas abertas',
+  },
+  'modo-ferias-simule-presenca-com-luzes-sons-e-rotinas-variaveis': {
+    src: '/images/covers/smarthome-protocols-mesh.jpg',
+    alt: 'Iluminação e automação local sem nuvem simulando presença realista durante viagens no modo férias',
+  },
+  'redes-sociais-sem-oversharing-localizacao-rotina-e-fotos-de-criancas': {
+    src: '/images/covers/security-scam-privacy.jpg',
+    alt: 'Proteção prática de privacidade em redes sociais evitando exposição de localização, rotina e fotos de crianças',
+  },
+  'mapas-antigos-e-divisao-de-municipios-quando-a-cidade-some-do-mapa': {
+    src: '/images/covers/genealogy-archives.jpg',
+    alt: 'Acervo documental e mapas antigos para rastrear divisão de municípios, distritos e cartórios na genealogia',
+  },
+  'quadro-de-luz-organizado-etiquete-disjuntores-e-entenda-o-dr-e-o-dps': {
+    src: '/images/covers/repair-electrical.jpg',
+    alt: 'Ferramentas isoladas e organização segura do quadro de luz identificando disjuntores, DR e DPS',
+  },
+  'rainha-princesas-e-realeiras-leitura-dos-sinais-dentro-da-caixa': {
+    src: '/images/covers/bees-species-comparison.jpg',
+    alt: 'Abelhas nativas sem ferrão em manejo racional mostrando sinais de rainha, princesas e realeiras nos discos de cria',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)
