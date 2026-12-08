@@ -276,6 +276,30 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/bees-rational-hive-box.jpg',
     alt: 'Caixa racional limpa e bem vedada protegida contra forídeos e outros inimigos do meliponário',
   },
+  'nextcloud-em-casa-nuvem-propria-para-arquivos-fotos-e-calendario': {
+    src: '/images/covers/homelab-nas-raid.jpg',
+    alt: 'Servidor doméstico NAS configurado como nuvem própria com Nextcloud para arquivos, fotos e calendário',
+  },
+  'ar-condicionado-antigo-no-home-assistant-com-infravermelho-local': {
+    src: '/images/covers/smarthome-zigbee-sensors.jpg',
+    alt: 'Sensores locais e automação residencial sem nuvem integrando ar-condicionado antigo via infravermelho',
+  },
+  'antivirus-no-windows-mac-android-e-iphone-o-que-ainda-e-necessario': {
+    src: '/images/covers/security-passwords-2fa.jpg',
+    alt: 'Smartphone e segurança digital prática com proteção nativa atualizada para Windows, Mac, Android e iPhone',
+  },
+  'registros-de-igreja-antes-do-cartorio-batismo-casamento-e-obito': {
+    src: '/images/covers/genealogy-archives.jpg',
+    alt: 'Livros antigos de arquivo histórico para pesquisa de batismo, casamento e óbito paroquial no Brasil',
+  },
+  'instalar-prateleira-e-tv-na-parede-bucha-certa-para-drywall-e': {
+    src: '/images/covers/repair-tools-home.jpg',
+    alt: 'Bancada de ferramentas básicas e acessórios para escolher a bucha certa em drywall e alvenaria',
+  },
+  'formigas-lagartixas-e-aranhas-proteja-a-caixa-sem-veneno-perto-das': {
+    src: '/images/covers/bees-stingless-hive.jpg',
+    alt: 'Caixa racional de madeira para abelhas sem ferrão protegida com barreira física sem veneno',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)
