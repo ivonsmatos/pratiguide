@@ -564,6 +564,30 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/bees-honey-flowers.jpg',
     alt: 'Proteção contra umidade, mofo e condensação na caixa racional de abelhas sem ferrão com abrigo e ventilação corretos',
   },
+  'zfs-para-iniciantes-snapshots-scrub-e-por-que-ele-protege-dados': {
+    src: '/images/covers/homelab-nas-raid.jpg',
+    alt: 'Servidor NAS doméstico com OpenZFS, snapshots automáticos e scrub mensal protegendo arquivos contra corrupção silenciosa',
+  },
+  'automacoes-que-sobrevivem-a-queda-de-energia-o-que-religar-e-em-que': {
+    src: '/images/covers/smarthome-ha-setup.jpg',
+    alt: 'Central Home Assistant e dispositivos locais configurados para sobreviver a quedas de energia sem acender luzes de madrugada',
+  },
+  'trabalho-remoto-seguro-em-casa-vpn-da-empresa-wi-fi-e-tela-bloqueada': {
+    src: '/images/covers/security-2fa-keys.jpg',
+    alt: 'Proteção prática para trabalho remoto em casa com VPN corporativa, Wi-Fi isolado e bloqueio rápido de tela',
+  },
+  'como-citar-fontes-na-genealogia-para-outra-pessoa-conseguir-conferir': {
+    src: '/images/covers/genealogy-archives.jpg',
+    alt: 'Registros históricos e método prático para citar fontes genealógicas de forma verificável e completa',
+  },
+  'fechadura-emperrando-e-chave-dura-lubrificacao-certa-e-troca-de': {
+    src: '/images/covers/repair-tools-home.jpg',
+    alt: 'Ferramentas básicas para lubrificar fechadura emperrando com grafite seco e trocar cilindro com segurança',
+  },
+  'troca-de-caixa-velha-ou-danificada-sem-estressar-a-colonia': {
+    src: '/images/covers/bees-rational-hive-box.jpg',
+    alt: 'Manejo cuidadoso de troca de caixa velha para caixa racional nova preservando discos de cria e rainha',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)
