@@ -34,6 +34,9 @@ if (
   throw new Error('PAYLOAD_SECRET must be set to a strong secret in production')
 }
 
+const dbConnectionString =
+  process.env.DATABASE_URI || process.env.DATABASE_URL || process.env.POSTGRES_URL || ''
+
 export default buildConfig({
   admin: {
     user: Users.slug,
@@ -58,7 +61,8 @@ export default buildConfig({
   globals: [SiteSettings, Navigation],
   db: postgresAdapter({
     pool: {
-      connectionString: process.env.DATABASE_URI ?? '',
+      connectionString: dbConnectionString,
+      max: process.env.VERCEL ? 5 : 10,
     },
     push: false,
     prodMigrations: migrations,
@@ -75,7 +79,7 @@ export default buildConfig({
   },
   jobs: {
     tasks: [translateArticleTask],
-    autoRun: [{ cron: '*/2 * * * *', limit: 1 }],
+    autoRun: process.env.VERCEL ? [] : [{ cron: '*/2 * * * *', limit: 1 }],
     deleteJobOnComplete: true,
   },
   secret: payloadSecret ?? 'development-only-secret-change-before-deploy',

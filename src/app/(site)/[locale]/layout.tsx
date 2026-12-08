@@ -1,6 +1,9 @@
+import { Analytics } from '@vercel/analytics/next'
+import { SpeedInsights } from '@vercel/speed-insights/next'
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 import { MainNavbar } from '@/components/MainNavbar'
+import { VLibrasWidget } from '@/components/VLibrasWidget'
 import { formatDateByLocale, getSiteUrl, isLocale, LOCALES, type Locale, uiCopy } from '@/lib/site'
 import '../../globals.css'
 
@@ -335,6 +338,9 @@ export default async function LocaleLayout({
             </div>
           </div>
         </footer>
+        <VLibrasWidget />
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   )
