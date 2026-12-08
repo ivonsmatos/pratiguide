@@ -444,6 +444,30 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/bees-species-comparison.jpg',
     alt: 'Abelhas nativas sem ferrão criadas legalmente conforme a Resolução CONAMA 496 e normas estaduais',
   },
+  'containers-ou-maquinas-virtuais-como-decidir-em-cada-projeto': {
+    src: '/images/covers/homelab-media-photos.jpg',
+    alt: 'Servidor doméstico executando containers Docker e máquinas virtuais organizadas no homelab',
+  },
+  'automacao-do-portao-e-da-garagem-com-confirmacao-de-estado-aberto': {
+    src: '/images/covers/smarthome-protocols-mesh.jpg',
+    alt: 'Automação local de portão e garagem com relé de contato seco e sensor magnético de estado',
+  },
+  'idosos-e-golpes-digitais-conversa-combinados-e-travas-no-banco': {
+    src: '/images/covers/security-passwords-2fa.jpg',
+    alt: 'Proteção prática contra golpes digitais para idosos com limites bancários e combinados em família',
+  },
+  'jornais-antigos-nascimentos-casamentos-obituarios-e-notas-sociais': {
+    src: '/images/covers/genealogy-archives.jpg',
+    alt: 'Acervo histórico e jornais antigos digitalizados para busca de obituários, casamentos e notas sociais',
+  },
+  'trocar-resistencia-lampada-interruptor-e-tomada-com-seguranca-total': {
+    src: '/images/covers/repair-electrical.jpg',
+    alt: 'Ferramentas isoladas e multímetro para trocar resistência, lâmpada, interruptor e tomada com segurança',
+  },
+  'inverno-e-seca-manejo-sazonal-para-a-colonia-nao-enfraquecer': {
+    src: '/images/covers/bees-rational-hive-box.jpg',
+    alt: 'Caixa racional bem vedada preparada para o manejo sazonal de abelhas nativas no inverno e na seca',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)
