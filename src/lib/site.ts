@@ -588,6 +588,30 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/bees-rational-hive-box.jpg',
     alt: 'Manejo cuidadoso de troca de caixa velha para caixa racional nova preservando discos de cria e rainha',
   },
+  'unraid-truenas-ou-openmediavault-comparativo-honesto-para-nas-caseiro': {
+    src: '/images/covers/homelab-server.jpg',
+    alt: 'Comparativo prático entre Unraid, TrueNAS SCALE e OpenMediaVault para servidor NAS caseiro no homelab',
+  },
+  'backup-do-home-assistant-restaure-toda-a-automacao-em-um-pc-novo': {
+    src: '/images/covers/smarthome-zigbee-sensors.jpg',
+    alt: 'Backup automático criptografado do Home Assistant e migração limpa de automações e Zigbee para um PC novo',
+  },
+  'documentos-no-celular-rg-cnh-e-exames-com-copia-segura-e-criptografada': {
+    src: '/images/covers/security-passwords-2fa.jpg',
+    alt: 'Guarda segura e criptografada de RG, CNH digital e exames médicos no celular longe da galeria aberta',
+  },
+  'parei-em-um-ancestral-9-estrategias-para-furar-o-bloqueio-genealogico': {
+    src: '/images/covers/genealogy-family-tree.jpg',
+    alt: 'Caderno e documentos familiares aplicando 9 estratégias práticas para superar bloqueios genealógicos',
+  },
+  'janela-que-nao-fecha-ou-deixa-vento-entrar-vedacao-e-ajuste-de': {
+    src: '/images/covers/repair-sink-siphon.jpg',
+    alt: 'Ajuste de trilho, trincos e aplicação de fita veda-fresta EPDM para janelas que travam ou deixam entrar vento',
+  },
+  'meliponicultura-com-criancas-e-escolas-observacao-segura-e-educativa': {
+    src: '/images/covers/bees-stingless-hive.jpg',
+    alt: 'Observação educativa e segura de abelhas nativas sem ferrão com crianças e escolas em jardim polinizador',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)
