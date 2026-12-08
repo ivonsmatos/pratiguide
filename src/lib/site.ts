@@ -372,6 +372,30 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/bees-rational-hive-box.jpg',
     alt: 'Caixa racional de abelhas sem ferrão com vedação natural de própolis e geoprópolis',
   },
+  'rede-2-5-gbe-em-casa-quando-o-upgrade-faz-diferenca-no-nas': {
+    src: '/images/covers/homelab-nas-raid.jpg',
+    alt: 'Servidor NAS cabeado em rede doméstica 2,5 GbE para transferências rápidas e backups locais',
+  },
+  'sensor-de-vazamento-de-agua-automacao-barata-que-evita-prejuizo-grande': {
+    src: '/images/covers/smarthome-protocols-mesh.jpg',
+    alt: 'Automação residencial local sem nuvem com sensores de vazamento de água e alertas críticos',
+  },
+  'proteja-a-conta-do-banco-limites-notificacoes-e-aparelho-confiavel': {
+    src: '/images/covers/security-passwords-2fa.jpg',
+    alt: 'Smartphone protegido com limites de Pix, notificações em tempo real e autenticação segura',
+  },
+  'cemiterios-como-fonte-lapides-livros-de-sepultamento-e-jazigos': {
+    src: '/images/covers/genealogy-family-tree.jpg',
+    alt: 'Pesquisa genealógica familiar cruzando fotografias, livros de sepultamento e registros históricos',
+  },
+  'goteira-no-telhado-em-dia-de-chuva-localize-a-entrada-real-da-agua': {
+    src: '/images/covers/repair-plumbing.jpg',
+    alt: 'Ferramentas de diagnóstico e vedação para localizar e corrigir goteira no telhado com segurança',
+  },
+  'plantas-que-alimentam-abelhas-nativas-o-ano-todo-calendario-de': {
+    src: '/images/covers/bees-honey-flowers.jpg',
+    alt: 'Flores nativas e pasto meliponícola fornecendo néctar e pólen para abelhas sem ferrão o ano todo',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)
