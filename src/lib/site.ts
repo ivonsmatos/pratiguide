@@ -324,6 +324,30 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/bees-honey-flowers.jpg',
     alt: 'Flores nativas e colheita higiênica de mel de abelhas sem ferrão respeitando a reserva da colônia',
   },
+  'vaultwarden-cofre-de-senhas-da-familia-hospedado-por-voce': {
+    src: '/images/covers/homelab-server.jpg',
+    alt: 'Servidor doméstico cabeado hospedando o cofre de senhas Vaultwarden para a família',
+  },
+  'irrigacao-automatica-de-plantas-com-sensor-de-umidade-do-solo': {
+    src: '/images/covers/smarthome-ha-setup.jpg',
+    alt: 'Automação local no Home Assistant para irrigação automática de plantas com sensor de umidade',
+  },
+  'compras-online-seguras-loja-falsa-boleto-falso-e-cartao-virtual': {
+    src: '/images/covers/security-2fa-keys.jpg',
+    alt: 'Segurança digital prática para compras online com verificação de loja, boleto e cartão virtual',
+  },
+  'digitalizar-fotos-e-documentos-da-familia-sem-danificar-os-originais': {
+    src: '/images/covers/genealogy-grandparents-interview.jpg',
+    alt: 'Mesa organizada para digitalizar fotos e documentos históricos da família sem danificar os originais',
+  },
+  'ralo-entupido-e-agua-voltando-solucoes-caseiras-e-o-limite-do-faca': {
+    src: '/images/covers/repair-plumbing.jpg',
+    alt: 'Ferramentas de manutenção hidráulica para diagnosticar e desentupir ralo sem danificar canos',
+  },
+  'potes-de-mel-e-de-polen-como-as-abelhas-organizam-a-caixa-por-dentro': {
+    src: '/images/covers/bees-species-comparison.jpg',
+    alt: 'Abelhas nativas sem ferrão organizando potes de mel e potes de pólen dentro da caixa racional',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)
