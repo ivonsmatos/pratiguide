@@ -856,6 +856,30 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/bees-rational-hive-box.jpg',
     alt: 'Projeto adaptado de meliponário de abelhas sem ferrão para quintal urbano, chácara ou sítio com sombra e pasto floral',
   },
+  'recuperando-arquivos-apagados-do-nas-lixeira-snapshot-e-versionamento': {
+    src: '/images/covers/homelab-nas-raid.jpg',
+    alt: 'Servidor NAS doméstico com Lixeira SMB, snapshots ZFS somente leitura e versionamento para recuperar arquivos apagados',
+  },
+  'termostato-e-ventilador-por-temperatura-conforto-sem-ar-ligado-o-dia': {
+    src: '/images/covers/smarthome-protocols-mesh.jpg',
+    alt: 'Termostato local no Home Assistant coordenando ventilador e ar-condicionado por temperatura, umidade e presença',
+  },
+  'deepfake-de-voz-e-video-combine-uma-palavra-codigo-com-sua-familia': {
+    src: '/images/covers/security-scam-privacy.jpg',
+    alt: 'Proteção familiar contra golpes de deepfake de voz e vídeo com palavra-código secreta e retorno de chamada',
+  },
+  'historias-de-migracao-interna-retirantes-garimpo-ferrovias-e': {
+    src: '/images/covers/genealogy-archives.jpg',
+    alt: 'Registros históricos, mapas de ferrovias e documentos de migração interna de famílias brasileiras',
+  },
+  'quando-nao-fazer-voce-mesmo-gas-quadro-eletrico-estrutura-e-telhado': {
+    src: '/images/covers/repair-electrical.jpg',
+    alt: 'Limites de segurança no reparo doméstico para gás encanado, quadro elétrico, paredes estruturais e telhados altos',
+  },
+  'parcerias-com-vizinhos-e-produtores-polinizacao-e-troca-de-enxames': {
+    src: '/images/covers/bees-honey-flowers.jpg',
+    alt: 'Parcerias de polinização com vizinhos e produtores orgânicos e troca genética sustentável de abelhas sem ferrão',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)
