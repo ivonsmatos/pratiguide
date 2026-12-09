@@ -22,7 +22,7 @@ import {
   uiCopy,
 } from '@/lib/site'
 
-export const revalidate = 3600
+export const revalidate = 86400
 
 type StructuredBlock = {
   blockType?: string
@@ -88,7 +88,15 @@ const resolveRouteCached = cache(async (localeParam: string, segmentsKey: string
     const ptDoc =
       locale === 'pt'
         ? article
-        : await payload.findByID({ collection: 'articles', id: article.id, locale: 'pt', depth: 0 }).catch(() => null)
+        : await payload
+            .findByID({
+              collection: 'articles',
+              id: article.id,
+              locale: 'pt',
+              depth: 0,
+              select: { slug: true },
+            })
+            .catch(() => null)
     if (ptDoc?.slug) {
       alternates.pt = `/${'pt'}/${ptDoc.slug}`
       alternates['x-default'] = `/${'pt'}/${ptDoc.slug}`
@@ -98,7 +106,15 @@ const resolveRouteCached = cache(async (localeParam: string, segmentsKey: string
         const locDoc =
           locale === target
             ? article
-            : await payload.findByID({ collection: 'articles', id: article.id, locale: target, depth: 0 }).catch(() => null)
+            : await payload
+                .findByID({
+                  collection: 'articles',
+                  id: article.id,
+                  locale: target,
+                  depth: 0,
+                  select: { slug: true },
+                })
+                .catch(() => null)
         if (locDoc?.slug) alternates[target] = `/${target}/${locDoc.slug}`
       }
     }
@@ -161,9 +177,16 @@ const resolveRouteCached = cache(async (localeParam: string, segmentsKey: string
             ...(locale === 'pt' ? [] : [{ title: { exists: true } }, { slug: { exists: true } }]),
           ],
         },
-        depth: 1,
+        depth: 0,
         limit: 200,
         sort: '-publishedAt',
+        select: {
+          title: true,
+          slug: true,
+          excerpt: true,
+          publishedAt: true,
+          createdAt: true,
+        },
       })
 
       return {
@@ -466,10 +489,7 @@ export default async function DynamicSegmentPage({ params, searchParams }: Args)
         categoryName,
         locale: route.locale,
       })
-      let img =
-        typeof article.heroImage === 'object' && article.heroImage?.url
-          ? String(article.heroImage.url)
-          : cover.src
+      let img = cover.src
       let alt = cover.alt
 
       if (rowUsed.has(img)) {
@@ -483,14 +503,12 @@ export default async function DynamicSegmentPage({ params, searchParams }: Args)
       }
       rowUsed.add(img)
 
-      const authorObj =
-        typeof article.author === 'object' && article.author ? article.author : null
       return {
         id: article.id,
         slug: String(article.slug),
         title: String(article.title ?? ''),
         excerpt: String(article.excerpt ?? ''),
-        author: authorObj?.name ? String(authorObj.name) : copy.authorTeam,
+        author: copy.authorTeam,
         date: formatDateByLocale(article.publishedAt ?? article.createdAt, route.locale, true),
         image: img,
         imageAlt: alt,
@@ -668,17 +686,22 @@ export default async function DynamicSegmentPage({ params, searchParams }: Args)
             { id: { not_equals: route.article.id } },
           ],
         },
-        depth: 1,
-        limit: 20,
+        depth: 0,
+        limit: 12,
         sort: 'publishedAt',
+        select: {
+          title: true,
+          slug: true,
+          publishedAt: true,
+          createdAt: true,
+        },
       })
     : { docs: [] }
 
   const featuredSet = new Set(EDITORIAL_FEATURED_SLUGS)
   const mapCard = (doc: (typeof sameCategoryRes.docs)[number]) => {
-    const cObj = typeof doc.category === 'object' && doc.category ? doc.category : null
-    const cSlug = cObj?.slug ? String(cObj.slug) : categorySlug
-    const cName = cObj?.name ? String(cObj.name) : category
+    const cSlug = categorySlug
+    const cName = category
     const cCover = getCoverForArticle({
       title: doc.title,
       slug: doc.slug,
@@ -686,11 +709,6 @@ export default async function DynamicSegmentPage({ params, searchParams }: Args)
       categoryName: cName,
       locale: route.locale,
     })
-    const img =
-      typeof doc.heroImage === 'object' && doc.heroImage?.url
-        ? String(doc.heroImage.url)
-        : cCover.src
-    const aObj = typeof doc.author === 'object' && doc.author ? doc.author : null
     return {
       id: doc.id,
       slug: String(doc.slug ?? doc.id),
@@ -698,8 +716,8 @@ export default async function DynamicSegmentPage({ params, searchParams }: Args)
       categorySlug: cSlug,
       shortCategory: getShortCategoryLabel(cSlug, cName, route.locale),
       date: formatDateByLocale(doc.publishedAt ?? doc.createdAt, route.locale, true),
-      author: aObj?.name ? String(aObj.name) : copy.authorTeam,
-      image: img,
+      author: copy.authorTeam,
+      image: cCover.src,
       imageAlt: cCover.alt,
       isFeatured: featuredSet.has(String(doc.slug ?? '')),
     }

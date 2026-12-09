@@ -48,9 +48,17 @@ export default async function SearchPage({ params, searchParams }: Args) {
       collection: 'articles',
       locale,
       where: { _status: { equals: 'published' } },
-      depth: 1,
+      depth: 0,
       limit: 350,
       sort: '-publishedAt',
+      select: {
+        title: true,
+        slug: true,
+        excerpt: true,
+        category: true,
+        publishedAt: true,
+        createdAt: true,
+      },
     }),
     payload.find({
       collection: 'categories',
@@ -58,16 +66,34 @@ export default async function SearchPage({ params, searchParams }: Args) {
       limit: 12,
       sort: 'order',
       depth: 0,
+      select: {
+        name: true,
+        slug: true,
+        order: true,
+      },
     }),
   ])
+
+  const categoryById = new Map(
+    categoriesResult.docs.map((cat) => [
+      String(cat.id),
+      { name: String(cat.name ?? 'PratiGuide'), slug: cat.slug ? String(cat.slug) : undefined },
+    ]),
+  )
 
   const filtered = result.docs.filter((article) => {
     if (!article.title || !article.slug) return false
     const title = String(article.title ?? '').toLowerCase()
     const excerpt = String(article.excerpt ?? '').toLowerCase()
-    const catObj = typeof article.category === 'object' && article.category ? article.category : null
-    const categoryName = catObj ? String(catObj.name ?? '').toLowerCase() : ''
-    const categorySlug = catObj?.slug ? String(catObj.slug).toLowerCase() : ''
+    const catId =
+      typeof article.category === 'object' && article.category
+        ? String(article.category.id)
+        : article.category !== null && article.category !== undefined
+          ? String(article.category)
+          : ''
+    const catMeta = categoryById.get(catId)
+    const categoryName = (catMeta?.name ?? '').toLowerCase()
+    const categorySlug = (catMeta?.slug ?? '').toLowerCase()
     return (
       (!query || title.includes(query.toLowerCase()) || excerpt.includes(query.toLowerCase())) &&
       (!categoryFilter ||
@@ -88,9 +114,15 @@ export default async function SearchPage({ params, searchParams }: Args) {
 
   const usedImages = new Set<string>()
   const cards = pageSlice.map((article) => {
-    const catObj = typeof article.category === 'object' && article.category ? article.category : null
-    const catName = catObj ? String(catObj.name ?? 'PratiGuide') : 'PratiGuide'
-    const catSlug = catObj?.slug ? String(catObj.slug) : undefined
+    const catId =
+      typeof article.category === 'object' && article.category
+        ? String(article.category.id)
+        : article.category !== null && article.category !== undefined
+          ? String(article.category)
+          : ''
+    const catMeta = categoryById.get(catId)
+    const catName = catMeta?.name ?? 'PratiGuide'
+    const catSlug = catMeta?.slug
     const shortCat = getShortCategoryLabel(catSlug, catName, locale)
     const cover = getCoverForArticle({
       title: article.title,
@@ -99,10 +131,7 @@ export default async function SearchPage({ params, searchParams }: Args) {
       categoryName: catName,
       locale,
     })
-    let img =
-      typeof article.heroImage === 'object' && article.heroImage?.url
-        ? String(article.heroImage.url)
-        : cover.src
+    let img = cover.src
     let alt = cover.alt
     if (usedImages.has(img)) {
       const altPick = getNicheCoverPool(catSlug).find((c) => !usedImages.has(c.src))
@@ -112,14 +141,13 @@ export default async function SearchPage({ params, searchParams }: Args) {
       }
     }
     usedImages.add(img)
-    const authorObj = typeof article.author === 'object' && article.author ? article.author : null
     return {
       id: article.id,
       slug: String(article.slug),
       title: String(article.title ?? ''),
       excerpt: String(article.excerpt ?? ''),
       shortCat,
-      author: authorObj?.name ? String(authorObj.name) : copy.authorTeam,
+      author: copy.authorTeam,
       date: formatDateByLocale(article.publishedAt ?? article.createdAt, locale, true),
       image: img,
       imageAlt: alt,

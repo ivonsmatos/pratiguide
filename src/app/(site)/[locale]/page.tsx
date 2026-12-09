@@ -18,7 +18,7 @@ import {
   uiCopy,
 } from '@/lib/site'
 
-export const revalidate = 3600
+export const revalidate = 86400
 
 type Story = {
   title: string
@@ -127,6 +127,15 @@ export default async function HomePage({
           ],
         }
 
+  const cardSelect = {
+    title: true,
+    slug: true,
+    excerpt: true,
+    category: true,
+    publishedAt: true,
+    createdAt: true,
+  } as const
+
   const [featuredResult, catalogResult, recentExtrasResult, categoriesResult, glossaryCount] = await Promise.all([
     payload.find({
       collection: 'articles',
@@ -134,28 +143,31 @@ export default async function HomePage({
       where: {
         and: [
           { _status: { equals: 'published' } },
-          { slug: { in: EDITORIAL_FEATURED_SLUGS } },
+          { slug: { in: EDITORIAL_FEATURED_SLUGS.slice(0, 30) } },
         ],
       },
-      depth: 1,
+      depth: 0,
       limit: 30,
+      select: cardSelect,
     }),
     payload.find({
       collection: 'articles',
       locale: safeLocale,
       where: publishedInLocaleWhere,
-      depth: 1,
+      depth: 0,
       limit: pageSize,
       page: requestedPage,
       sort: '-publishedAt',
+      select: cardSelect,
     }),
     payload.find({
       collection: 'articles',
       locale: safeLocale,
       where: publishedInLocaleWhere,
-      depth: 1,
+      depth: 0,
       limit: 42,
       sort: '-publishedAt',
+      select: cardSelect,
     }),
     payload.find({
       collection: 'categories',
@@ -163,16 +175,34 @@ export default async function HomePage({
       limit: 20,
       sort: 'order',
       depth: 0,
+      select: {
+        name: true,
+        slug: true,
+        order: true,
+      },
     }),
     payload.count({
       collection: 'glossary',
     }),
   ])
 
+  const categoryById = new Map(
+    categoriesResult.docs.map((cat) => [
+      String(cat.id),
+      { name: String(cat.name ?? 'Homelab'), slug: cat.slug ? String(cat.slug) : undefined },
+    ]),
+  )
+
   const toStory = (article: (typeof catalogResult.docs)[number]): Story => {
-    const catObj = typeof article.category === 'object' && article.category ? article.category : null
-    const categoryName = catObj ? String(catObj.name ?? 'Homelab') : 'Homelab'
-    const categorySlug = catObj?.slug ? String(catObj.slug) : undefined
+    const catId =
+      typeof article.category === 'object' && article.category
+        ? String(article.category.id)
+        : article.category !== null && article.category !== undefined
+          ? String(article.category)
+          : ''
+    const catMeta = categoryById.get(catId)
+    const categoryName = catMeta?.name ?? 'Homelab'
+    const categorySlug = catMeta?.slug
     const cover = getCoverForArticle({
       title: article.title,
       slug: article.slug,
@@ -180,16 +210,7 @@ export default async function HomePage({
       categoryName,
       locale: safeLocale,
     })
-    const heroUrl =
-      typeof article.heroImage === 'object' && article.heroImage?.url
-        ? String(article.heroImage.url)
-        : cover.src
-    const heroAlt =
-      typeof article.heroImage === 'object' && article.heroImage?.alt
-        ? String(article.heroImage.alt)
-        : cover.alt
     const dateSource = article.publishedAt ?? article.createdAt
-    const authorObj = typeof article.author === 'object' && article.author ? article.author : null
     return {
       title: String(article.title ?? ''),
       excerpt: String(article.excerpt ?? ''),
@@ -198,9 +219,9 @@ export default async function HomePage({
       categorySlug,
       tagClass: getCategoryTagClass(categorySlug),
       date: formatDateByLocale(dateSource, safeLocale, true),
-      author: authorObj?.name ? String(authorObj.name) : copy.authorTeam,
-      image: heroUrl,
-      imageAlt: heroAlt,
+      author: copy.authorTeam,
+      image: cover.src,
+      imageAlt: cover.alt,
       slug: String(article.slug ?? article.id),
       readingTime: String(Math.max(6, Math.ceil(String(article.excerpt ?? '').length / 22))),
     }

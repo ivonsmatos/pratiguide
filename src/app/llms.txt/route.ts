@@ -13,10 +13,8 @@ export async function GET() {
     'Practical, tested guides in PT, EN, and ES with direct answers, verified sources, and free interactive tools.',
     '',
   ]
-  const glossary = await payload.find({
+  const glossary = await payload.count({
     collection: 'glossary',
-    limit: 1,
-    depth: 0,
   })
 
   for (const locale of ['pt', 'en', 'es'] as const) {
@@ -34,6 +32,13 @@ export async function GET() {
       pagination: false,
       depth: 0,
       sort: '-publishedAt',
+      select: {
+        slug: true,
+        title: true,
+        category: true,
+        translationStatus: true,
+        seo: { noIndex: true },
+      },
     })
     const validArticles = articles.docs.filter((article) => {
       if (!article.slug || !article.title || article.seo?.noIndex) return false
@@ -59,6 +64,10 @@ export async function GET() {
       limit: 100,
       pagination: false,
       depth: 0,
+      select: {
+        slug: true,
+        name: true,
+      },
     })
     const activeCategories = categories.docs.filter(
       (category) => category.slug && activeCategoryIds.has(category.id),

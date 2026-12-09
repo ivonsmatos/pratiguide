@@ -5,7 +5,7 @@ import { getPayload } from 'payload'
 import { PortalSidebar } from '@/components/PortalSidebar'
 import { formatSeoTitle, getSiteUrl } from '@/lib/site'
 
-export const revalidate = 3600
+export const revalidate = 86400
 
 type Locale = 'pt' | 'en' | 'es'
 
@@ -80,10 +80,8 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
   const safeLocale = locale as Locale
   const copy = glossaryCopy[safeLocale]
   const payload = await getPayload({ config: configPromise })
-  const glossary = await payload.find({
+  const glossary = await payload.count({
     collection: 'glossary',
-    limit: 1,
-    depth: 0,
   })
 
   const base = getSiteUrl()

@@ -2,8 +2,9 @@ name: Daily Neon Backup to Cloudflare R2
 
 on:
   schedule:
-    # Runs daily at 03:00 UTC (00:00 BRT)
-    - cron: '0 3 * * *'
+    # Runs every 3 days at 03:00 UTC (00:00 BRT) + 1st of every month to minimize Neon egress
+    - cron: '0 3 */3 * *'
+    - cron: '0 3 1 * *'
   workflow_dispatch:
 
 permissions:
@@ -47,6 +48,8 @@ jobs:
             --compress=9 \
             --no-owner \
             --no-acl \
+            --exclude-table-data='_articles_v*' \
+            --exclude-table-data='_pages_v*' \
             --file="$BACKUP_FILE"
 
           # Verify backup integrity before uploading

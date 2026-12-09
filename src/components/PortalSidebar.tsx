@@ -62,6 +62,14 @@ export async function PortalSidebar({
   const localizedGuard: Where[] =
     locale === 'pt' ? [] : [{ title: { exists: true } }, { slug: { exists: true } }]
 
+  const sidebarSelect = {
+    title: true,
+    slug: true,
+    category: true,
+    publishedAt: true,
+    createdAt: true,
+  } as const
+
   const [categoriesRes, recentRes, featuredRes, highlightRes] = await Promise.all([
     payload.find({
       collection: 'categories',
@@ -69,6 +77,11 @@ export async function PortalSidebar({
       limit: 12,
       sort: 'order',
       depth: 0,
+      select: {
+        name: true,
+        slug: true,
+        order: true,
+      },
     }),
     payload.find({
       collection: 'articles',
@@ -80,9 +93,10 @@ export async function PortalSidebar({
           ...(excludeArticleId ? [{ id: { not_equals: excludeArticleId } }] : []),
         ],
       },
-      depth: 1,
+      depth: 0,
       limit: 8,
       sort: '-publishedAt',
+      select: sidebarSelect,
     }),
     payload.find({
       collection: 'articles',
@@ -95,9 +109,10 @@ export async function PortalSidebar({
           ...(excludeArticleId ? [{ id: { not_equals: excludeArticleId } }] : []),
         ],
       },
-      depth: 1,
+      depth: 0,
       limit: 12,
       sort: '-publishedAt',
+      select: sidebarSelect,
     }),
     highlightCategoryId
       ? payload.find({
@@ -111,17 +126,31 @@ export async function PortalSidebar({
               ...(excludeArticleId ? [{ id: { not_equals: excludeArticleId } }] : []),
             ],
           },
-          depth: 1,
+          depth: 0,
           limit: 12,
           sort: '-publishedAt',
+          select: sidebarSelect,
         })
       : Promise.resolve({ docs: [] }),
   ])
 
+  const categoryById = new Map(
+    categoriesRes.docs.map((c) => [
+      String(c.id),
+      { name: String(c.name ?? 'PratiGuide'), slug: c.slug ? String(c.slug) : undefined },
+    ]),
+  )
+
   const mapDoc = (doc: (typeof recentRes.docs)[number]) => {
-    const cObj = typeof doc.category === 'object' && doc.category ? doc.category : null
-    const cSlug = cObj?.slug ? String(cObj.slug) : undefined
-    const cName = cObj?.name ? String(cObj.name) : 'PratiGuide'
+    const catId =
+      typeof doc.category === 'object' && doc.category
+        ? String(doc.category.id)
+        : doc.category !== null && doc.category !== undefined
+          ? String(doc.category)
+          : ''
+    const cMeta = categoryById.get(catId)
+    const cSlug = cMeta?.slug
+    const cName = cMeta?.name ?? 'PratiGuide'
     const cover = getCoverForArticle({
       title: doc.title,
       slug: doc.slug,
@@ -129,14 +158,12 @@ export async function PortalSidebar({
       categoryName: cName,
       locale,
     })
-    const img =
-      typeof doc.heroImage === 'object' && doc.heroImage?.url ? String(doc.heroImage.url) : cover.src
     return {
       slug: String(doc.slug ?? doc.id),
       title: String(doc.title ?? ''),
       categorySlug: cSlug,
       date: formatDateByLocale(doc.publishedAt ?? doc.createdAt, locale, true),
-      image: img,
+      image: cover.src,
       imageAlt: cover.alt,
       href: `/${locale}/${String(doc.slug ?? doc.id)}`,
     }

@@ -12,10 +12,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = getSiteUrl()
   const payload = await getPayload({ config: configPromise })
   const entries: MetadataRoute.Sitemap = []
-  const glossary = await payload.find({
+  const glossaryCount = await payload.count({
     collection: 'glossary',
-    limit: 1,
-    depth: 0,
   })
 
   for (const locale of ['pt', 'en', 'es'] as const) {
@@ -24,7 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     for (const toolSlug of TOOL_SLUGS) {
       entries.push({ url: `${base}/${locale}/ferramentas/${toolSlug}`, changeFrequency: 'monthly', priority: 0.85 })
     }
-    if (glossary.totalDocs > 0) {
+    if (glossaryCount.totalDocs > 0) {
       entries.push({ url: `${base}/${locale}/glossario`, changeFrequency: 'monthly', priority: 0.7 })
     }
 
@@ -35,6 +33,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       limit: 50,
       pagination: false,
       depth: 0,
+      select: {
+        slug: true,
+        updatedAt: true,
+        seo: { noIndex: true },
+      },
     })
     for (const page of pages.docs) {
       if (page.slug && !page.seo?.noIndex) {
@@ -54,6 +57,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       limit: 1000,
       pagination: false,
       depth: 0,
+      select: {
+        slug: true,
+        title: true,
+        category: true,
+        updatedAt: true,
+        publishedAt: true,
+        createdAt: true,
+        translationStatus: true,
+        seo: { noIndex: true },
+      },
     })
     const validArticles = articles.docs.filter((article) => {
       if (!article.slug || !article.title || article.seo?.noIndex) return false
@@ -80,6 +93,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       limit: 100,
       pagination: false,
       depth: 0,
+      select: {
+        slug: true,
+        updatedAt: true,
+      },
     })
     for (const category of categories.docs) {
       if (category.slug && activeCategoryIds.has(category.id)) {
