@@ -760,6 +760,30 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/security-passwords-2fa.jpg',
     alt: 'Organização de certificados, portfólio e evidências digitais de aprendizagem com nomenclatura clara e backup seguro',
   },
+  'adguard-home-ou-pi-hole-qual-bloqueador-de-rede-escolher': {
+    src: '/images/covers/homelab-server.jpg',
+    alt: 'Mini servidor homelab cabeado comparando AdGuard Home e Pi-hole v6 como bloqueadores DNS da rede doméstica',
+  },
+  'casa-alugada-automacao-sem-furar-parede-e-sem-perder-o-caucao': {
+    src: '/images/covers/smarthome-zigbee-sensors.jpg',
+    alt: 'Sensores Zigbee com fita removível, tomadas inteligentes e automação local reversível para imóveis alugados',
+  },
+  'backup-de-fotos-da-familia-a-prova-de-ransomware-e-de-celular-quebrado': {
+    src: '/images/covers/homelab-nas-raid.jpg',
+    alt: 'Backup de fotos da família na regra 3-2-1 com HD externo offline imune a ransomware e servidor doméstico local',
+  },
+  'pesquisa-em-outro-pais-sem-viajar-arquivos-digitais-e-correspondencia': {
+    src: '/images/covers/genealogy-archives.jpg',
+    alt: 'Pesquisa genealógica em arquivos digitais oficiais de Portugal, Itália e Espanha sem precisar viajar',
+  },
+  'seguranca-em-altura-e-escada-reparos-no-telhado-e-na-calha-sem': {
+    src: '/images/covers/repair-tools-home.jpg',
+    alt: 'Segurança em escada doméstica na regra 4:1 e cuidados preventivos para limpeza de calhas e inspeção de telhado',
+  },
+  'especies-regionais-ameacadas-criacao-conservacionista-com': {
+    src: '/images/covers/bees-rational-hive-box.jpg',
+    alt: 'Abelhas nativas sem ferrão em manejo conservacionista legalizado dentro da área natural de ocorrência',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)
