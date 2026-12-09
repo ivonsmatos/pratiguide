@@ -732,6 +732,30 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/bees-species-comparison.jpg',
     alt: 'Planejamento anual de crescimento sustentável do meliponário com divisões cruzadas na primavera e pasto floral contínuo',
   },
+  'paperless-ngx-digitalize-e-encontre-qualquer-documento-em-segundos': {
+    src: '/images/covers/homelab-server.jpg',
+    alt: 'Servidor caseiro rodando Paperless-ngx em Docker com OCR em português para organizar notas fiscais, exames e contratos',
+  },
+  'automacao-para-idosos-luz-noturna-lembretes-e-botao-de-ajuda-local': {
+    src: '/images/covers/smarthome-protocols-mesh.jpg',
+    alt: 'Automação residencial local para idosos com luz noturna automática antiqueda e botão físico Zigbee de ajuda',
+  },
+  'vpn-quando-protege-quando-e-so-propaganda-e-como-escolher': {
+    src: '/images/covers/security-2fa-keys.jpg',
+    alt: 'Conexão criptografada via VPN WireGuard auditada protegendo tráfego em Wi-Fi público e acesso remoto seguro',
+  },
+  'nomes-de-rua-fazendas-e-sitios-da-familia-patrimonio-que-vira-pista': {
+    src: '/images/covers/genealogy-family-tree.jpg',
+    alt: 'Mapas antigos, registros de imóveis e nomes de fazendas e ruas usados como pistas na pesquisa genealógica brasileira',
+  },
+  'barulhos-da-casa-estalo-zumbido-e-batida-em-cano-o-que-cada-um-indica': {
+    src: '/images/covers/repair-electrical.jpg',
+    alt: 'Diagnóstico doméstico seguro de estalos térmicos, golpe de aríete hidráulico e zumbido elétrico em tomadas e quadro de luz',
+  },
+  'abelhas-nativas-e-agrotoxicos-como-reduzir-riscos-no-seu-entorno': {
+    src: '/images/covers/bees-stingless-hive.jpg',
+    alt: 'Proteção do meliponário contra agrotóxicos, venenos de jardim e fumacê com barreira viva e pasto floral limpo',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)
