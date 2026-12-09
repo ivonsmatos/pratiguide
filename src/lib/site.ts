@@ -808,6 +808,30 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/bees-species-comparison.jpg',
     alt: 'Entrada de cera e geoprópolis com abelhas sem ferrão guardas e campeiras retornando com pólen',
   },
+  'vlans-em-casa-sem-complicar-separar-iot-visitas-e-computadores': {
+    src: '/images/covers/homelab-server.jpg',
+    alt: 'Rede doméstica segmentada em 3 VLANs separando dispositivos IoT, visitantes e computadores no firewall',
+  },
+  'integrar-tv-som-e-projetor-em-uma-cena-de-cinema-sem-nuvem': {
+    src: '/images/covers/smarthome-ha-setup.jpg',
+    alt: 'Automação local no Home Assistant integrando TV, receiver, projetor, cortina e luzes em uma cena Modo Cinema',
+  },
+  'perdeu-acesso-a-conta-recuperacao-sem-cair-no-golpe-do-suporte': {
+    src: '/images/covers/security-scam-privacy.jpg',
+    alt: 'Recuperação segura de contas digitais pelos canais oficiais evitando golpes de falso suporte pago',
+  },
+  'software-de-genealogia-gedcom-backup-e-por-que-nao-depender-de-um': {
+    src: '/images/covers/genealogy-grandparents-interview.jpg',
+    alt: 'Preservação da árvore genealógica offline com software local, exportação GEDCOM UTF-8 e backup seguro de mídias',
+  },
+  'pintar-azulejo-porta-e-grade-tinta-certa-e-preparo-para-nao-descascar': {
+    src: '/images/covers/repair-tools-home.jpg',
+    alt: 'Preparo de superfície, fundo adequado e tintas específicas para pintar azulejo, porta de madeira e grade sem descascar',
+  },
+  'ferramentas-do-meliponicultor-kit-basico-formao-fumigador-sem-fumaca': {
+    src: '/images/covers/bees-stingless-hive.jpg',
+    alt: 'Kit básico e higiênico de ferramentas para meliponicultura com formão de inox, fita crepe e utensílios sem fumaça',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)
