@@ -756,6 +756,10 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/bees-stingless-hive.jpg',
     alt: 'Proteção do meliponário contra agrotóxicos, venenos de jardim e fumacê com barreira viva e pasto floral limpo',
   },
+  'como-organizar-e-proteger-evidencias-digitais-de-aprendizagem-e-desenvolvimento-profissional': {
+    src: '/images/covers/security-passwords-2fa.jpg',
+    alt: 'Organização de certificados, portfólio e evidências digitais de aprendizagem com nomenclatura clara e backup seguro',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)

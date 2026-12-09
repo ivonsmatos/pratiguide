@@ -59,6 +59,8 @@ Não deixe este calendário perdido nos favoritos do navegador. Escolha uma dest
 - **4 lembretes recorrentes no Google Agenda / celular:** crie apenas quatro eventos anuais repetidos todo ano: **1º sábado de outubro (Primavera)**, **1º sábado de janeiro (Verão)**, **1º sábado de abril (Outono)** e **1º sábado de julho (Inverno)**, colando na descrição o checklist daquela estação.
 - **Caderno ou ficha da casa (prontuário do imóvel):** anote em uma única folha (ou arquivo digital) a data da última lavagem da caixa d'água, a validade da mangueira de gás, o modelo da resistência do chuveiro, o código das cores de tinta das paredes e o contato do eletricista e encanador de confiança. Esse prontuário vale ouro inclusive na hora de vender ou alugar o imóvel!
 
+Em imóveis residenciais que fazem parte de condomínios, separar o que cabe ao morador e o que compete à administração coletiva evita atrasos em reparos críticos: a conservação interna da unidade (quadro de luz, vedação de janelas e box, sifões e mangueira de gás) é responsabilidade do proprietário ou inquilino, enquanto fachada, prumadas, impermeabilização de lajes comuns e reservatórios coletivos seguem o plano predial da ABNT NBR 5674. Para quem participa de assembleias ou quer alinhar esse calendário com a rotina do prédio, vale consultar também [orientações de manutenção em condomínios](https://unionecondominios.com.br/) ao planejar vistorias periódicas.
+
 ## Perguntas frequentes
 
 ### Quem mora em apartamento precisa seguir esse calendário também?
