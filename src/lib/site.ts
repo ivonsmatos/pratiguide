@@ -832,6 +832,30 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/bees-stingless-hive.jpg',
     alt: 'Kit básico e higiênico de ferramentas para meliponicultura com formão de inox, fita crepe e utensílios sem fumaça',
   },
+  'homelab-para-estudar-ti-laboratorio-de-redes-e-linux-sem-pagar-nuvem': {
+    src: '/images/covers/homelab-minipc-vs-desktop.jpg',
+    alt: 'Mini PC silencioso rodando Proxmox VE como laboratório de Linux, redes e Docker para estudar TI sem nuvem',
+  },
+  'geladeira-maquina-de-lavar-e-fim-de-ciclo-alertas-uteis-com-tomada': {
+    src: '/images/covers/smarthome-zigbee-sensors.jpg',
+    alt: 'Tomada inteligente medidora de Watts monitorando fim de ciclo da máquina de lavar e consumo da geladeira',
+  },
+  'verificacao-em-marketplaces-e-bancos-nunca-digite-o-codigo-que-chegou': {
+    src: '/images/covers/security-passwords-2fa.jpg',
+    alt: 'Proteção contra golpes de código SMS e falsas centrais de bancos e marketplaces com verificação em duas etapas',
+  },
+  'reencontro-de-familia-como-organizar-um-encontro-a-partir-da-pesquisa': {
+    src: '/images/covers/genealogy-family-tree.jpg',
+    alt: 'Organização de reencontro de família a partir da árvore genealógica com fotos antigas e painel impresso',
+  },
+  'cola-fita-e-massa-para-cada-material-guia-rapido-de-fixacao-sem-furo': {
+    src: '/images/covers/repair-tools-home.jpg',
+    alt: 'Seleção de fitas dupla face, adesivos polímero MS, cola epóxi e massas para fixação doméstica sem furadeira',
+  },
+  'meliponario-em-sitio-chacara-e-quintal-pequeno-adapte-o-projeto-ao': {
+    src: '/images/covers/bees-rational-hive-box.jpg',
+    alt: 'Projeto adaptado de meliponário de abelhas sem ferrão para quintal urbano, chácara ou sítio com sombra e pasto floral',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)
