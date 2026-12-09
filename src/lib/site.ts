@@ -784,6 +784,30 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/bees-rational-hive-box.jpg',
     alt: 'Abelhas nativas sem ferrão em manejo conservacionista legalizado dentro da área natural de ocorrência',
   },
+  'firewall-em-casa-com-opnsense-primeiro-passo-alem-do-roteador-da': {
+    src: '/images/covers/homelab-minipc-vs-desktop.jpg',
+    alt: 'Mini PC compacto com portas Intel rodando firewall OPNsense além do roteador da operadora',
+  },
+  'iluminacao-circadiana-em-casa-luz-que-acompanha-o-horario-do-dia': {
+    src: '/images/covers/smarthome-protocols-mesh.jpg',
+    alt: 'Iluminação circadiana local ajustando brilho e temperatura de cor das lâmpadas inteligentes ao longo do dia',
+  },
+  'criptografia-de-disco-no-notebook-bitlocker-filevault-e-luks-sem-drama': {
+    src: '/images/covers/security-2fa-keys.jpg',
+    alt: 'Notebook protegido por criptografia completa de disco com BitLocker, FileVault ou LUKS e chave de recuperação segura',
+  },
+  'quanto-custa-pesquisar-genealogia-o-que-e-gratis-e-o-que-vale-pagar': {
+    src: '/images/covers/genealogy-family-tree.jpg',
+    alt: 'Planejamento de custos na pesquisa genealógica combinando arquivos gratuitos, certidões civis e registros da família',
+  },
+  'calha-entupida-e-transbordando-limpeza-caimento-e-tela-protetora': {
+    src: '/images/covers/repair-plumbing.jpg',
+    alt: 'Limpeza preventiva de calha entupida, ajuste de caimento e proteção de bocal contra transbordamento na chuva',
+  },
+  'cera-entrada-da-colonia-e-voo-sinais-externos-de-saude-sem-abrir-a': {
+    src: '/images/covers/bees-species-comparison.jpg',
+    alt: 'Entrada de cera e geoprópolis com abelhas sem ferrão guardas e campeiras retornando com pólen',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)
