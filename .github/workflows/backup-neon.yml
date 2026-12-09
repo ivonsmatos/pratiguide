@@ -1,10 +1,7 @@
-name: Daily Neon Backup to Cloudflare R2
+name: Legacy Neon Backup to Cloudflare R2 (Manual Only)
 
 on:
-  schedule:
-    # Runs every 3 days at 03:00 UTC (00:00 BRT) + 1st of every month to minimize Neon egress
-    - cron: '0 3 */3 * *'
-    - cron: '0 3 1 * *'
+  # Disabled scheduled cron after migrating production DB to AWS Lightsail (now backed up daily directly from Lightsail to R2).
   workflow_dispatch:
 
 permissions:
