@@ -1024,6 +1024,30 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/bees-rational-hive-box.jpg',
     alt: 'Manejo regional comparado de Jandaíra, Uruçu-nordestina e Tiúba em caixas racionais adaptadas ao clima do Nordeste',
   },
+  'homelab-com-energia-solar-ou-bateria-o-que-faz-sentido-e-o-que-e': {
+    src: '/images/covers/homelab-minipc-vs-desktop.jpg',
+    alt: 'Mini PC eficiente de homelab com nobreak UPS e avaliação realista de bateria LiFePO4 e energia solar',
+  },
+  'rede-wi-fi-para-automacao-ssid-separado-para-iot-sem-complicar-a-casa': {
+    src: '/images/covers/smarthome-protocols-mesh.jpg',
+    alt: 'Rede Wi-Fi dedicada em 2,4 GHz para dispositivos IoT integrada de forma estável à automação local da casa',
+  },
+  'teste-de-phishing-em-familia-aprenda-junto-sem-expor-ninguem': {
+    src: '/images/covers/security-scam-privacy.jpg',
+    alt: 'Treinamento colaborativo em família para reconhecer golpes e phishing por WhatsApp, SMS e e-mail sem constrangimento',
+  },
+  'arquivo-publico-estadual-o-que-ha-como-agendar-e-como-pedir-copias': {
+    src: '/images/covers/genealogy-archives.jpg',
+    alt: 'Consulta a acervos históricos de imigração, terras, inventários e processos em arquivos públicos estaduais',
+  },
+  'preparar-a-casa-para-chuva-forte-telhado-calha-ralo-e-vedacao-em': {
+    src: '/images/covers/repair-tools-home.jpg',
+    alt: 'Revisão preventiva de calhas, telhado, ralos externos e vedação de janelas antes da temporada de chuvas fortes',
+  },
+  'abelha-limao-e-pilhagem-como-proteger-colonias-fracas-de-ataques': {
+    src: '/images/covers/bees-stingless-hive.jpg',
+    alt: 'Proteção de colônias fracas de abelhas sem ferrão contra ataques de abelha-limão e pilhagem sem uso de veneno',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)
