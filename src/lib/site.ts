@@ -1144,6 +1144,30 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/bees-honey-flowers.jpg',
     alt: 'Coleta racional de geoprópolis de mandaçaia com tela coletora superior na estação quente sem prejudicar a colônia',
   },
+  'homelab-usado-e-hardware-de-segunda-mao-o-que-testar-antes-de-comprar': {
+    src: '/images/covers/homelab-minipc-vs-desktop.jpg',
+    alt: 'Teste completo de mini PC corporativo usado para homelab checando BIOS, memória RAM, discos SMART e temperatura',
+  },
+  'manutencao-anual-da-casa-inteligente-baterias-firmware-e-testes-de': {
+    src: '/images/covers/smarthome-protocols-mesh.jpg',
+    alt: 'Checklist anual da casa inteligente revisando baterias de sensores, firmwares, backups e funcionamento sem internet',
+  },
+  'plano-de-emergencia-digital-da-familia-em-uma-pagina-contatos-e': {
+    src: '/images/covers/security-scam-privacy.jpg',
+    alt: 'Folha de uma página com plano de emergência digital da família contendo telefones oficiais e ações rápidas',
+  },
+  'preservacao-de-longo-prazo-formatos-copias-e-quem-fica-com-o-acervo': {
+    src: '/images/covers/genealogy-archives.jpg',
+    alt: 'Preservação de longo prazo do acervo genealógico em formatos abertos GEDCOM, PDF/A, fotos em alta e cópias distribuídas',
+  },
+  'kit-de-emergencia-domestica-vazamento-falta-de-luz-e-chave-reserva': {
+    src: '/images/covers/repair-tools-home.jpg',
+    alt: 'Kit enxuto de emergência doméstica com lanterna LED, powerbank, fita autofusão, tampão hidráulico e chave reserva segura',
+  },
+  'flores-de-quintal-horta-e-calcada-que-mais-atraem-abelhas-nativas': {
+    src: '/images/covers/bees-honey-flowers.jpg',
+    alt: 'Jardim e horta com flores simples de quintal e calçada atraindo abelhas nativas sem ferrão durante todo o ano',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)
