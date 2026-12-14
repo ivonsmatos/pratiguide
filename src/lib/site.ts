@@ -1216,6 +1216,30 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/bees-rational-hive-box.jpg',
     alt: 'Caixa racional compacta de abelha nativa jataí em varanda urbana sombreada com vasos floridos e convivência segura em apartamento',
   },
+  'projeto-final-homelab-completo-e-barato-para-backup-midia-e-automacao': {
+    src: '/images/covers/homelab-server.jpg',
+    alt: 'Projeto final de homelab completo e barato em mini PC silencioso rodando Proxmox, Home Assistant, Immich, Jellyfin e backup 3-2-1',
+  },
+  'casa-inteligente-que-qualquer-pessoa-consegue-usar-botoes-fisicos': {
+    src: '/images/covers/smarthome-ha-setup.jpg',
+    alt: 'Casa inteligente intuitiva com interruptores físicos de parede com fallback local e botões Zigbee simples para moradores e visitas',
+  },
+  'checklist-anual-de-seguranca-digital-renove-senhas-backups-e-acessos': {
+    src: '/images/covers/security-passwords-2fa.jpg',
+    alt: 'Checklist anual de segurança digital revisando cofre de senhas, códigos de 2FA, passkeys, backups testados e sessões conectadas',
+  },
+  'projeto-final-dossie-completo-de-um-ancestral-da-certidao-a-historia': {
+    src: '/images/covers/genealogy-family-tree.jpg',
+    alt: 'Dossiê genealógico completo de um ancestral reunindo certidões primárias, linha do tempo, fotografias legendadas e biografia',
+  },
+  'projeto-final-revisao-completa-da-casa-em-um-fim-de-semana-comodo-a': {
+    src: '/images/covers/repair-tools-home.jpg',
+    alt: 'Revisão preventiva completa da casa em um fim de semana cômodo a cômodo com caixa de ferramentas e checklist organizado',
+  },
+  'troca-de-experiencias-como-encontrar-meliponicultores-e-associacoes': {
+    src: '/images/covers/bees-honey-flowers.jpg',
+    alt: 'Encontro presencial de associação de meliponicultores trocando experiências sobre manejo legal de abelhas nativas sem ferrão',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)
