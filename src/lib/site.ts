@@ -952,6 +952,30 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/bees-rational-hive-box.jpg',
     alt: 'Calendário anual do meliponário com manejo sazonal de floradas, divisões, colheita e entressafra por região',
   },
+  'servidor-minecraft-e-de-jogos-em-casa-hospede-para-amigos-com': {
+    src: '/images/covers/homelab-server.jpg',
+    alt: 'Servidor doméstico de Minecraft e jogos rodando em Docker com whitelist e acesso seguro via VPN para amigos',
+  },
+  'automacoes-por-presenca-a-casa-sabe-quem-chegou-sem-rastrear-ninguem': {
+    src: '/images/covers/smarthome-protocols-mesh.jpg',
+    alt: 'Detecção de presença local no Home Assistant usando Wi-Fi, Bluetooth BLE e fechadura sem rastreamento GPS',
+  },
+  'privacidade-nas-fotos-localizacao-embutida-exif-que-voce-compartilha': {
+    src: '/images/covers/security-scam-privacy.jpg',
+    alt: 'Proteção de privacidade em fotos removendo metadados EXIF e coordenadas GPS antes de compartilhar',
+  },
+  'validar-uma-lenda-de-familia-indio-nobre-ou-fugitivo-va-as-fontes': {
+    src: '/images/covers/genealogy-grandparents-interview.jpg',
+    alt: 'Investigação genealógica confrontando tradições orais de família com certidões, arquivos históricos e DNA',
+  },
+  'banheiro-pequeno-sem-quebra-quebra-trocas-de-alto-impacto-e-baixo': {
+    src: '/images/covers/repair-sink-siphon.jpg',
+    alt: 'Renovação econômica de banheiro pequeno sem quebra-quebra com rejunte novo, silicone, iluminação LED e metais',
+  },
+  'quando-a-colonia-enfraquece-diagnostico-por-eliminacao-e-recuperacao': {
+    src: '/images/covers/bees-stingless-hive.jpg',
+    alt: 'Diagnóstico por eliminação e recuperação de colônia enfraquecida de abelhas sem ferrão no meliponário',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)
