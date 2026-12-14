@@ -904,6 +904,30 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/bees-stingless-hive.jpg',
     alt: 'Planejamento financeiro realista do primeiro ano de meliponicultura com caixas racionais, matrizes e kit básico',
   },
+  'como-testar-seu-backup-restauracao-simulada-antes-de-precisar-de': {
+    src: '/images/covers/homelab-nas-raid.jpg',
+    alt: 'Servidor NAS e armazenamento local preparados para testes trimestrais de restauração simulada de backup',
+  },
+  'erros-que-fazem-a-automacao-falhar-com-visitas-em-casa-e-como-evitar': {
+    src: '/images/covers/smarthome-ha-setup.jpg',
+    alt: 'Automação residencial local com Modo Visitas e interruptores físicos intuitivos para receber hóspedes',
+  },
+  'conta-de-streaming-jogos-e-redes-sociais-roubo-resale-e-recuperacao': {
+    src: '/images/covers/security-passwords-2fa.jpg',
+    alt: 'Proteção de contas de streaming, jogos e redes sociais com senhas únicas e autenticação em duas etapas',
+  },
+  'decifrar-caligrafia-antiga-paleografia-pratica-para-iniciantes': {
+    src: '/images/covers/genealogy-archives.jpg',
+    alt: 'Livros manuscritos antigos de cartórios e paróquias para prática de paleografia genealógica',
+  },
+  'guarde-manuais-notas-e-garantias-dossie-da-casa-que-valoriza-o-imovel': {
+    src: '/images/covers/repair-tools-home.jpg',
+    alt: 'Organização de manuais, notas fiscais, garantias e histórico de manutenção no dossiê da casa',
+  },
+  'do-hobby-a-renda-mel-enxames-e-turismo-rural-com-regras-e-limites': {
+    src: '/images/covers/bees-honey-flowers.jpg',
+    alt: 'Produção responsável de mel, divisões e turismo rural na meliponicultura dentro das normas ambientais e sanitárias',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)
