@@ -193,7 +193,7 @@ export default async function LocaleLayout({
                 {LOCALES.map((item) => (
                   <a
                     className={item === safeLocale ? 'active' : ''}
-                    href={`/api/locale?locale=${item}&redirect=${encodeURIComponent(`/${item}`)}`}
+                    href={`/api/locale?locale=${item}`}
                     hrefLang={item}
                     key={item}
                   >
@@ -260,7 +260,7 @@ export default async function LocaleLayout({
                 {LOCALES.map((item) => (
                   <a
                     className={item === safeLocale ? 'active' : ''}
-                    href={`/api/locale?locale=${item}&redirect=${encodeURIComponent(`/${item}`)}`}
+                    href={`/api/locale?locale=${item}`}
                     key={`footer-loc-${item}`}
                   >
                     {item.toUpperCase()}
