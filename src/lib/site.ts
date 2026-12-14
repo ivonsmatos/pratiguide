@@ -880,6 +880,30 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/bees-honey-flowers.jpg',
     alt: 'Parcerias de polinização com vizinhos e produtores orgânicos e troca genética sustentável de abelhas sem ferrão',
   },
+  'foto-e-video-da-familia-no-nas-fluxo-de-backup-automatico-do-celular': {
+    src: '/images/covers/homelab-media-photos.jpg',
+    alt: 'Backup automático de fotos e vídeos do celular Android e iPhone direto para o NAS doméstico com Immich',
+  },
+  'automacao-do-escritorio-em-casa-luz-presenca-e-foco-sem-distracoes': {
+    src: '/images/covers/smarthome-ha-setup.jpg',
+    alt: 'Automação local de escritório em casa com sensor mmWave, luz de trabalho e botão físico de foco no Home Assistant',
+  },
+  'seguranca-em-viagens-chip-roaming-hotel-e-documentos-na-nuvem': {
+    src: '/images/covers/security-2fa-keys.jpg',
+    alt: 'Preparação digital segura para viagens com eSIM, 2FA por aplicativo, VPN confiável e documentos criptografados',
+  },
+  'registros-escolares-eleitorais-e-trabalhistas-como-fontes-esquecidas': {
+    src: '/images/covers/genealogy-grandparents-interview.jpg',
+    alt: 'Pesquisa genealógica em registros escolares antigos, listas eleitorais e Carteiras de Trabalho CTPS históricas',
+  },
+  'orcamento-de-reparo-como-comparar-propostas-e-fugir-do-preco-fechado': {
+    src: '/images/covers/repair-tools-home.jpg',
+    alt: 'Comparação criteriosa de orçamentos de reparos residenciais com escopo escrito, materiais e garantia legal',
+  },
+  'custo-real-do-primeiro-ano-de-meliponicultura-item-por-item': {
+    src: '/images/covers/bees-stingless-hive.jpg',
+    alt: 'Planejamento financeiro realista do primeiro ano de meliponicultura com caixas racionais, matrizes e kit básico',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)
