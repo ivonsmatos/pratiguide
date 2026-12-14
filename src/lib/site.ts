@@ -1192,6 +1192,30 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/bees-stingless-hive.jpg',
     alt: 'Bebedouro raso com pedras de pouso em meia-sombra oferecendo água limpa para abelhas nativas sem risco de afogamento nem dengue',
   },
+  'quando-o-homelab-vira-exagero-sinais-de-que-e-hora-de-simplificar': {
+    src: '/images/covers/homelab-minipc-vs-desktop.jpg',
+    alt: 'Consolidação de homelab exagerado em um único mini PC silencioso e eficiente com poucos serviços essenciais e backup testado',
+  },
+  'migrar-da-nuvem-para-o-local-sem-perder-rotinas-plano-em-etapas': {
+    src: '/images/covers/smarthome-zigbee-sensors.jpg',
+    alt: 'Migração gradual da automação em nuvem para Home Assistant e sensores Zigbee locais em etapas sem derrubar rotinas da casa',
+  },
+  'o-que-fazer-nas-primeiras-24h-apos-um-vazamento-dos-seus-dados': {
+    src: '/images/covers/security-2fa-keys.jpg',
+    alt: 'Resposta rápida nas primeiras 24 horas após vazamento de dados com troca de senhas, 2FA forte, bloqueio de cartão e consulta ao Registrato',
+  },
+  'celebre-o-que-encontrou-calendario-de-datas-da-familia-para-o-ano-todo': {
+    src: '/images/covers/genealogy-archives.jpg',
+    alt: 'Calendário anual da família ilustrando fotos antigas restauradas, aniversários e marcos históricos verificados para celebrar o ano todo',
+  },
+  'fotografe-antes-durante-e-depois-documentacao-que-salva-qualquer': {
+    src: '/images/covers/repair-sink-siphon.jpg',
+    alt: 'Documentação fotográfica antes, durante com trena e depois de reparos domésticos para mapear tubulações, tintas e garantias',
+  },
+  'meliponario-em-apartamento-e-varanda-o-que-e-viavel-legal-e-silencioso': {
+    src: '/images/covers/bees-rational-hive-box.jpg',
+    alt: 'Caixa racional compacta de abelha nativa jataí em varanda urbana sombreada com vasos floridos e convivência segura em apartamento',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)
