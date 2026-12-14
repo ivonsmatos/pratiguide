@@ -2,6 +2,13 @@
 
 **Resposta direta:** Transformar a meliponicultura de hobby em renda exige separar o que é venda informal de curto alcance do que é atividade regularizada: antes de comercializar enxames, mel ou abrir visitação, você precisa regularizar o meliponário junto ao órgão ambiental do seu estado, respeitar a capacidade biológica das colônias para não enfraquecer o plantel e adequar a manipulação do mel às normas sanitárias municipais ou estaduais aplicáveis.
 
+## Pontos-chave
+
+1. Combine fontes de renda compatíveis com o porte do plantel (divisões estabilizadas, mel regularizado, turismo rural educativo ou acessórios) em vez de depender só de volume de mel.
+2. Regularize o cadastro ambiental estadual do meliponário, trabalhe apenas com espécies nativas da sua região e mantenha comprovação da origem legal das matrizes.
+3. Respeite as normas sanitárias (SIM, SIE, Selo Arte ou entreposto de cooperativa) e o controle de umidade/conservação antes de comercializar mel de abelhas sem ferrão.
+4. Nunca sacrifique o limite biológico: só venda divisões já estabilizadas com postura ativa e respeite a capacidade de suporte do pasto meliponícola local.
+
 ---
 
 ## A virada de chave entre criar por prazer e gerar renda

@@ -2,6 +2,13 @@
 
 **Resposta direta:** Um dossiê organizado da casa reúne em uma única pasta física e em uma cópia digital na nuvem ou NAS todos os manuais de equipamentos, notas fiscais de obras e eletrodomésticos, certificados de garantia, plantas hidráulicas e elétricas, códigos de tinta e o histórico de manutenções. Esse hábito evita perder garantias, agiliza qualquer reparo futuro, reduz custos de mão de obra e aumenta a confiança e o valor percebido na hora de alugar ou vender o imóvel.
 
+## Pontos-chave
+
+1. Organize o dossiê digital em 6 pastas claras (plantas, acabamentos, notas/garantias, manuais em PDF, reformas e histórico de manutenção) com backup ativo.
+2. Digitalize cupons fiscais térmicos no dia da compra e fotografe as etiquetas de modelo e número de série antes de embutir ou instalar aparelhos.
+3. Mantenha uma ficha de 1 página com códigos de tinta, pisos, registros, mapa dos disjuntores e contatos de profissionais de confiança para emergências e reparos.
+4. Guarde notas fiscais formais de reformas estruturais para comprovar benfeitorias, sustentar o valor na venda ou locação e apoiar o registro fiscal do imóvel.
+
 ---
 
 ## O custo invisível de não ter histórico do imóvel

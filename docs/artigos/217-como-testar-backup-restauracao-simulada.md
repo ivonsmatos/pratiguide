@@ -2,6 +2,13 @@
 
 **Resposta direta:** Um backup que nunca passou por um teste de restauração é apenas uma hipótese otimista. Para validar sua estratégia de forma real, monte uma restauração simulada trimestral em um diretório temporário, disco avulso ou máquina virtual isolada: verifique a integridade criptográfica do repositório (como `restic check`, `borg check` ou `zfs scrub`), restaure arquivos críticos e bancos de dados reais, valide se abrem sem erro e anote o tempo total até o serviço voltar ao ar.
 
+## Pontos-chave
+
+1. Log de backup bem-sucedido não prova restauração: pastas desmontadas, dumps corrompidos e chaves inacessíveis só aparecem no teste prático.
+2. Nunca restaure por cima da produção: use uma pasta temporária, disco avulso ou máquina virtual isolada com a placa de rede desconectada.
+3. Combine checagem de integridade mensal (`restic check`, `borg check` ou `zfs scrub`) com restauração de arquivos e bancos reais a cada trimestre.
+4. Teste também a folha de emergência (acesso à nuvem e senha de descriptografia) simulando perda total do servidor e do computador principal.
+
 ---
 
 ## Por que o log "Backup concluído com sucesso" engana tanta gente

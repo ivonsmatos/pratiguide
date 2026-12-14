@@ -2,6 +2,13 @@
 
 **Resposta direta:** Contas de streaming, jogos e redes sociais são invadidas principalmente por reutilização de senhas vazadas, phishing disfarçado de suporte e malware roubador de sessão (infostealers) em arquivos piratas. Se você perdeu o acesso, proteja primeiro o e-mail principal, revogue sessões ativas, acione apenas o canal oficial de recuperação com comprovantes de pagamento antigos e, depois de retomar a conta, ative autenticação em duas etapas por aplicativo e senha única.
 
+## Pontos-chave
+
+1. A maior parte dos roubos vem de senhas repetidas vazadas, links falsos de suporte e arquivos piratas com infostealers que roubam cookies de sessão.
+2. Em caso de invasão, blinde primeiro o e-mail principal e faça a troca de senhas em um aparelho limpo antes de encerrar todas as sessões ativas.
+3. Recupere a conta somente pelos formulários oficiais usando recibos antigos, últimos dígitos do cartão e vídeo selfie, ignorando ofertas pagas de recuperação.
+4. Proteja cada serviço com senha exclusiva em gerenciador, 2FA por aplicativo autenticador, códigos de reserva salvos fora do celular e cartão virtual com limite baixo.
+
 ---
 
 ## Por que contas de entretenimento viraram alvo tão lucrativo

@@ -2,6 +2,13 @@
 
 **Resposta direta:** Para decifrar certidões e livros paroquiais antigos sem ser especialista, comece lendo a estrutura padrão do documento (data, local, nome do registrado, pais e padrinhos), monte uma tabela com o alfabeto do próprio escrivão usando palavras que você já reconhece e compare grafias antigas comuns (como "s" longo parecido com "f", "ph" no lugar de "f" e abreviações cartoriais) antes de tentar adivinhar nomes próprios isolados.
 
+## Pontos-chave
+
+1. Use a fórmula repetitiva dos assentos (data, paróquia, registrado, pais, avós e padrinhos) para localizar cada informação antes de decifrar palavras difíceis.
+2. Leia outros registros da mesma página escritos pela mesma mão para mapear como aquele escrivão específico desenha cada letra maiúscula e minúscula.
+3. Conheça grafias e abreviações históricas comuns (`ſ` como "s" longo, `ph`, `th`, `f.l.`, `dº` e os meses `7bro` a `10bro`) para evitar erros de leitura.
+4. Transcreva linha por linha marcando lacunas com `[???]`, confira anotações à margem e salve sempre a imagem original junto com a referência completa da fonte.
+
 ---
 
 ## Por que um registro de 1890 parece escrito em outro idioma

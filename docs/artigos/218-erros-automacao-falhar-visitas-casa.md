@@ -2,6 +2,13 @@
 
 **Resposta direta:** A automação residencial falha com visitas quando assume que todo mundo na casa sabe comandos de voz, usa o aplicativo do morador ou segue a mesma rotina de horários. Para evitar constrangimentos e luzes desligando sozinhas, mantenha controle físico intuitivo em todos os interruptores, crie um "Modo Visitas" simples no Home Assistant que pause rotinas agressivas e evite sensores que apaguem a luz do banheiro ou do quarto de hóspedes sem confirmação real de saída.
 
+## Pontos-chave
+
+1. Mantenha interruptores físicos responsivos em áreas comuns e quartos de hóspedes, evitando lâmpadas smart que quebram a rede quando o botão da parede é desligado.
+2. Crie um ajudante `Modo Visitas` no Home Assistant para pausar automações de ausência por GPS, desligamento agressivo de luzes e anúncios por voz (TTS).
+3. No banheiro social, combine sensor de movimento com sensor de porta ou use sensor de presença mmWave com temporizador estendido para não apagar a luz com alguém dentro.
+4. Forneça Wi-Fi de visitantes isolado em rede separada e controles simples (etiquetas ou tablet em modo quiosque) para eliminar atritos com hóspedes.
+
 ---
 
 ## Por que a visita é o melhor teste de usabilidade da casa inteligente
