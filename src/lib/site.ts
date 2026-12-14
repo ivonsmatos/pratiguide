@@ -976,6 +976,30 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/bees-stingless-hive.jpg',
     alt: 'Diagnóstico por eliminação e recuperação de colônia enfraquecida de abelhas sem ferrão no meliponário',
   },
+  'git-em-casa-wiki-pessoal-e-bookmarks-servicos-leves-que-valem-o': {
+    src: '/images/covers/homelab-minipc-vs-desktop.jpg',
+    alt: 'Serviços leves em Docker no homelab incluindo Git privado com Forgejo, wiki pessoal e gerenciador de bookmarks',
+  },
+  'consumo-fantasma-desligue-stand-by-automaticamente-e-meca-a-economia': {
+    src: '/images/covers/smarthome-ha-setup.jpg',
+    alt: 'Automação local no Home Assistant com tomadas medidoras de energia para cortar consumo fantasma em stand-by',
+  },
+  'mensagens-que-se-apagam-quando-usar-e-o-que-elas-nao-protegem': {
+    src: '/images/covers/security-passwords-2fa.jpg',
+    alt: 'Uso consciente de mensagens temporárias e visualização única no WhatsApp, Signal e Telegram',
+  },
+  'passaporte-visto-e-naturalizacao-quando-o-ancestral-virou-brasileiro': {
+    src: '/images/covers/genealogy-archives.jpg',
+    alt: 'Documentos históricos de passaporte, visto consular, registro de estrangeiros e naturalização na genealogia',
+  },
+  'cozinha-funcional-com-reparos-simples-gaveta-dobradica-sifao-e': {
+    src: '/images/covers/repair-tools-home.jpg',
+    alt: 'Reparos simples na cozinha para alinhar dobradiças, ajustar gavetas, vedar sifão e renovar silicone da pia',
+  },
+  'projeto-final-monte-seu-primeiro-meliponario-completo-em-30-dias': {
+    src: '/images/covers/bees-honey-flowers.jpg',
+    alt: 'Projeto final de 30 dias para montar o primeiro meliponário doméstico com caixas racionais, flores e manejo responsável',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)
