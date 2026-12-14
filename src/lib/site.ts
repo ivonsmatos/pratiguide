@@ -1120,6 +1120,30 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/bees-stingless-hive.jpg',
     alt: 'Diagnóstico de colônia órfã e substituição de rainha em abelhas sem ferrão com doação correta de discos de cria',
   },
+  'desligar-a-nuvem-aos-poucos-migracao-em-etapas-sem-perder-arquivos': {
+    src: '/images/covers/homelab-media-photos.jpg',
+    alt: 'Migração planejada de fotos e documentos da nuvem paga para Immich, Nextcloud e NAS doméstico em fases',
+  },
+  'pet-sozinho-em-casa-camera-local-dispenser-e-alertas-de-latido-e': {
+    src: '/images/covers/smarthome-ha-setup.jpg',
+    alt: 'Automação local para pets em casa com câmera RTSP privada, monitoramento de temperatura e comedouro seguro',
+  },
+  'dois-numeros-dois-e-mails-separar-vida-pessoal-compras-e-banco': {
+    src: '/images/covers/security-passwords-2fa.jpg',
+    alt: 'Compartimentalização de e-mails e números de celular separando contas bancárias, compras online e cadastros',
+  },
+  'do-registro-ao-relato-escreva-a-historia-de-um-ancestral-em-1-pagina': {
+    src: '/images/covers/genealogy-grandparents-interview.jpg',
+    alt: 'Biografia de uma página transformando certidões históricas e memórias orais em relato legível para a família',
+  },
+  'energia-mapa-eletrico-da-casa-circuito-por-circuito-sem-chute': {
+    src: '/images/covers/repair-electrical.jpg',
+    alt: 'Mapeamento seguro do quadro elétrico doméstico identificando disjuntores, DR, DPS e circuitos por cômodo',
+  },
+  'producao-de-propolis-de-mandacaia-coleta-racional-sem-prejudicar-a': {
+    src: '/images/covers/bees-honey-flowers.jpg',
+    alt: 'Coleta racional de geoprópolis de mandaçaia com tela coletora superior na estação quente sem prejudicar a colônia',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)
