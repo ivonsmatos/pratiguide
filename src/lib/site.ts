@@ -1168,6 +1168,30 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/bees-honey-flowers.jpg',
     alt: 'Jardim e horta com flores simples de quintal e calçada atraindo abelhas nativas sem ferrão durante todo o ano',
   },
+  'rotina-mensal-de-manutencao-do-homelab-em-menos-de-uma-hora': {
+    src: '/images/covers/homelab-server.jpg',
+    alt: 'Checklist mensal cronometrado de 60 minutos para manutenção de homelab com SMART, ZFS scrub, backup e nobreak',
+  },
+  'do-zero-ao-util-em-um-fim-de-semana-5-automacoes-locais-para-comecar': {
+    src: '/images/covers/smarthome-ha-setup.jpg',
+    alt: 'Base local com Home Assistant e sensores Zigbee para montar cinco automações residenciais úteis em um fim de semana',
+  },
+  'auditoria-de-permissoes-no-android-e-iphone-em-20-minutos': {
+    src: '/images/covers/security-passwords-2fa.jpg',
+    alt: 'Revisão rápida de permissões de localização, microfone, fotos e acessibilidade no Android e iPhone em 20 minutos',
+  },
+  'cronograma-de-pesquisa-por-geracao-metas-realistas-para-um-ano-inteiro': {
+    src: '/images/covers/genealogy-family-tree.jpg',
+    alt: 'Planejamento trimestral por geração para organizar entrevistas, certidões civis e registros paroquiais em um ano',
+  },
+  'pequenos-reparos-que-evitam-obra-grande-os-10-sinais-para-agir-cedo': {
+    src: '/images/covers/repair-tools-home.jpg',
+    alt: 'Ferramentas básicas de manutenção preventiva para corrigir rejunte, silicone, flexíveis e tomadas antes que virem obra grande',
+  },
+  'agua-para-as-abelhas-bebedouro-seguro-que-nao-afoga-nem-atrai-dengue': {
+    src: '/images/covers/bees-stingless-hive.jpg',
+    alt: 'Bebedouro raso com pedras de pouso em meia-sombra oferecendo água limpa para abelhas nativas sem risco de afogamento nem dengue',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)
