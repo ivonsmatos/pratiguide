@@ -1072,6 +1072,30 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/bees-honey-flowers.jpg',
     alt: 'Degustação comparada e armazenamento refrigerado de mel de jataí, mandaçaia e uruçu preservando aromas florais',
   },
+  'plano-de-expansao-do-homelab-storage-memoria-e-rede-na-ordem-certa': {
+    src: '/images/covers/homelab-server.jpg',
+    alt: 'Expansão planejada do homelab equilibrando armazenamento CMR, memória RAM, rede 2.5 GbE e dois nós leves',
+  },
+  'automacao-de-natal-e-festas-luzes-e-tomadas-com-agenda-e-seguranca': {
+    src: '/images/covers/smarthome-ha-setup.jpg',
+    alt: 'Automação de luzes de Natal e festas no Home Assistant usando tomadas inteligentes seguras e agenda pelo pôr do sol',
+  },
+  'assinaturas-e-cobrancas-escondidas-audite-apps-cartoes-e-operadora': {
+    src: '/images/covers/security-passwords-2fa.jpg',
+    alt: 'Auditoria periódica de assinaturas em lojas de aplicativos, faturas de cartões, operadoras e débitos automáticos',
+  },
+  'monte-o-kit-do-pesquisador-celular-scanner-portatil-e-roteiro-de': {
+    src: '/images/covers/genealogy-grandparents-interview.jpg',
+    alt: 'Kit prático de pesquisa genealógica com celular sem flash, caderno, lápis, powerbank e roteiro impresso de visita',
+  },
+  'insetos-e-pragas-comecam-em-frestas-vedacao-preventiva-casa-a-casa': {
+    src: '/images/covers/repair-sink-siphon.jpg',
+    alt: 'Vedação física preventiva de ralos, portas, janelas e passagens de canos contra baratas, formigas e escorpiões',
+  },
+  'caixa-didatica-com-visor-observe-as-abelhas-sem-abrir-a-colonia': {
+    src: '/images/covers/bees-rational-hive-box.jpg',
+    alt: 'Caixa didática com visor transparente e portinhola escura para observar abelhas sem ferrão sem abrir o ninho',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)
