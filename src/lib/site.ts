@@ -1000,6 +1000,30 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/bees-honey-flowers.jpg',
     alt: 'Projeto final de 30 dias para montar o primeiro meliponário doméstico com caixas racionais, flores e manejo responsável',
   },
+  'certificados-dominio-proprio-e-https-dentro-da-rede-local': {
+    src: '/images/covers/homelab-server.jpg',
+    alt: 'Servidor doméstico configurado com proxy reverso, DNS local e certificados HTTPS válidos via DNS-01',
+  },
+  'chuveiro-boiler-e-aquecedor-no-horario-barato-automacao-com-seguranca': {
+    src: '/images/covers/smarthome-ha-setup.jpg',
+    alt: 'Automação segura de boiler e aquecimento de água com contatora DIN no Home Assistant no horário barato ou solar',
+  },
+  'gerenciar-as-senhas-de-um-familiar-que-faleceu-ou-adoeceu-guia': {
+    src: '/images/covers/security-passwords-2fa.jpg',
+    alt: 'Planejamento de acesso de emergência e contato de legado para gerenciar contas digitais de familiares com segurança',
+  },
+  'genealogia-e-cidadania-italiana-ou-portuguesa-documentos-e-ordem-certa': {
+    src: '/images/covers/genealogy-archives.jpg',
+    alt: 'Documentos históricos e certidões organizados na ordem certa para processos de cidadania italiana ou portuguesa',
+  },
+  'area-externa-deck-muro-portao-e-calcada-com-manutencao-em-dia': {
+    src: '/images/covers/repair-tools-home.jpg',
+    alt: 'Manutenção preventiva da área externa cuidando de deck de madeira, muro, portão metálico e calçada',
+  },
+  'tiuba-jandaira-e-outras-especies-do-nordeste-manejo-regional-comparado': {
+    src: '/images/covers/bees-rational-hive-box.jpg',
+    alt: 'Manejo regional comparado de Jandaíra, Uruçu-nordestina e Tiúba em caixas racionais adaptadas ao clima do Nordeste',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)
