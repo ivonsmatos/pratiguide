@@ -1096,6 +1096,30 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/bees-rational-hive-box.jpg',
     alt: 'Caixa didática com visor transparente e portinhola escura para observar abelhas sem ferrão sem abrir o ninho',
   },
+  'documente-seu-homelab-inventario-senhas-de-emergencia-e-diagrama-da': {
+    src: '/images/covers/homelab-server.jpg',
+    alt: 'Documentação organizada do homelab com inventário de IPs, etiquetas nos cabos, diagrama de rede e envelope de emergência',
+  },
+  'quarto-de-bebe-temperatura-umidade-e-luz-noturna-monitoradas': {
+    src: '/images/covers/smarthome-zigbee-sensors.jpg',
+    alt: 'Monitoramento local de temperatura, umidade e luz noturna âmbar suave no quarto do bebê via sensores Zigbee',
+  },
+  'seguranca-para-quem-vende-online-comprovante-falso-e-golpe-do-motoboy': {
+    src: '/images/covers/security-scam-privacy.jpg',
+    alt: 'Proteção para vendedores online contra comprovante de Pix falso, e-mail fraudulento e golpe do motoboy',
+  },
+  'indice-de-nomes-transforme-um-sobrenome-raro-em-vantagem-na-busca': {
+    src: '/images/covers/genealogy-family-tree.jpg',
+    alt: 'Uso estratégico de sobrenomes raros e tabelas de grafias para mapear ramos familiares em arquivos e jornais antigos',
+  },
+  'agua-feche-o-registro-certo-mapa-hidraulico-da-sua-casa-em-1-hora': {
+    src: '/images/covers/repair-sink-siphon.jpg',
+    alt: 'Mapa hidráulico da casa identificando e etiquetando registros de água fria, água quente, caixa d\'água e cavalete',
+  },
+  'troca-de-rainha-e-orfas-sinais-de-colonia-sem-rainha-e-o-que-fazer': {
+    src: '/images/covers/bees-stingless-hive.jpg',
+    alt: 'Diagnóstico de colônia órfã e substituição de rainha em abelhas sem ferrão com doação correta de discos de cria',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)
