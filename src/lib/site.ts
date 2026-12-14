@@ -1048,6 +1048,30 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/bees-stingless-hive.jpg',
     alt: 'Proteção de colônias fracas de abelhas sem ferrão contra ataques de abelha-limão e pilhagem sem uso de veneno',
   },
+  'erros-mais-comuns-de-quem-monta-o-primeiro-nas-e-como-evitar-cada-um': {
+    src: '/images/covers/homelab-nas-raid.jpg',
+    alt: 'Servidor NAS doméstico com discos CMR, cabeamento Ethernet, ventilação adequada e proteção contra erros comuns',
+  },
+  'quando-usar-wi-fi-zigbee-ou-cabo-no-mesmo-projeto-guia-de-decisao': {
+    src: '/images/covers/smarthome-zigbee-sensors.jpg',
+    alt: 'Projeto equilibrado de automação residencial combinando cabo Ethernet PoE, malha Zigbee e Wi-Fi IoT 2,4 GHz',
+  },
+  'compras-por-link-de-anuncio-preco-bom-demais-pressa-e-pagamento-fora': {
+    src: '/images/covers/security-scam-privacy.jpg',
+    alt: 'Proteção contra golpes em anúncios patrocinados e lojas falsas com checagem de domínio, CNPJ e cartão virtual',
+  },
+  'bibliotecas-e-institutos-historicos-locais-a-fonte-que-o-google-nao': {
+    src: '/images/covers/genealogy-archives.jpg',
+    alt: 'Pesquisa genealógica em bibliotecas municipais, institutos históricos e coleções físicas de jornais locais',
+  },
+  'preparar-a-casa-para-o-calor-ventilacao-vedacao-e-sombra-que-funcionam': {
+    src: '/images/covers/repair-tools-home.jpg',
+    alt: 'Preparo da casa para ondas de calor com sombra externa, ventilação cruzada noturna, vedação e manutenção do ar',
+  },
+  'mel-de-jatai-mandacaia-e-urucu-sabor-cristalizacao-e-armazenamento': {
+    src: '/images/covers/bees-honey-flowers.jpg',
+    alt: 'Degustação comparada e armazenamento refrigerado de mel de jataí, mandaçaia e uruçu preservando aromas florais',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)
