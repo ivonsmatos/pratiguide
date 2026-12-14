@@ -928,6 +928,30 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/bees-honey-flowers.jpg',
     alt: 'Produção responsável de mel, divisões e turismo rural na meliponicultura dentro das normas ambientais e sanitárias',
   },
+  'plex-ou-jellyfin-ou-emby-qual-servidor-de-midia-combina-com-sua-casa': {
+    src: '/images/covers/homelab-media-photos.jpg',
+    alt: 'Comparativo prático entre Jellyfin, Plex e Emby rodando em servidor de mídia doméstico no homelab',
+  },
+  'nomear-dispositivos-e-comodos-do-jeito-certo-desde-o-primeiro-dia': {
+    src: '/images/covers/smarthome-zigbee-sensors.jpg',
+    alt: 'Organização de dispositivos, cômodos e entity_id padronizados no Home Assistant e Zigbee2MQTT',
+  },
+  'como-apagar-de-verdade-um-celular-notebook-ou-hd-antes-de-vender': {
+    src: '/images/covers/security-scam-privacy.jpg',
+    alt: 'Apagamento seguro de celular, notebook, SSD e HD externo antes de vender ou doar o equipamento',
+  },
+  'datas-que-nao-batem-idade-errada-em-censo-certidao-tardia-e-batismo': {
+    src: '/images/covers/genealogy-family-tree.jpg',
+    alt: 'Análise de divergências de datas e idades entre batismo, censo, certidão tardia e óbito na genealogia',
+  },
+  'reparo-em-imovel-alugado-o-que-e-do-inquilino-o-que-e-do-proprietario': {
+    src: '/images/covers/repair-sink-siphon.jpg',
+    alt: 'Divisão de responsabilidades de reparos em imóvel alugado entre inquilino e proprietário conforme a Lei do Inquilinato',
+  },
+  'calendario-anual-do-meliponario-manejo-mes-a-mes-para-sua-regiao': {
+    src: '/images/covers/bees-rational-hive-box.jpg',
+    alt: 'Calendário anual do meliponário com manejo sazonal de floradas, divisões, colheita e entressafra por região',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)
