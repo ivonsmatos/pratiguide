@@ -40,7 +40,7 @@ const TOOLS_TO_PUBLISH = [
         name: 'Calculadora de Custo de Energia do Homelab (24/7)',
         slug: 'calculadora-energia-homelab',
         seo: {
-          metaTitle: 'Calculadora de custo de energia do homelab | PratiGuide',
+          metaTitle: 'Custo de energia do homelab (24/7) | PratiGuide',
           metaDescription:
             'Calcule quanto um mini PC, NAS ou servidor antigo ligado 24h custa por mês e por ano na conta de luz e compare opções mais econômicas.',
         },
@@ -70,7 +70,7 @@ const TOOLS_TO_PUBLISH = [
         name: 'Homelab Power Cost Calculator (24/7 Electricity)',
         slug: 'homelab-power-cost-calculator',
         seo: {
-          metaTitle: 'Homelab Power Cost Calculator (24/7 kWh & Bill) | PratiGuide',
+          metaTitle: 'Homelab Power Cost Calculator | PratiGuide',
           metaDescription:
             'Calculate monthly and yearly electricity cost for a 24/7 Mini PC, NAS or old desktop server and compare annual savings.',
         },
@@ -95,7 +95,7 @@ const TOOLS_TO_PUBLISH = [
         name: 'Calculadora de Costo Eléctrico del Homelab (24/7)',
         slug: 'calculadora-energia-homelab',
         seo: {
-          metaTitle: 'Calculadora de consumo y costo de energía del homelab | PratiGuide',
+          metaTitle: 'Costo de energía del homelab | PratiGuide',
           metaDescription:
             'Calcule cuánto cuesta en la factura de luz mantener un Mini PC, NAS o servidor 24/7 y compare el ahorro anual.',
         },
@@ -127,7 +127,7 @@ const TOOLS_TO_PUBLISH = [
         name: 'Plano das Primeiras 24h após Vazamento de Dados',
         slug: 'plano-24h-apos-vazamento',
         seo: {
-          metaTitle: 'Plano 24h após vazamento de dados: o que fazer | PratiGuide',
+          metaTitle: 'Plano 24h após vazamento de dados | PratiGuide',
           metaDescription:
             'Marque o que vazou (senha, e-mail, cartão, CPF, chip ou WhatsApp) e gere um roteiro imediato por ordem de prioridade para conter danos.',
         },
@@ -157,7 +157,7 @@ const TOOLS_TO_PUBLISH = [
         name: 'First 24h After a Data Breach: Emergency Action Plan',
         slug: 'data-breach-24h-action-plan',
         seo: {
-          metaTitle: 'First 24h Data Breach Action Plan Generator | PratiGuide',
+          metaTitle: '24h Data Breach Action Plan | PratiGuide',
           metaDescription:
             'Check what was exposed (password, email, card, ID, SIM or social) and generate an ordered, printable 24-hour containment checklist.',
         },
@@ -182,7 +182,7 @@ const TOOLS_TO_PUBLISH = [
         name: 'Plan de las Primeras 24h tras una Filtración de Datos',
         slug: 'plan-24h-tras-filtracion',
         seo: {
-          metaTitle: 'Plan de 24h tras filtración de datos: qué hacer | PratiGuide',
+          metaTitle: 'Plan 24h tras filtración de datos | PratiGuide',
           metaDescription:
             'Marque qué datos o cuentas se vieron afectados y genere un plan de contención ordenado por urgencia, listo para copiar o imprimir.',
         },
@@ -214,7 +214,7 @@ const TOOLS_TO_PUBLISH = [
         name: 'Calculadora de Piso e Revestimento (Caixas, Argamassa e Rejunte)',
         slug: 'calculadora-de-piso',
         seo: {
-          metaTitle: 'Calculadora de piso e revestimento: caixas e argamassa | PratiGuide',
+          metaTitle: 'Calculadora de piso e revestimento | PratiGuide',
           metaDescription:
             'Calcule quantas caixas de piso ou porcelanato comprar com margem de corte (reto, diagonal ou espinha de peixe), sacos de argamassa e rejunte.',
         },
@@ -244,7 +244,7 @@ const TOOLS_TO_PUBLISH = [
         name: 'Flooring & Tile Calculator (Boxes, Mortar & Grout)',
         slug: 'flooring-tile-calculator',
         seo: {
-          metaTitle: 'Flooring & Tile Calculator: Boxes, Waste & Mortar | PratiGuide',
+          metaTitle: 'Flooring & Tile Calculator | PratiGuide',
           metaDescription:
             'Calculate tile boxes needed with cutting waste (straight, diagonal or herringbone), adhesive mortar bags and grout estimate.',
         },
@@ -269,7 +269,7 @@ const TOOLS_TO_PUBLISH = [
         name: 'Calculadora de Pisos y Revestimientos (Cajas y Pegamento)',
         slug: 'calculadora-de-pisos',
         seo: {
-          metaTitle: 'Calculadora de pisos y cerámicas: cajas y pegamento | PratiGuide',
+          metaTitle: 'Calculadora de pisos y cerámicas | PratiGuide',
           metaDescription:
             'Calcule cuántas cajas de piso o porcelanato comprar con margen de corte (recto, diagonal o espiga), sacos de pegamento y fragua.',
         },
