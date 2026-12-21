@@ -1752,3 +1752,152 @@ export function calculateFuelAndTrip(input: FuelTripInput) {
     savingsOnTrip,
   }
 }
+
+// === 19. Loan & Mortgage Calculator (SAC vs Price + Extra Amortization) ===
+export type LoanInput = {
+  principal: number
+  annualRatePct: number
+  months: number
+  extraMonthlyAmortization: number
+}
+
+export function calculateLoanSacPrice(input: LoanInput) {
+  const P = Math.max(1000, Number.isFinite(input.principal) ? input.principal : 300000)
+  const annualRate = Math.min(60, Math.max(0.1, Number.isFinite(input.annualRatePct) ? input.annualRatePct : 10.5))
+  const n = Math.min(480, Math.max(6, Math.floor(input.months || 240)))
+  const extra = Math.max(0, Number.isFinite(input.extraMonthlyAmortization) ? input.extraMonthlyAmortization : 0)
+
+  const i = Math.pow(1 + annualRate / 100, 1 / 12) - 1
+
+  // Price (constant payment)
+  const pricePayment = (P * (i * Math.pow(1 + i, n))) / (Math.pow(1 + i, n) - 1)
+  const priceTotalPaid = pricePayment * n
+  const priceTotalInterest = priceTotalPaid - P
+
+  // SAC (constant amortization)
+  const sacAmort = P / n
+  const sacFirstPayment = sacAmort + P * i
+  const sacLastPayment = sacAmort + sacAmort * i
+  let sacBal = P
+  let sacTotalPaid = 0
+  for (let m = 1; m <= n; m++) {
+    const interest = sacBal * i
+    sacTotalPaid += sacAmort + interest
+    sacBal -= sacAmort
+  }
+  const sacTotalInterest = sacTotalPaid - P
+
+  // SAC with extra monthly amortization
+  let extraBal = P
+  let extraMonths = 0
+  let extraTotalPaid = 0
+  while (extraBal > 0.01 && extraMonths < n) {
+    extraMonths++
+    const interest = extraBal * i
+    const amortThisMonth = Math.min(extraBal, sacAmort + extra)
+    extraTotalPaid += amortThisMonth + interest
+    extraBal -= amortThisMonth
+  }
+  const extraTotalInterest = extraTotalPaid - P
+  const monthsSaved = Math.max(0, n - extraMonths)
+  const interestSaved = Math.max(0, sacTotalInterest - extraTotalInterest)
+
+  return {
+    monthlyRatePct: Number((i * 100).toFixed(3)),
+    pricePayment,
+    priceTotalPaid,
+    priceTotalInterest,
+    sacFirstPayment,
+    sacLastPayment,
+    sacTotalPaid,
+    sacTotalInterest,
+    sacVsPriceSavings: Math.max(0, priceTotalInterest - sacTotalInterest),
+    extraMonths,
+    monthsSaved,
+    interestSaved,
+  }
+}
+
+// === 20. Percentage, Discount & Rule of Three ===
+export function calculatePercentages(params: {
+  pctOfValPct: number
+  pctOfValBase: number
+  partVal: number
+  wholeVal: number
+  basePrice: number
+  discountPct: number
+  ruleA: number
+  ruleB: number
+  ruleC: number
+}) {
+  const pctOfResult = (params.pctOfValPct / 100) * params.pctOfValBase
+  const whatPctResult = params.wholeVal !== 0 ? (params.partVal / params.wholeVal) * 100 : 0
+  const discountAmount = (params.discountPct / 100) * params.basePrice
+  const priceAfterDiscount = params.basePrice - discountAmount
+  const priceAfterIncrease = params.basePrice + discountAmount
+  const ruleOfThreeX = params.ruleA !== 0 ? (params.ruleB * params.ruleC) / params.ruleA : 0
+
+  return {
+    pctOfResult,
+    whatPctResult,
+    discountAmount,
+    priceAfterDiscount,
+    priceAfterIncrease,
+    ruleOfThreeX,
+  }
+}
+
+// === 21. BBQ & Party Calculator ===
+export type BbqInput = {
+  adults: number
+  children: number
+  durationHours: number
+  beerDrinkers: number
+  meatPricePerKg: number
+}
+
+export function calculateBbqParty(input: BbqInput) {
+  const adults = Math.min(300, Math.max(1, Math.floor(input.adults || 10)))
+  const children = Math.min(200, Math.max(0, Math.floor(input.children || 0)))
+  const hours = Math.min(12, Math.max(2, Math.floor(input.durationHours || 4)))
+  const beerDrinkers = Math.min(adults, Math.max(0, Math.floor(input.beerDrinkers || 0)))
+  const meatPrice = Math.max(10, Number.isFinite(input.meatPricePerKg) ? input.meatPricePerKg : 55)
+
+  const durationFactor = hours >= 6 ? 1.25 : 1.0
+  // Standard BBQ baseline: ~450g meat per adult, ~200g per child
+  const totalMeatKg = Number((((adults * 0.45 + children * 0.2) * durationFactor)).toFixed(1))
+  const beefKg = Number((totalMeatKg * 0.55).toFixed(1))
+  const sausageKg = Number((totalMeatKg * 0.25).toFixed(1))
+  const chickenPorkKg = Number(Math.max(0, totalMeatKg - beefKg - sausageKg).toFixed(1))
+
+  // ~1 kg charcoal per 1 kg meat (rounded up to 3 kg bags)
+  const charcoalKg = Math.ceil(totalMeatKg * 1.0)
+  const charcoalBags3kg = Math.max(1, Math.ceil(charcoalKg / 3))
+
+  // Drinks: ~1.5 L beer per beer drinker (4h), ~0.7 L soda/water per person
+  const beerLiters = Number((beerDrinkers * 1.5 * durationFactor).toFixed(1))
+  const beerCans350ml = Math.ceil((beerLiters * 1000) / 350)
+  const nonAlcLiters = Number(((adults + children) * 0.7 * durationFactor).toFixed(1))
+  const iceKg = Math.ceil((adults + children) * 0.5)
+  const garlicBreadUnits = Math.ceil(adults * 1.5 + children)
+
+  const estimatedMeatCost = totalMeatKg * meatPrice
+  const estimatedCostPerAdult = estimatedMeatCost / adults
+
+  return {
+    totalPeople: adults + children,
+    totalMeatKg,
+    beefKg,
+    sausageKg,
+    chickenPorkKg,
+    charcoalKg,
+    charcoalBags3kg,
+    beerLiters,
+    beerCans350ml,
+    nonAlcLiters,
+    iceKg,
+    garlicBreadUnits,
+    estimatedMeatCost,
+    estimatedCostPerAdult,
+  }
+}

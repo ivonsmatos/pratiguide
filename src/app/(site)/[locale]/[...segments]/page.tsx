@@ -441,7 +441,10 @@ export default async function DynamicSegmentPage({ params, searchParams }: Args)
       route.tool.component === 'ups-sizing' ||
       route.tool.component === 'hourly-rate' ||
       route.tool.component === 'compound-interest' ||
-      route.tool.component === 'fuel-trip'
+      route.tool.component === 'fuel-trip' ||
+      route.tool.component === 'loan-sac-price' ||
+      route.tool.component === 'percentage-rule3' ||
+      route.tool.component === 'bbq-party'
     ) {
       return (
         <GenericToolView

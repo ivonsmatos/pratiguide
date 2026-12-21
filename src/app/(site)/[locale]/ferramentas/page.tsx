@@ -412,6 +412,63 @@ const HUB_TOOLS: Array<{
       es: '/es/calculadora-combustible-viaje',
     },
   },
+  {
+    id: 'loan-sac-price',
+    badge: { pt: 'Finanças Pessoais', en: 'Personal Finance', es: 'Finanzas Personales' },
+    name: {
+      pt: 'Calculadora de Financiamento (SAC × Price + Amortização)',
+      en: 'Mortgage & Loan Amortization Calculator',
+      es: 'Calculadora de Préstamo (SAC × Price + Amortización)',
+    },
+    summary: {
+      pt: 'Compare Tabela SAC e Price e simule quantos meses e juros você economiza com amortização extra mensal.',
+      en: 'Compare fixed-payment vs decreasing-payment loans and see exact months and interest saved with extra monthly payments.',
+      es: 'Compare sistema francés vs alemán y simule cuántos meses e intereses ahorra con abonos extra mensuales.',
+    },
+    href: {
+      pt: '/pt/calculadora-financiamento-sac-price',
+      en: '/en/mortgage-loan-amortization-calculator',
+      es: '/es/calculadora-prestamo-amortizacion',
+    },
+  },
+  {
+    id: 'percentage-rule3',
+    badge: { pt: 'Utilidades Diárias', en: 'Everyday Utilities', es: 'Utilidades Diarias' },
+    name: {
+      pt: 'Calculadora de Porcentagem, Desconto e Regra de Três',
+      en: 'Percentage, Discount & Rule of Three Calculator',
+      es: 'Calculadora de Porcentaje, Descuento y Regla de Tres',
+    },
+    summary: {
+      pt: 'Calcule X% de Y, proporção percentual, preço com desconto ou aumento e regra de três simples na mesma tela.',
+      en: 'Calculate X% of Y, percentage share, final discount or markup price and simple rule of three in one screen.',
+      es: 'Calcule X% de Y, proporción porcentual, descuentos o aumentos y regla de tres simple en una sola pantalla.',
+    },
+    href: {
+      pt: '/pt/calculadora-porcentagem-regra-de-tres',
+      en: '/en/percentage-discount-calculator',
+      es: '/es/calculadora-porcentaje-regla-de-tres',
+    },
+  },
+  {
+    id: 'bbq-party',
+    badge: { pt: 'Vida Prática', en: 'Everyday Utilities', es: 'Utilidades Diarias' },
+    name: {
+      pt: 'Calculadora de Churrasco e Festa (Lista WhatsApp)',
+      en: 'BBQ & Party Shopping List Calculator',
+      es: 'Calculadora de Asado y Fiesta (Lista WhatsApp)',
+    },
+    summary: {
+      pt: 'Calcule carnes, linguiça, carvão, gelo, pão de alho, bebidas e rateio por adulto com lista pronta para copiar.',
+      en: 'Estimate beef, sausage, charcoal, ice, drinks and cost per adult with a ready-to-share shopping list.',
+      es: 'Calcule carnes, chorizo, carbón, hielo, bebidas y costo por adulto con lista lista para compartir.',
+    },
+    href: {
+      pt: '/pt/calculadora-de-churrasco',
+      en: '/en/bbq-party-calculator',
+      es: '/es/calculadora-de-asado',
+    },
+  },
 ]
 
 export async function generateMetadata({ params }: Args): Promise<Metadata> {
@@ -423,10 +480,10 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
     title: formatSeoTitle(`${copy.tools} gratuitas do PratiGuide`),
     description:
       locale === 'en'
-        ? '21 free browser-only PratiGuide tools: Homelab, Smart Home, Security, Home Repair, Beekeeping, Genealogy, Hourly Rate, Compound Interest and Trip Cost.'
+        ? '24 free browser-only PratiGuide tools: Homelab, Smart Home, Security, Home Repair, Beekeeping, Genealogy, Finance and Everyday Calculators.'
         : locale === 'es'
-          ? '21 herramientas gratuitas de PratiGuide en el navegador: Homelab, Automatización, Seguridad, Hogar, Meliponicultura, Genealogía, Valor Hora e Interés Compuesto.'
-          : '21 ferramentas gratuitas no navegador: Homelab, Automação, Segurança, Reparo, Meliponicultura, Genealogia, Valor da Hora, Juros Compostos e Combustível.',
+          ? '24 herramientas gratuitas de PratiGuide en el navegador: Homelab, Automatización, Seguridad, Hogar, Meliponicultura, Genealogía, Finanzas y Utilidades.'
+          : '24 ferramentas gratuitas no navegador: Homelab, Automação, Segurança, Reparo, Meliponicultura, Genealogia, Finanças e Utilidades Diárias.',
     alternates: {
       canonical: `${base}/${locale}/ferramentas`,
       languages: {
@@ -447,10 +504,10 @@ export default async function ToolsIndexPage({ params }: Args) {
     locale === 'en' ? 'Open tool' : locale === 'es' ? 'Abrir herramienta' : 'Abrir ferramenta'
   const introText =
     locale === 'en'
-      ? 'Twenty-one practical tools covering all portal niches plus everyday finance & utilities, running 100% in your browser with zero sign-up.'
+      ? 'Twenty-four practical tools covering all portal niches plus everyday finance & utilities, running 100% in your browser with zero sign-up.'
       : locale === 'es'
-        ? 'Veintiuna herramientas prácticas que cubren todos los nichos y finanzas del día a día, 100% en su navegador sin registro.'
-        : 'Vinte e uma ferramentas práticas cobrindo todos os nichos do portal e finanças do dia a dia, rodando 100% no navegador e sem cadastro.'
+        ? 'Veinticuatro herramientas prácticas que cubren todos los nichos y utilidades del día a día, 100% en su navegador sin registro.'
+        : 'Vinte e quatro ferramentas práticas cobrindo todos os nichos do portal e utilidades do dia a dia, rodando 100% no navegador e sem cadastro.'
 
   return (
     <main className="pg-tool-page">

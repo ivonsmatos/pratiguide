@@ -6,6 +6,7 @@ import {
   buildGenealogyCitation,
   buildHomeMaintenanceCalendar,
   calculateAcBtu,
+  calculateBbqParty,
   calculateBeeHive,
   calculateBirthYearRange,
   calculateCompoundInterest,
@@ -13,8 +14,10 @@ import {
   calculateFuelAndTrip,
   calculateHomelabPower,
   calculateHourlyRate,
+  calculateLoanSacPrice,
   calculatePaint,
   calculatePassphraseEntropy,
+  calculatePercentages,
   calculateUpsSizing,
   calculateZigbeeMesh,
   evaluateBackup321,
@@ -269,4 +272,47 @@ test('Fuel & trip calculator: ethanol 4.00 (8.5 km/L) vs gas 6.20 (12 km/L) -> e
   })
   assert.equal(res.winner, 'ethanol')
   assert.ok(res.costPerPassenger > 80)
+})
+
+test('Loan SAC vs Price: SAC pays less total interest than Price and extra amortization cuts months', () => {
+  const res = calculateLoanSacPrice({
+    principal: 300000,
+    annualRatePct: 10.5,
+    months: 240,
+    extraMonthlyAmortization: 500,
+  })
+  assert.ok(res.sacTotalInterest < res.priceTotalInterest)
+  assert.ok(res.monthsSaved > 50)
+  assert.ok(res.interestSaved > 50000)
+})
+
+test('Percentage & Rule of Three: 15% of 200 = 30, 50/200 = 25%, rule of 3 (2->10, 5->25)', () => {
+  const res = calculatePercentages({
+    pctOfValPct: 15,
+    pctOfValBase: 200,
+    partVal: 50,
+    wholeVal: 200,
+    basePrice: 100,
+    discountPct: 20,
+    ruleA: 2,
+    ruleB: 10,
+    ruleC: 5,
+  })
+  assert.equal(res.pctOfResult, 30)
+  assert.equal(res.whatPctResult, 25)
+  assert.equal(res.priceAfterDiscount, 80)
+  assert.equal(res.ruleOfThreeX, 25)
+})
+
+test('BBQ party calculator: 10 adults, 2 children, 4h -> 4.9 kg meat, charcoal & beer', () => {
+  const res = calculateBbqParty({
+    adults: 10,
+    children: 2,
+    durationHours: 4,
+    beerDrinkers: 6,
+    meatPricePerKg: 55,
+  })
+  assert.equal(res.totalMeatKg, 4.9)
+  assert.ok(res.charcoalBags3kg >= 2)
+  assert.ok(res.beerCans350ml >= 25)
 })

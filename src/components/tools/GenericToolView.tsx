@@ -1,6 +1,7 @@
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import { AcBtuCalculatorClient } from '@/components/tools/AcBtuCalculatorClient'
 import { Backup321PlannerClient } from '@/components/tools/Backup321PlannerClient'
+import { BbqPartyCalculatorClient } from '@/components/tools/BbqPartyCalculatorClient'
 import { BeeCalendarClient } from '@/components/tools/BeeCalendarClient'
 import { BeeHiveCalculatorClient } from '@/components/tools/BeeHiveCalculatorClient'
 import { Breach24hPlanClient } from '@/components/tools/Breach24hPlanClient'
@@ -11,8 +12,10 @@ import { GenealogyToolClient } from '@/components/tools/GenealogyToolClient'
 import { HomeMaintenanceCalendarClient } from '@/components/tools/HomeMaintenanceCalendarClient'
 import { HomelabPowerCalculatorClient } from '@/components/tools/HomelabPowerCalculatorClient'
 import { HourlyRateCalculatorClient } from '@/components/tools/HourlyRateCalculatorClient'
+import { LoanSacPriceClient } from '@/components/tools/LoanSacPriceClient'
 import { PaintCalculatorClient } from '@/components/tools/PaintCalculatorClient'
 import { PassphraseGeneratorClient } from '@/components/tools/PassphraseGeneratorClient'
+import { PercentageRule3Client } from '@/components/tools/PercentageRule3Client'
 import { ScamSimulatorClient } from '@/components/tools/ScamSimulatorClient'
 import { SurnameVariantsClient } from '@/components/tools/SurnameVariantsClient'
 import { UpsSizingCalculatorClient } from '@/components/tools/UpsSizingCalculatorClient'
@@ -364,6 +367,60 @@ const NICHE_META: Record<
       ],
     },
   },
+  'loan-sac-price': {
+    kicker: { pt: 'Finanças Pessoais', en: 'Personal Finance', es: 'Finanzas Personales' },
+    related: {
+      pt: [
+        { href: '/pt/calculadora-juros-compostos', label: 'Calculadora de Juros Compostos' },
+        { href: '/pt/calculadora-valor-hora-trabalho', label: 'Calculadora de Valor da Hora (CLT × PJ)' },
+        { href: '/pt/ferramentas', label: 'Ver todas as ferramentas gratuitas' },
+      ],
+      en: [
+        { href: '/en/compound-interest-calculator', label: 'Compound Interest Calculator' },
+        { href: '/en/ferramentas', label: 'All free PratiGuide tools' },
+      ],
+      es: [
+        { href: '/es/calculadora-interes-compuesto', label: 'Calculadora de Interés Compuesto' },
+        { href: '/es/ferramentas', label: 'Todas las herramientas gratuitas' },
+      ],
+    },
+  },
+  'percentage-rule3': {
+    kicker: { pt: 'Utilidades Diárias', en: 'Everyday Utilities', es: 'Utilidades Diarias' },
+    related: {
+      pt: [
+        { href: '/pt/calculadora-juros-compostos', label: 'Calculadora de Juros Compostos' },
+        { href: '/pt/calculadora-valor-hora-trabalho', label: 'Calculadora de Valor da Hora' },
+        { href: '/pt/ferramentas', label: 'Ver todas as ferramentas gratuitas' },
+      ],
+      en: [
+        { href: '/en/hourly-rate-calculator', label: 'Hourly Rate Calculator' },
+        { href: '/en/ferramentas', label: 'All free PratiGuide tools' },
+      ],
+      es: [
+        { href: '/es/calculadora-valor-hora-trabajo', label: 'Calculadora de Valor Hora' },
+        { href: '/es/ferramentas', label: 'Todas las herramientas gratuitas' },
+      ],
+    },
+  },
+  'bbq-party': {
+    kicker: { pt: 'Vida Prática', en: 'Everyday Utilities', es: 'Utilidades Diarias' },
+    related: {
+      pt: [
+        { href: '/pt/calculadora-combustivel-viagem', label: 'Calculadora de Combustível e Viagem' },
+        { href: '/pt/calculadora-porcentagem-regra-de-tres', label: 'Calculadora de Porcentagem e Regra de Três' },
+        { href: '/pt/ferramentas', label: 'Ver todas as ferramentas gratuitas' },
+      ],
+      en: [
+        { href: '/en/fuel-trip-cost-calculator', label: 'Fuel & Road Trip Cost Calculator' },
+        { href: '/en/ferramentas', label: 'All free PratiGuide tools' },
+      ],
+      es: [
+        { href: '/es/calculadora-combustible-viaje', label: 'Calculadora de Combustible y Viaje' },
+        { href: '/es/ferramentas', label: 'Todas las herramientas gratuitas' },
+      ],
+    },
+  },
 }
 
 export function GenericToolView({
@@ -470,6 +527,9 @@ export function GenericToolView({
         {component === 'hourly-rate' ? <HourlyRateCalculatorClient locale={locale} /> : null}
         {component === 'compound-interest' ? <CompoundInterestCalculatorClient locale={locale} /> : null}
         {component === 'fuel-trip' ? <FuelTripCalculatorClient locale={locale} /> : null}
+        {component === 'loan-sac-price' ? <LoanSacPriceClient locale={locale} /> : null}
+        {component === 'percentage-rule3' ? <PercentageRule3Client locale={locale} /> : null}
+        {component === 'bbq-party' ? <BbqPartyCalculatorClient locale={locale} /> : null}
 
         {faqs.length > 0 ? (
           <section className="raid-section raid-faq-section" style={{ marginTop: 28 }}>
