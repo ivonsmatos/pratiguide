@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { ToolsHubClient } from '@/components/tools/ToolsHubClient'
 import { formatSeoTitle, getSiteUrl, isLocale, type Locale, uiCopy } from '@/lib/site'
 
 export const revalidate = 86400
@@ -500,14 +501,20 @@ export default async function ToolsIndexPage({ params }: Args) {
   const { locale } = await params
   if (!isLocale(locale)) notFound()
   const copy = uiCopy[locale]
-  const openLabel =
-    locale === 'en' ? 'Open tool' : locale === 'es' ? 'Abrir herramienta' : 'Abrir ferramenta'
   const introText =
     locale === 'en'
       ? 'Twenty-four practical tools covering all portal niches plus everyday finance & utilities, running 100% in your browser with zero sign-up.'
       : locale === 'es'
         ? 'Veinticuatro herramientas prácticas que cubren todos los nichos y utilidades del día a día, 100% en su navegador sin registro.'
         : 'Vinte e quatro ferramentas práticas cobrindo todos os nichos do portal e utilidades do dia a dia, rodando 100% no navegador e sem cadastro.'
+
+  const localizedTools = HUB_TOOLS.map((t) => ({
+    id: t.id,
+    badge: t.badge[locale],
+    name: t.name[locale],
+    summary: t.summary[locale],
+    href: t.href[locale],
+  }))
 
   return (
     <main className="pg-tool-page">
@@ -525,20 +532,7 @@ export default async function ToolsIndexPage({ params }: Args) {
           <p className="pg-tool-hero-sub">{introText}</p>
         </header>
 
-        <div className="pg-hub-grid">
-          {HUB_TOOLS.map((tool) => (
-            <article className="pg-hub-card" key={tool.id}>
-              <div>
-                <span className="pg-badge pg-badge-teal-soft">{tool.badge[locale]}</span>
-                <h2>{tool.name[locale]}</h2>
-                <p>{tool.summary[locale]}</p>
-              </div>
-              <a className="pg-btn-teal" href={tool.href[locale]}>
-                {openLabel} →
-              </a>
-            </article>
-          ))}
-        </div>
+        <ToolsHubClient tools={localizedTools} locale={locale} />
       </div>
     </main>
   )
