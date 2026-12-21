@@ -432,7 +432,10 @@ export default async function DynamicSegmentPage({ params, searchParams }: Args)
       route.tool.component === 'flooring' ||
       route.tool.component === 'backup-321' ||
       route.tool.component === 'zigbee-mesh' ||
-      route.tool.component === 'home-maintenance'
+      route.tool.component === 'home-maintenance' ||
+      route.tool.component === 'scam-simulator' ||
+      route.tool.component === 'surname-variants' ||
+      route.tool.component === 'bee-calendar'
     ) {
       return (
         <GenericToolView

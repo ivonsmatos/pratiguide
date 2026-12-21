@@ -1,5 +1,6 @@
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import { Backup321PlannerClient } from '@/components/tools/Backup321PlannerClient'
+import { BeeCalendarClient } from '@/components/tools/BeeCalendarClient'
 import { BeeHiveCalculatorClient } from '@/components/tools/BeeHiveCalculatorClient'
 import { Breach24hPlanClient } from '@/components/tools/Breach24hPlanClient'
 import { FlooringCalculatorClient } from '@/components/tools/FlooringCalculatorClient'
@@ -7,6 +8,8 @@ import { GenealogyToolClient } from '@/components/tools/GenealogyToolClient'
 import { HomeMaintenanceCalendarClient } from '@/components/tools/HomeMaintenanceCalendarClient'
 import { HomelabPowerCalculatorClient } from '@/components/tools/HomelabPowerCalculatorClient'
 import { PaintCalculatorClient } from '@/components/tools/PaintCalculatorClient'
+import { ScamSimulatorClient } from '@/components/tools/ScamSimulatorClient'
+import { SurnameVariantsClient } from '@/components/tools/SurnameVariantsClient'
 import { ZigbeeMeshPlannerClient } from '@/components/tools/ZigbeeMeshPlannerClient'
 import { getSiteUrl, type Locale, uiCopy } from '@/lib/site'
 
@@ -195,6 +198,58 @@ const NICHE_META: Record<
       ],
     },
   },
+  'scam-simulator': {
+    kicker: { pt: 'Segurança Digital', en: 'Digital Security', es: 'Seguridad Digital' },
+    related: {
+      pt: [
+        { href: '/pt/plano-24h-apos-vazamento', label: 'Plano das Primeiras 24h após Vazamento' },
+        { href: '/pt/ferramentas/checklist-seguranca-homelab', label: 'Gerador de Checklist de Segurança' },
+        { href: '/pt/seguranca-digital-pratica', label: 'Todos os guias de Segurança Digital' },
+      ],
+      en: [
+        { href: '/en/data-breach-24h-action-plan', label: 'First 24h Data Breach Action Plan' },
+        { href: '/en/seguranca-digital-pratica', label: 'Browse all Digital Security guides' },
+      ],
+      es: [
+        { href: '/es/plan-24h-tras-filtracion', label: 'Plan de 24h tras Filtración' },
+        { href: '/es/seguranca-digital-pratica', label: 'Ver todas las guías de Seguridad Digital' },
+      ],
+    },
+  },
+  'surname-variants': {
+    kicker: { pt: 'Genealogia', en: 'Genealogy', es: 'Genealogía' },
+    related: {
+      pt: [
+        { href: '/pt/gerador-citacao-genealogica', label: 'Gerador de Citação e Datas Genealógicas' },
+        { href: '/pt/genealogia-historia-da-familia', label: 'Todos os guias de Genealogia' },
+      ],
+      en: [
+        { href: '/en/genealogy-citation-generator', label: 'Genealogy Citation & Birth Year Tool' },
+        { href: '/en/genealogia-historia-da-familia', label: 'Browse all Genealogy guides' },
+      ],
+      es: [
+        { href: '/es/generador-citas-genealogicas', label: 'Generador de Citas Genealógicas' },
+        { href: '/es/genealogia-historia-da-familia', label: 'Ver todas las guías de Genealogía' },
+      ],
+    },
+  },
+  'bee-calendar': {
+    kicker: { pt: 'Meliponicultura', en: 'Stingless Beekeeping', es: 'Meliponicultura' },
+    related: {
+      pt: [
+        { href: '/pt/calculadora-caixa-abelha', label: 'Calculadora de Caixa Racional (INPA / Nordestina)' },
+        { href: '/pt/meliponicultura-abelhas-sem-ferrao', label: 'Todos os guias de Meliponicultura' },
+      ],
+      en: [
+        { href: '/en/stingless-bee-hive-calculator', label: 'Stingless Bee Hive Box Calculator' },
+        { href: '/en/meliponicultura-abelhas-sem-ferrao', label: 'Browse all Stingless Beekeeping guides' },
+      ],
+      es: [
+        { href: '/es/calculadora-caja-abejas', label: 'Calculadora de Caja Racional' },
+        { href: '/es/meliponicultura-abelhas-sem-ferrao', label: 'Ver todas las guías de Meliponicultura' },
+      ],
+    },
+  },
 }
 
 export function GenericToolView({
@@ -292,6 +347,9 @@ export function GenericToolView({
         {component === 'backup-321' ? <Backup321PlannerClient locale={locale} /> : null}
         {component === 'zigbee-mesh' ? <ZigbeeMeshPlannerClient locale={locale} /> : null}
         {component === 'home-maintenance' ? <HomeMaintenanceCalendarClient locale={locale} /> : null}
+        {component === 'scam-simulator' ? <ScamSimulatorClient locale={locale} /> : null}
+        {component === 'surname-variants' ? <SurnameVariantsClient locale={locale} /> : null}
+        {component === 'bee-calendar' ? <BeeCalendarClient locale={locale} /> : null}
 
         {faqs.length > 0 ? (
           <section className="raid-section raid-faq-section" style={{ marginTop: 28 }}>

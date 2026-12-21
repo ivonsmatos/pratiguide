@@ -1080,3 +1080,411 @@ export function buildHomeMaintenanceCalendar(input: HomeMaintenanceInput) {
     },
   }
 }
+
+// === 10. Scam Simulator Quiz ===
+export type ScamScenario = {
+  id: string
+  channel: 'WhatsApp' | 'SMS' | 'E-mail' | 'Ligação'
+  sender: Record<Locale, string>
+  message: Record<Locale, string>
+  isScam: boolean
+  redFlags: Record<Locale, string[]>
+  explanation: Record<Locale, string>
+}
+
+export const SCAM_SCENARIOS: ScamScenario[] = [
+  {
+    id: 'fake-bank-card',
+    channel: 'Ligação',
+    sender: { pt: 'Central de Segurança (0800 mascarado)', en: 'Bank Fraud Dept (spoofed caller ID)', es: 'Seguridad Bancaria (número falsificado)' },
+    message: {
+      pt: '"Detectamos uma compra de R$ 2.890 no seu cartão. Para cancelar agora, digite sua senha no teclado e corte o cartão ao meio deixando o chip intacto que nosso motoboy vai recolher."',
+      en: '"We detected a $2,890 charge on your card. Read back the 6-digit code we just texted you and hand your cut card to our courier for replacement."',
+      es: '"Detectamos un cargo de $2.890. Díganos el código SMS que acaba de recibir y entregue la tarjeta cortada a nuestro mensajero."',
+    },
+    isScam: true,
+    redFlags: {
+      pt: ['Nenhum banco envia motoboy para recolher cartão.', 'Banco nunca pede senha por telefone nem código SMS.'],
+      en: ['Banks never send couriers to pick up your card.', 'Never share 6-digit SMS codes or PINs over the phone.'],
+      es: ['Ningún banco envía mensajeros a recoger tarjetas.', 'Nunca comparta códigos SMS ni contraseñas por teléfono.'],
+    },
+    explanation: {
+      pt: 'Golpe clássico do falso motoboy. Desligue na hora e abra o aplicativo oficial do banco por conta própria.',
+      en: 'Classic fake-courier / bank impersonation scam. Hang up and open your official banking app directly.',
+      es: 'Estafa clásica de falso funcionario bancario. Cuelgue y abra la app oficial de su banco.',
+    },
+  },
+  {
+    id: 'customs-sms-fee',
+    channel: 'SMS',
+    sender: { pt: 'Entrega-BR (link encurtado)', en: 'Parcel-Alert (shortened link)', es: 'Envios-Info (enlace corto)' },
+    message: {
+      pt: '"Seu pacote foi retido na alfândega. Pague a taxa de R$ 27,90 via Pix em até 2 horas no link encomenda-libera.top ou o objeto será devolvido."',
+      en: '"Your package is held at customs. Pay the $4.90 release fee within 2 hours at parcel-release-now.top or it will be returned."',
+      es: '"Su paquete quedó retenido en aduana. Pague $4,90 en 2 horas en envio-libera.top o será devuelto."',
+    },
+    isScam: true,
+    redFlags: {
+      pt: ['Domínio estranho (.top) fora do site oficial dos Correios.', 'Urgência artificial de 2 horas para pagamento via Pix.'],
+      en: ['Unofficial .top domain instead of the carrier site.', 'Artificial 2-hour deadline to rush payment.'],
+      es: ['Dominio .top no oficial fuera del correo postal.', 'Urgencia artificial de 2 horas para apresurar el pago.'],
+    },
+    explanation: {
+      pt: 'Golpe da taxa falsa de encomenda. Sempre confira rastreio digitando manualmente o código no site oficial da transportadora.',
+      en: 'Smishing parcel fee scam. Always track deliveries by typing the tracking number directly on the carrier official website.',
+      es: 'Estafa de tasa aduanera falsa. Consulte siempre el seguimiento directamente en la web oficial del correo.',
+    },
+  },
+  {
+    id: 'legit-app-alert',
+    channel: 'E-mail',
+    sender: { pt: 'no-reply@accounts.google.com', en: 'no-reply@accounts.google.com', es: 'no-reply@accounts.google.com' },
+    message: {
+      pt: '"Novo login detectado em um dispositivo Windows em São Paulo. Se foi você, nenhuma ação é necessária. Caso contrário, abra as configurações da sua conta Google diretamente no navegador."',
+      en: '"New sign-in detected on a Windows device. If this was you, no action is needed. Otherwise, visit your Google Account security settings directly."',
+      es: '"Nuevo inicio de sesión detectado en un dispositivo Windows. Si fue usted, no necesita hacer nada. De lo contrario, revise la seguridad directamente en su cuenta Google."',
+    },
+    isScam: false,
+    redFlags: {
+      pt: ['Remetente oficial exato, sem urgência financeira nem pedido de senha.', 'Orienta a verificar diretamente nas configurações da conta.'],
+      en: ['Exact official sender domain, no payment demand or password request.', 'Directs you to check settings on your own account.'],
+      es: ['Remitente oficial exacto, sin pedir dinero ni contraseñas.', 'Indica revisar directamente la configuración de su cuenta.'],
+    },
+    explanation: {
+      pt: 'Aviso legítimo de segurança. Mesmo assim, o hábito mais seguro é abrir o site/app manualmente em vez de clicar em links no e-mail.',
+      en: 'Legitimate security notification. Even so, the safest habit is opening your account page manually rather than clicking email links.',
+      es: 'Notificación legítima de seguridad. Aun así, el mejor hábito es abrir la página de su cuenta manualmente.',
+    },
+  },
+  {
+    id: 'whatsapp-family-new-number',
+    channel: 'WhatsApp',
+    sender: { pt: 'Número desconhecido com foto de familiar', en: 'Unknown number with family photo', es: 'Número desconocido con foto familiar' },
+    message: {
+      pt: '"Oi, troquei de número porque meu celular quebrou! Salva esse novo. Consegue fazer um Pix de R$ 950 agora para pagar um boleto que vence hoje? Amanhã cedo te devolvo!"',
+      en: '"Hi, my phone broke so this is my new number! Can you wire $350 right now for an urgent bill? I will pay you back tomorrow morning!"',
+      es: '"Hola, cambié de número porque se rompió mi teléfono. ¿Puedes transferirme $350 ahora para un pago urgente? Mañana te lo devuelvo."',
+    },
+    isScam: true,
+    redFlags: {
+      pt: ['Foto pública copiada + história de número novo com pedido urgente de dinheiro.', 'Conta de destino costuma estar no nome de um terceiro desconhecido.'],
+      en: ['Copied profile photo + new number story asking for urgent money.', 'Recipient bank account is usually under a stranger name.'],
+      es: ['Foto copiada + excusa de número nuevo pidiendo dinero urgente.', 'La cuenta destino suele estar a nombre de un desconocido.'],
+    },
+    explanation: {
+      pt: 'Golpe do novo número no WhatsApp. Nunca transfira sem ligar por voz/vídeo para o número antigo ou confirmar pessoalmente.',
+      en: 'Classic "Hi Mom / new number" WhatsApp scam. Always call the person on their old number or confirm by voice/video first.',
+      es: 'Estafa clásica de suplantación por WhatsApp. Llame siempre por voz o video antes de transferir dinero.',
+    },
+  },
+  {
+    id: 'whatsapp-sms-code-ad',
+    channel: 'WhatsApp',
+    sender: { pt: 'Comprador interessado em anúncio OLX/Marketplace', en: 'Buyer from online marketplace ad', es: 'Comprador de anuncio online' },
+    message: {
+      pt: '"Quero fechar a compra hoje! A plataforma pediu para confirmar seu anúncio: me passa o código de 6 dígitos que acabou de chegar no seu SMS para liberar o pagamento."',
+      en: '"I want to buy your item today! To verify you are real, send me the 6-digit Google/WhatsApp code that just arrived by text."',
+      es: '"Quiero comprarlo hoy. Para verificar el anuncio, pásame el código de 6 dígitos que acaba de llegarte por SMS."',
+    },
+    isScam: true,
+    redFlags: {
+      pt: ['O código SMS é a chave para registrar seu WhatsApp no celular do golpista.', 'Nenhuma plataforma pede código de 6 dígitos via chat com comprador.'],
+      en: ['That 6-digit code hijacks your WhatsApp or phone verification.', 'No marketplace asks you to read SMS codes to a buyer.'],
+      es: ['Ese código SMS sirve para clonar su WhatsApp en otro teléfono.', 'Ninguna plataforma pide reenviar códigos SMS a un comprador.'],
+    },
+    explanation: {
+      pt: 'Golpe da clonagem de WhatsApp. Jamais compartilhe códigos de 6 dígitos recebidos por SMS e ative a confirmação em duas etapas no app.',
+      en: 'Account takeover scam. Never share 6-digit SMS verification codes and enable two-step verification PIN in WhatsApp.',
+      es: 'Intento de robo de cuenta. Nunca comparta códigos SMS de 6 dígitos y active la verificación en dos pasos.',
+    },
+  },
+  {
+    id: 'legit-billing-portal',
+    channel: 'E-mail',
+    sender: { pt: 'fatura@provedor-oficial.com.br', en: 'billing@official-isp.com', es: 'facturacion@proveedor-oficial.com' },
+    message: {
+      pt: '"Sua fatura mensal de internet já está disponível na Área do Cliente do aplicativo oficial. Vencimento dia 15. Não enviamos links de Pix fora do app."',
+      en: '"Your monthly internet statement is now ready inside your official customer portal app. Due on the 15th. We never request wire transfers outside the portal."',
+      es: '"Su factura mensual ya está disponible dentro de la app oficial de clientes. Vencimiento día 15. No solicitamos transferencias fuera del portal."',
+    },
+    isScam: false,
+    redFlags: {
+      pt: ['Não pressiona por pagamento imediato nem envia link suspeito.', 'Direciona o cliente a pagar apenas dentro do aplicativo oficial.'],
+      en: ['No artificial urgency or shady payment link.', 'Instructs you to pay inside the official customer app.'],
+      es: ['Sin urgencia falsa ni enlaces sospechosos.', 'Indica pagar únicamente dentro de la app oficial.'],
+    },
+    explanation: {
+      pt: 'Comunicação legítima e segura. Abrir o aplicativo oficial por conta própria confirma o valor e o código de barras sem risco.',
+      en: 'Legitimate billing notice. Opening the official app directly confirms the amount and due date safely.',
+      es: 'Aviso legítimo de facturación. Abrir la app oficial directamente confirma el importe con seguridad.',
+    },
+  },
+]
+
+export function scoreScamQuiz(answers: Record<string, boolean>) {
+  const total = SCAM_SCENARIOS.length
+  let answered = 0
+  let correct = 0
+  for (const s of SCAM_SCENARIOS) {
+    if (typeof answers[s.id] === 'boolean') {
+      answered++
+      if (answers[s.id] === s.isScam) correct++
+    }
+  }
+  const pct = total ? Math.round((correct / total) * 100) : 0
+  const level: 'expert' | 'good' | 'caution' =
+    pct >= 83 ? 'expert' : pct >= 50 ? 'good' : 'caution'
+  return { answered, correct, total, pct, level }
+}
+
+// === 11. Genealogy Surname Variants Generator ===
+export function generateSurnameVariants(rawSurname: string) {
+  const cleaned = rawSurname.trim().replace(/\s+/g, ' ')
+  if (!cleaned) {
+    return { base: '', variants: [] as string[] }
+  }
+  const stripAccents = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  const cap = (s: string) =>
+    s
+      .split(' ')
+      .map((w) => (w ? w[0].toUpperCase() + w.slice(1).toLowerCase() : ''))
+      .join(' ')
+
+  const pool = new Set<string>()
+  const add = (candidate: string) => {
+    const c = cap(candidate.trim())
+    if (c && c.length >= 2) pool.add(c)
+  }
+
+  const base = cap(cleaned)
+  const ascii = cap(stripAccents(cleaned))
+  add(base)
+  add(ascii)
+
+  // German umlauts
+  if (/[äöüÄÖÜ]/.test(cleaned)) {
+    add(cleaned.replace(/ä/gi, 'ae').replace(/ö/gi, 'oe').replace(/ü/gi, 'ue'))
+  }
+
+  const rules: Array<[RegExp, string]> = [
+    [/([bcdfghjklmnpqrstvwxyz])\1/gi, '$1'], // collapse double consonants (Schmitt -> Schmit, Giannini -> Gianini)
+    [/sch/gi, 'ch'],
+    [/sch/gi, 'sh'],
+    [/ph/gi, 'f'],
+    [/th/gi, 't'],
+    [/ck/gi, 'k'],
+    [/ck/gi, 'c'],
+    [/z$/i, 's'], // Rodriguez -> Rodrigues
+    [/s$/i, 'z'], // Rodrigues -> Rodriguez
+    [/ou/gi, 'o'], // Souza -> Soza
+    [/z/gi, 's'], // Souza -> Sousa
+    [/s(?=[aeiou])/gi, 'z'], // Sousa -> Souza
+    [/y/gi, 'i'],
+    [/i(?=[aeiou]|$)/gi, 'y'],
+    [/w/gi, 'v'],
+    [/v/gi, 'w'],
+    [/ll/gi, 'l'],
+    [/lh/gi, 'li'],
+    [/nh/gi, 'ni'],
+    [/gn/gi, 'nh'],
+    [/zz/gi, 'z'],
+    [/ss/gi, 'c'],
+    [/ç/gi, 'ss'],
+    [/ç/gi, 'c'],
+    [/k/gi, 'c'],
+    [/qu(?=[ei])/gi, 'k'],
+    [/gi(?=[aeiou])/gi, 'j'],
+    [/ch(?=[aeiou])/gi, 'x'],
+    [/x/gi, 'ch'],
+  ]
+
+  const seeds = Array.from(pool)
+  for (const seed of seeds) {
+    for (const [rx, rep] of rules) {
+      if (rx.test(seed)) {
+        add(seed.replace(rx, rep))
+      }
+    }
+  }
+
+  // Also expand single common consonants for Italian/German records (t -> tt, n -> nn, l -> ll, s -> ss)
+  const asciiLower = ascii.toLowerCase()
+  for (const ch of ['t', 'n', 'l', 's', 'z', 'm', 'p', 'r']) {
+    const idx = asciiLower.indexOf(ch, 1)
+    if (idx > 0 && idx < asciiLower.length - 1 && asciiLower[idx + 1] !== ch && asciiLower[idx - 1] !== ch) {
+      add(asciiLower.slice(0, idx) + ch + ch + asciiLower.slice(idx + 1))
+    }
+  }
+
+  const variants = Array.from(pool).filter((v) => v.toLowerCase() !== base.toLowerCase())
+  return { base, variants: variants.slice(0, 18) }
+}
+
+// === 12. Stingless Bee Meliponary Calendar ===
+export type BeeRegion = 'sul' | 'sudeste_centro' | 'nordeste' | 'norte'
+
+export type BeeSeasonBlock = {
+  id: 'primavera' | 'verao' | 'outono' | 'inverno'
+  months: Record<Locale, string>
+  focus: Record<Locale, string>
+  tasks: Record<Locale, string[]>
+}
+
+export function buildBeeCalendar(speciesId: BeeSpeciesId, region: BeeRegion) {
+  const spec = BEE_SPECIES_LIST.find((s) => s.id === speciesId) ?? BEE_SPECIES_LIST[0]
+  const isColdWinter = region === 'sul' || region === 'sudeste_centro'
+  const isMelipona = ['mandacaia', 'jandaira', 'urucu-nordestina', 'urucu-amarela'].includes(spec.id)
+
+  const seasons: BeeSeasonBlock[] = [
+    {
+      id: 'primavera',
+      months: { pt: 'Setembro a Novembro', en: 'September to November', es: 'Septiembre a Noviembre' },
+      focus: {
+        pt: 'Pico de florada e divisões',
+        en: 'Peak bloom & colony splits',
+        es: 'Pico de floración y divisiones',
+      },
+      tasks: {
+        pt: [
+          'Melhor janela do ano para multiplicar colônias fortes (verifique discos de cria maduros e reserva de pólen).',
+          'Instale melgueiras limpas quando o ninho e sobreninho estiverem lotados.',
+          'Suspenda alimentação artificial assim que notar entrada intensa de pólen natural.',
+        ],
+        en: [
+          'Best window of the year to split strong colonies (check mature brood combs and pollen stores).',
+          'Add clean honey supers once brood modules are full.',
+          'Stop artificial syrup feeding as soon as natural pollen flow picks up.',
+        ],
+        es: [
+          'Mejor ventana anual para dividir colonias fuertes con cría madura y reservas.',
+          'Agregue alzas melarias limpias cuando el nido esté completo.',
+          'Suspenda el jarabe artificial al notar entrada fuerte de polen natural.',
+        ],
+      },
+    },
+    {
+      id: 'verao',
+      months: { pt: 'Dezembro a Fevereiro', en: 'December to February', es: 'Diciembre a Febrero' },
+      focus: {
+        pt: 'Colheita responsável e proteção contra calor/chuvas',
+        en: 'Responsible harvest & heat/rain protection',
+        es: 'Cosecha responsable y protección contra calor/lluvias',
+      },
+      tasks: {
+        pt: [
+          isMelipona
+            ? 'Janelas de colheita de mel em melgueiras cheias (colha apenas potes operculados e mantenha reserva).'
+            : 'Avalie colheita moderada somente em colônias maduras com mais de 1 ano na caixa.',
+          'Verifique sombra nos horários de sol forte (11h às 15h) e telhado contra chuvas pesadas.',
+          'Reforce barreira contra formigas nos suportes após dias chuvosos.',
+        ],
+        en: [
+          isMelipona
+            ? 'Harvest window for full honey supers (only sealed pots, always leaving reserves).'
+            : 'Consider modest harvest only on mature colonies established for over 1 year.',
+          'Check afternoon shade (11am to 3pm) and rain roofs over hive lids.',
+          'Refresh ant barriers on hive stands after heavy rain.',
+        ],
+        es: [
+          isMelipona
+            ? 'Ventana de cosecha en alzas llenas (solo potes operculados, dejando reserva).'
+            : 'Evalúe cosecha moderada solo en colonias maduras con más de 1 año.',
+          'Verifique sombra al mediodía y techos impermeables ante lluvias intensas.',
+          'Renueve barreras contra hormigas tras días de lluvia.',
+        ],
+      },
+    },
+    {
+      id: 'outono',
+      months: { pt: 'Março a Maio', en: 'March to May', es: 'Marzo a Mayo' },
+      focus: {
+        pt: 'Preparação de reservas e vedação',
+        en: 'Reserve building & sealing',
+        es: 'Preparación de reservas y sellado',
+      },
+      tasks: {
+        pt: [
+          'Encerre divisões tardias para que as colônias novas ganhem força antes do frio ou estiagem.',
+          'Revise frestas da caixa com fita crepe ou cera mista para evitar entrada de forídeos.',
+          'Faça revisão rápida de estoque de mel e pólen nas caixas mais jovens.',
+        ],
+        en: [
+          'Stop late splits so young colonies build strength before cold or dry weather.',
+          'Seal box gaps with tape or beeswax to keep phorid flies out.',
+          'Check honey and pollen reserves in newer colonies.',
+        ],
+        es: [
+          'Detenga divisiones tardías para que las colonias nuevas ganen fuerza.',
+          'Selle rendijas con cinta o cera para bloquear moscas fóridas.',
+          'Revise reservas de miel y polen en colmenas jóvenes.',
+        ],
+      },
+    },
+    {
+      id: 'inverno',
+      months: { pt: 'Junho a Agosto', en: 'June to August', es: 'Junio a Agosto' },
+      focus: isColdWinter
+        ? {
+            pt: 'Proteção térmica e mínima intervenção',
+            en: 'Thermal protection & minimal disturbance',
+            es: 'Protección térmica y mínima intervención',
+          }
+        : {
+            pt: 'Acompanhamento de estiagem / florada seca',
+            en: 'Dry-season monitoring & support',
+            es: 'Seguimiento de estación seca',
+          },
+      tasks: isColdWinter
+        ? {
+            pt: [
+              'Evite abrir as caixas em dias frios (< 20 °C) para não resfriar os discos de cria.',
+              'Proteja contra vento sul direto e use cobertura térmica se necessário.',
+              'Ofereça xarope 1:1 (em pequenas doses internas) apenas para colônias fracas ou sem estoque.',
+            ],
+            en: [
+              'Avoid opening hives on cold days (< 20 °C) so brood combs do not chill.',
+              'Shield hives from direct cold wind and add insulation if needed.',
+              'Offer small internal 1:1 syrup doses only to weak colonies low on stores.',
+            ],
+            es: [
+              'Evite abrir cajas en días fríos (< 20 °C) para no enfriar la cría.',
+              'Proteja del viento frío directo y agregue aislamiento si hace falta.',
+              'Ofrezca jarabe 1:1 en dosis pequeñas solo a colonias débiles.',
+            ],
+          }
+        : {
+            pt: [
+              'No Nordeste/Norte, acompanhe o regime de chuvas local e ofereça água limpa próxima ao meliponário.',
+              'Monitore colônias jovens na seca severa com pequenas doses de xarope 1:1 no fim da tarde.',
+              'Mantenha inspeções rápidas e higiênicas contra forídeos e traças.',
+            ],
+            en: [
+              'Monitor local dry/rainy shifts and keep a clean shallow water source nearby.',
+              'Support young colonies during severe dry spells with small late-afternoon 1:1 syrup doses.',
+              'Keep quick sanitary checks against phorid flies and wax moths.',
+            ],
+            es: [
+              'Acompañe el ciclo seco/lluvioso local y mantenga agua limpia con piedras cerca.',
+              'Apoye colonias jóvenes en sequía severa con dosis pequeñas de jarabe 1:1 al atardecer.',
+              'Realice controles sanitarios breves contra fóridos.',
+            ],
+          },
+    },
+  ]
+
+  return {
+    spec,
+    region,
+    seasons,
+    bestDivisionWindow: {
+      pt: isColdWinter ? 'Setembro a Fevereiro' : 'Início da estação chuvosa / florada',
+      en: isColdWinter ? 'September to February' : 'Start of rainy / bloom season',
+      es: isColdWinter ? 'Septiembre a Febrero' : 'Inicio de temporada de lluvias / floración',
+    },
+    avoidOpeningWindow: {
+      pt: isColdWinter ? 'Junho a Agosto (dias < 20 °C)' : 'Dias de chuva forte ou calor extremo',
+      en: isColdWinter ? 'June to August (days < 20 °C)' : 'Heavy rain or extreme heat',
+      es: isColdWinter ? 'Junio a Agosto (días < 20 °C)' : 'Lluvias fuertes o calor extremo',
+    },
+  }
+}

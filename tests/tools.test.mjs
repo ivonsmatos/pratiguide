@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
+  buildBeeCalendar,
   buildBreach24hPlan,
   buildGenealogyCitation,
   buildHomeMaintenanceCalendar,
@@ -11,6 +12,9 @@ import {
   calculatePaint,
   calculateZigbeeMesh,
   evaluateBackup321,
+  generateSurnameVariants,
+  SCAM_SCENARIOS,
+  scoreScamQuiz,
 } from '../src/lib/toolsMath.ts'
 
 test('Paint calculator: 50 m2 minus 4 m2 openings, 2 coats, 10 m2/L, 10% waste', () => {
@@ -160,4 +164,26 @@ test('Home maintenance calendar: house with AC, roof and water tank includes all
   assert.ok(cal.tasks.some((t) => t.id === 'water-tank-clean'))
   assert.ok(cal.tasks.some((t) => t.id === 'ac-filter'))
   assert.ok(cal.tasks.some((t) => t.id === 'anti-mold-salt'))
+})
+
+test('Scam simulator quiz: perfect answers score 100% expert', () => {
+  const answers = {}
+  for (const s of SCAM_SCENARIOS) answers[s.id] = s.isScam
+  const res = scoreScamQuiz(answers)
+  assert.equal(res.correct, SCAM_SCENARIOS.length)
+  assert.equal(res.pct, 100)
+  assert.equal(res.level, 'expert')
+})
+
+test('Surname variants generator: Souza -> Sousa, Schmitt -> Schmit/Chmitt', () => {
+  const souza = generateSurnameVariants('Souza')
+  assert.ok(souza.variants.includes('Sousa'))
+  const schmitt = generateSurnameVariants('Schmitt')
+  assert.ok(schmitt.variants.includes('Schmit'))
+})
+
+test('Bee calendar generator: Jatai in Sul returns 4 seasons with winter caution', () => {
+  const cal = buildBeeCalendar('jatai', 'sul')
+  assert.equal(cal.seasons.length, 4)
+  assert.ok(cal.avoidOpeningWindow.pt.includes('20 °C'))
 })

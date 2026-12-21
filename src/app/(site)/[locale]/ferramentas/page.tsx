@@ -241,6 +241,63 @@ const HUB_TOOLS: Array<{
       es: '/es/calendario-mantenimiento-hogar',
     },
   },
+  {
+    id: 'scam-simulator',
+    badge: { pt: 'Segurança Digital', en: 'Digital Security', es: 'Seguridad Digital' },
+    name: {
+      pt: 'Simulador de Golpes (Quiz)',
+      en: 'Scam Simulator Quiz',
+      es: 'Simulador de Estafas (Quiz)',
+    },
+    summary: {
+      pt: 'Treine com mensagens reais simuladas (Pix, falso banco, SMS e WhatsApp) para reconhecer golpes em segundos.',
+      en: 'Practice on realistic phishing, fake bank and WhatsApp messages to spot scams before clicking or paying.',
+      es: 'Entrene con mensajes simulados reales (banco falso, SMS y WhatsApp) para detectar estafas al instante.',
+    },
+    href: {
+      pt: '/pt/simulador-de-golpes',
+      en: '/en/scam-simulator-quiz',
+      es: '/es/simulador-de-estafas',
+    },
+  },
+  {
+    id: 'surname-variants',
+    badge: { pt: 'Genealogia', en: 'Genealogy', es: 'Genealogía' },
+    name: {
+      pt: 'Gerador de Variantes de Sobrenome',
+      en: 'Surname Spelling Variants Generator',
+      es: 'Generador de Variantes de Apellido',
+    },
+    summary: {
+      pt: 'Gere grafias antigas e fonéticas prováveis de um sobrenome para destravar buscas no FamilySearch, cartórios e navios.',
+      en: 'Generate likely historical and phonetic surname spellings for FamilySearch, passenger lists and civil registries.',
+      es: 'Genere grafías antiguas y fonéticas probables de un apellido para buscar en FamilySearch y archivos civiles.',
+    },
+    href: {
+      pt: '/pt/gerador-variantes-sobrenome',
+      en: '/en/surname-variants-generator',
+      es: '/es/generador-variantes-apellido',
+    },
+  },
+  {
+    id: 'bee-calendar',
+    badge: { pt: 'Meliponicultura', en: 'Stingless Beekeeping', es: 'Meliponicultura' },
+    name: {
+      pt: 'Calendário do Meliponário',
+      en: 'Stingless Bee Seasonal Calendar',
+      es: 'Calendario del Meliponario',
+    },
+    summary: {
+      pt: 'Escolha a espécie nativa e sua região para gerar a agenda anual imprimível de divisões, manejo térmico e colheita.',
+      en: 'Pick your native stingless bee species and region to generate a printable seasonal management schedule.',
+      es: 'Elija la especie nativa y su región para generar la agenda estacional imprimible de manejo y cosecha.',
+    },
+    href: {
+      pt: '/pt/calendario-do-meliponario',
+      en: '/en/stingless-bee-calendar',
+      es: '/es/calendario-meliponario',
+    },
+  },
 ]
 
 export async function generateMetadata({ params }: Args): Promise<Metadata> {
@@ -252,10 +309,10 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
     title: formatSeoTitle(`${copy.tools} gratuitas do PratiGuide`),
     description:
       locale === 'en'
-        ? '12 free browser-only PratiGuide tools across all 6 niches: NAS/RAID, Backup 3-2-1, Homelab Power, Zigbee Mesh, Security, Paint, Flooring, Bee Hive and Genealogy.'
+        ? '15 free browser-only PratiGuide tools across all 6 niches: Homelab, Local Smart Home, Digital Security, Home Repair, Stingless Beekeeping and Genealogy.'
         : locale === 'es'
-          ? '12 herramientas gratuitas de PratiGuide en el navegador para todos los nichos: NAS/RAID, Backup 3-2-1, Energía, Zigbee, Seguridad, Pintura, Pisos y Genealogía.'
-          : '12 ferramentas gratuitas no navegador para todos os nichos do PratiGuide: NAS/RAID, Backup 3-2-1, Energia, Zigbee, Segurança, Tinta, Piso, Manutenção e Genealogia.',
+          ? '15 herramientas gratuitas de PratiGuide en el navegador cubriendo los 6 nichos: Homelab, Automatización, Seguridad, Hogar, Meliponicultura y Genealogía.'
+          : '15 ferramentas gratuitas no navegador cobrindo todos os 6 nichos do PratiGuide: Homelab, Automação, Segurança, Reparo, Meliponicultura e Genealogia.',
     alternates: {
       canonical: `${base}/${locale}/ferramentas`,
       languages: {
@@ -276,10 +333,10 @@ export default async function ToolsIndexPage({ params }: Args) {
     locale === 'en' ? 'Open tool' : locale === 'es' ? 'Abrir herramienta' : 'Abrir ferramenta'
   const introText =
     locale === 'en'
-      ? 'Twelve practical tools covering all six portal niches, running 100% in your browser with zero sign-up, instant visual feedback and copyable summaries.'
+      ? 'Fifteen practical tools covering all six portal niches (at least two per niche), running 100% in your browser with zero sign-up and copyable results.'
       : locale === 'es'
-        ? 'Doce herramientas prácticas que cubren los seis nichos del portal, 100% en su navegador sin registro, con respuesta visual inmediata y resúmenes copiables.'
-        : 'Doze ferramentas práticas cobrindo os seis nichos do portal, rodando 100% no navegador, sem cadastro, com resultado visual imediato e resumo copiável.'
+        ? 'Quince herramientas prácticas que cubren los seis nichos del portal (al menos dos por nicho), 100% en su navegador sin registro.'
+        : 'Quinze ferramentas práticas cobrindo os seis nichos do portal (pelo menos duas por nicho), rodando 100% no navegador, sem cadastro e com resultado copiável.'
 
   return (
     <main className="pg-tool-page">
