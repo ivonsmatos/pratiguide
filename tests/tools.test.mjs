@@ -5,11 +5,14 @@ import {
   buildBreach24hPlan,
   buildGenealogyCitation,
   buildHomeMaintenanceCalendar,
+  calculateAcBtu,
   calculateBeeHive,
   calculateBirthYearRange,
   calculateFlooring,
   calculateHomelabPower,
   calculatePaint,
+  calculatePassphraseEntropy,
+  calculateUpsSizing,
   calculateZigbeeMesh,
   evaluateBackup321,
   generateSurnameVariants,
@@ -186,4 +189,38 @@ test('Bee calendar generator: Jatai in Sul returns 4 seasons with winter caution
   const cal = buildBeeCalendar('jatai', 'sul')
   assert.equal(cal.seasons.length, 4)
   assert.ok(cal.avoidOpeningWindow.pt.includes('20 °C'))
+})
+
+test('AC BTU calculator: 12 m2 low sun, 2 people, 1 TV -> 8400 BTU -> 9000 BTU unit', () => {
+  const res = calculateAcBtu({ areaM2: 12, sunExposure: 'low', people: 2, electronics: 1 })
+  assert.equal(res.totalBtu, 8400)
+  assert.equal(res.recommendedBtu, 9000)
+
+  const hot = calculateAcBtu({ areaM2: 20, sunExposure: 'afternoon', people: 3, electronics: 2 })
+  assert.equal(hot.totalBtu, 18800)
+  assert.equal(hot.recommendedBtu, 24000)
+})
+
+test('Passphrase entropy: 6 words from 128-word pool with number -> strong/very_strong', () => {
+  const res = calculatePassphraseEntropy({
+    wordCount: 6,
+    poolSize: 128,
+    includeNumber: true,
+    capitalize: true,
+  })
+  assert.ok(res.entropyBits >= 48)
+  assert.ok(res.strength === 'strong' || res.strength === 'very_strong')
+})
+
+test('UPS sizing calculator: 300 W at PF 0.6 with 25% headroom -> >= 625 VA -> 800 VA tier', () => {
+  const res = calculateUpsSizing({
+    loadWatts: 300,
+    powerFactor: 0.6,
+    targetMinutes: 15,
+    headroomPct: 25,
+  })
+  assert.equal(res.requiredWattsWithHeadroom, 375)
+  assert.equal(res.minimumVa, 625)
+  assert.equal(res.recommendedVa, 800)
+  assert.ok(res.recommendedBatteryAh12V >= 10)
 })

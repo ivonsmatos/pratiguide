@@ -1,4 +1,5 @@
 import { RichText } from '@payloadcms/richtext-lexical/react'
+import { AcBtuCalculatorClient } from '@/components/tools/AcBtuCalculatorClient'
 import { Backup321PlannerClient } from '@/components/tools/Backup321PlannerClient'
 import { BeeCalendarClient } from '@/components/tools/BeeCalendarClient'
 import { BeeHiveCalculatorClient } from '@/components/tools/BeeHiveCalculatorClient'
@@ -8,8 +9,10 @@ import { GenealogyToolClient } from '@/components/tools/GenealogyToolClient'
 import { HomeMaintenanceCalendarClient } from '@/components/tools/HomeMaintenanceCalendarClient'
 import { HomelabPowerCalculatorClient } from '@/components/tools/HomelabPowerCalculatorClient'
 import { PaintCalculatorClient } from '@/components/tools/PaintCalculatorClient'
+import { PassphraseGeneratorClient } from '@/components/tools/PassphraseGeneratorClient'
 import { ScamSimulatorClient } from '@/components/tools/ScamSimulatorClient'
 import { SurnameVariantsClient } from '@/components/tools/SurnameVariantsClient'
+import { UpsSizingCalculatorClient } from '@/components/tools/UpsSizingCalculatorClient'
 import { ZigbeeMeshPlannerClient } from '@/components/tools/ZigbeeMeshPlannerClient'
 import { getSiteUrl, type Locale, uiCopy } from '@/lib/site'
 
@@ -250,6 +253,60 @@ const NICHE_META: Record<
       ],
     },
   },
+  'ac-btu': {
+    kicker: { pt: 'Reparo Doméstico', en: 'Home Repair', es: 'Reparación del Hogar' },
+    related: {
+      pt: [
+        { href: '/pt/calendario-manutencao-casa', label: 'Calendário de Manutenção da Casa' },
+        { href: '/pt/calculadora-de-tinta', label: 'Calculadora de Tinta (litros e latas)' },
+        { href: '/pt/reparo-domestico-manutencao-da-casa', label: 'Todos os guias de Reparo Doméstico' },
+      ],
+      en: [
+        { href: '/en/home-maintenance-calendar', label: 'Home Maintenance Calendar' },
+        { href: '/en/reparo-domestico-manutencao-da-casa', label: 'Browse all Home Repair guides' },
+      ],
+      es: [
+        { href: '/es/calendario-mantenimiento-hogar', label: 'Calendario de Mantenimiento del Hogar' },
+        { href: '/es/reparo-domestico-manutencao-da-casa', label: 'Ver todas las guías del Hogar' },
+      ],
+    },
+  },
+  passphrase: {
+    kicker: { pt: 'Segurança Digital', en: 'Digital Security', es: 'Seguridad Digital' },
+    related: {
+      pt: [
+        { href: '/pt/gerenciador-de-senhas-para-a-familia-comece-sem-travar-ninguem', label: 'Gerenciador de senhas para a família: guia pilar' },
+        { href: '/pt/simulador-de-golpes', label: 'Simulador de Golpes (Quiz)' },
+        { href: '/pt/plano-24h-apos-vazamento', label: 'Plano 24h após Vazamento' },
+      ],
+      en: [
+        { href: '/en/scam-simulator-quiz', label: 'Scam Simulator Quiz' },
+        { href: '/en/data-breach-24h-action-plan', label: 'First 24h Data Breach Action Plan' },
+      ],
+      es: [
+        { href: '/es/simulador-de-estafas', label: 'Simulador de Estafas' },
+        { href: '/es/plan-24h-tras-filtracion', label: 'Plan 24h tras Filtración' },
+      ],
+    },
+  },
+  'ups-sizing': {
+    kicker: { pt: 'Homelab / Energia', en: 'Homelab / Power', es: 'Homelab / Energía' },
+    related: {
+      pt: [
+        { href: '/pt/calculadora-energia-homelab', label: 'Calculadora de Custo de Energia do Homelab' },
+        { href: '/pt/calculadora-nas-raid', label: 'Calculadora NAS/RAID' },
+        { href: '/pt/planejador-backup-3-2-1', label: 'Planejador de Backup 3-2-1' },
+      ],
+      en: [
+        { href: '/en/homelab-power-cost-calculator', label: 'Homelab Power Cost Calculator' },
+        { href: '/en/nas-raid-calculator', label: 'NAS/RAID Capacity Calculator' },
+      ],
+      es: [
+        { href: '/es/calculadora-energia-homelab', label: 'Calculadora de Energía del Homelab' },
+        { href: '/es/calculadora-nas-raid', label: 'Calculadora NAS/RAID' },
+      ],
+    },
+  },
 }
 
 export function GenericToolView({
@@ -350,6 +407,9 @@ export function GenericToolView({
         {component === 'scam-simulator' ? <ScamSimulatorClient locale={locale} /> : null}
         {component === 'surname-variants' ? <SurnameVariantsClient locale={locale} /> : null}
         {component === 'bee-calendar' ? <BeeCalendarClient locale={locale} /> : null}
+        {component === 'ac-btu' ? <AcBtuCalculatorClient locale={locale} /> : null}
+        {component === 'passphrase' ? <PassphraseGeneratorClient locale={locale} /> : null}
+        {component === 'ups-sizing' ? <UpsSizingCalculatorClient locale={locale} /> : null}
 
         {faqs.length > 0 ? (
           <section className="raid-section raid-faq-section" style={{ marginTop: 28 }}>

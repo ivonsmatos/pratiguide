@@ -1488,3 +1488,105 @@ export function buildBeeCalendar(speciesId: BeeSpeciesId, region: BeeRegion) {
     },
   }
 }
+
+// === 13. AC BTU Calculator ===
+export type SunExposure = 'low' | 'morning' | 'afternoon'
+
+export type AcBtuInput = {
+  areaM2: number
+  sunExposure: SunExposure
+  people: number
+  electronics: number
+}
+
+const AC_COMMERCIAL_TIERS = [9000, 12000, 18000, 24000, 30000, 36000, 48000, 60000]
+
+export function calculateAcBtu(input: AcBtuInput) {
+  const areaM2 = Math.min(300, Math.max(4, Number.isFinite(input.areaM2) ? input.areaM2 : 15))
+  const people = Math.min(40, Math.max(1, Math.floor(input.people || 1)))
+  const electronics = Math.min(30, Math.max(0, Math.floor(input.electronics || 0)))
+  const btuPerM2 = input.sunExposure === 'afternoon' ? 800 : 600
+  const btuPerExtra = input.sunExposure === 'afternoon' ? 800 : 600
+
+  const baseBtu = Math.round(areaM2 * btuPerM2)
+  const peopleBtu = Math.max(0, people - 1) * btuPerExtra
+  const electronicsBtu = electronics * 600
+  const totalBtu = baseBtu + peopleBtu + electronicsBtu
+
+  const recommendedBtu =
+    AC_COMMERCIAL_TIERS.find((tier) => tier >= totalBtu) ??
+    Math.ceil(totalBtu / 6000) * 6000
+
+  // Typical Inverter COP ~3.2
+  const estimatedDrawWatts = Math.round(recommendedBtu / 3.412 / 3.2)
+
+  return {
+    areaM2,
+    btuPerM2,
+    baseBtu,
+    peopleBtu,
+    electronicsBtu,
+    totalBtu,
+    recommendedBtu,
+    estimatedDrawWatts,
+  }
+}
+
+// === 14. Local Passphrase Entropy & Strength ===
+export type PassphraseEntropyInput = {
+  wordCount: number
+  poolSize: number
+  includeNumber: boolean
+  capitalize: boolean
+}
+
+export function calculatePassphraseEntropy(input: PassphraseEntropyInput) {
+  const words = Math.min(10, Math.max(3, Math.floor(input.wordCount || 5)))
+  const pool = Math.max(64, Math.floor(input.poolSize || 128))
+  const bitsPerWord = Math.log2(pool)
+  const extraBits = (input.includeNumber ? Math.log2(90) : 0) + (input.capitalize ? words * 0.5 : 0)
+  const entropyBits = Math.round(words * bitsPerWord + extraBits)
+  const strength: 'fair' | 'strong' | 'very_strong' =
+    entropyBits >= 55 ? 'very_strong' : entropyBits >= 38 ? 'strong' : 'fair'
+
+  return { words, entropyBits, strength }
+}
+
+// === 15. UPS Sizing & Runtime Calculator ===
+export type UpsSizingInput = {
+  loadWatts: number
+  powerFactor: number
+  targetMinutes: number
+  headroomPct: number
+}
+
+const UPS_VA_TIERS = [600, 800, 1000, 1200, 1500, 2000, 2200, 3000]
+
+export function calculateUpsSizing(input: UpsSizingInput) {
+  const loadWatts = Math.min(3000, Math.max(10, Number.isFinite(input.loadWatts) ? input.loadWatts : 65))
+  const powerFactor = Math.min(0.95, Math.max(0.5, Number.isFinite(input.powerFactor) ? input.powerFactor : 0.6))
+  const targetMinutes = Math.min(180, Math.max(5, Math.floor(input.targetMinutes || 20)))
+  const headroomPct = Math.min(50, Math.max(10, Number.isFinite(input.headroomPct) ? input.headroomPct : 25))
+
+  const requiredWattsWithHeadroom = Math.ceil(loadWatts * (1 + headroomPct / 100))
+  const minimumVa = Math.ceil(requiredWattsWithHeadroom / powerFactor)
+  const recommendedVa =
+    UPS_VA_TIERS.find((tier) => tier >= minimumVa) ?? Math.ceil(minimumVa / 500) * 500
+
+  // Account for ~85% inverter efficiency and ~70% usable depth-of-discharge on 12V lead-acid
+  const energyNeededWh = (loadWatts * (targetMinutes / 60)) / 0.85
+  const recommendedBatteryAh12V = Math.ceil(energyNeededWh / 12 / 0.7)
+  const batteries7AhCount = Math.max(1, Math.ceil(recommendedBatteryAh12V / 7))
+
+  return {
+    loadWatts,
+    powerFactor,
+    targetMinutes,
+    requiredWattsWithHeadroom,
+    minimumVa,
+    recommendedVa,
+    energyNeededWh: Number(energyNeededWh.toFixed(1)),
+    recommendedBatteryAh12V,
+    batteries7AhCount,
+  }
+}

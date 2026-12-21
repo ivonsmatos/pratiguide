@@ -298,6 +298,63 @@ const HUB_TOOLS: Array<{
       es: '/es/calendario-meliponario',
     },
   },
+  {
+    id: 'ac-btu',
+    badge: { pt: 'Reparo Doméstico', en: 'Home Repair', es: 'Reparación del Hogar' },
+    name: {
+      pt: 'Calculadora de BTUs de Ar-Condicionado',
+      en: 'AC BTU Sizing Calculator',
+      es: 'Calculadora de BTU de Aire Acondicionado',
+    },
+    summary: {
+      pt: 'Dimensione os BTUs exatos conforme área, incidência de sol, pessoas e eletrônicos para escolher o aparelho Inverter ideal.',
+      en: 'Size your AC unit accurately from room area, sun exposure, occupants and heat-emitting electronics.',
+      es: 'Calcule los BTU exactos según área, sol, personas y equipos para elegir el aire Inverter ideal.',
+    },
+    href: {
+      pt: '/pt/calculadora-btus-ar-condicionado',
+      en: '/en/ac-btu-calculator',
+      es: '/es/calculadora-btu-aire-acondicionado',
+    },
+  },
+  {
+    id: 'passphrase',
+    badge: { pt: 'Segurança Digital', en: 'Digital Security', es: 'Seguridad Digital' },
+    name: {
+      pt: 'Gerador de Frase-Senha 100% Local',
+      en: '100% Local Passphrase Generator',
+      es: 'Generador de Frases-Contraseña Local',
+    },
+    summary: {
+      pt: 'Crie frases-senhas fortes e fáceis de memorizar via Web Crypto API no navegador, com cálculo de entropia em bits.',
+      en: 'Generate strong, memorable passphrases locally via Web Crypto API with instant bit-entropy readout.',
+      es: 'Genere frases-contraseña seguras y memorables en su navegador con Web Crypto API y cálculo de entropía.',
+    },
+    href: {
+      pt: '/pt/gerador-frase-senha',
+      en: '/en/passphrase-generator',
+      es: '/es/generador-frases-contrasena',
+    },
+  },
+  {
+    id: 'ups-sizing',
+    badge: { pt: 'Homelab / Energia', en: 'Homelab / Power', es: 'Homelab / Energía' },
+    name: {
+      pt: 'Calculadora de Nobreak (UPS) e Bateria',
+      en: 'UPS Sizing & Battery Runtime Calculator',
+      es: 'Calculadora de UPS / Nobreak y Batería',
+    },
+    summary: {
+      pt: 'Calcule a potência em VA e a bateria 12V ideais para manter seu NAS, mini PC e roteador protegidos em quedas de luz.',
+      en: 'Calculate minimum VA rating and 12V battery capacity to keep your NAS, mini PC and router running during outages.',
+      es: 'Calcule los VA mínimos y capacidad de batería 12V para proteger su NAS, mini PC y router ante cortes de luz.',
+    },
+    href: {
+      pt: '/pt/calculadora-nobreak-ups',
+      en: '/en/ups-sizing-runtime-calculator',
+      es: '/es/calculadora-ups-nobreak',
+    },
+  },
 ]
 
 export async function generateMetadata({ params }: Args): Promise<Metadata> {
@@ -309,10 +366,10 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
     title: formatSeoTitle(`${copy.tools} gratuitas do PratiGuide`),
     description:
       locale === 'en'
-        ? '15 free browser-only PratiGuide tools across all 6 niches: Homelab, Local Smart Home, Digital Security, Home Repair, Stingless Beekeeping and Genealogy.'
+        ? '18 free browser-only PratiGuide tools across all 6 niches: Homelab, Local Smart Home, Digital Security, Home Repair, Stingless Beekeeping and Genealogy.'
         : locale === 'es'
-          ? '15 herramientas gratuitas de PratiGuide en el navegador cubriendo los 6 nichos: Homelab, Automatización, Seguridad, Hogar, Meliponicultura y Genealogía.'
-          : '15 ferramentas gratuitas no navegador cobrindo todos os 6 nichos do PratiGuide: Homelab, Automação, Segurança, Reparo, Meliponicultura e Genealogia.',
+          ? '18 herramientas gratuitas de PratiGuide en el navegador cubriendo los 6 nichos: Homelab, Automatización, Seguridad, Hogar, Meliponicultura y Genealogía.'
+          : '18 ferramentas gratuitas no navegador cobrindo todos os 6 nichos do PratiGuide: Homelab, Automação, Segurança, Reparo, Meliponicultura e Genealogia.',
     alternates: {
       canonical: `${base}/${locale}/ferramentas`,
       languages: {
@@ -333,10 +390,10 @@ export default async function ToolsIndexPage({ params }: Args) {
     locale === 'en' ? 'Open tool' : locale === 'es' ? 'Abrir herramienta' : 'Abrir ferramenta'
   const introText =
     locale === 'en'
-      ? 'Fifteen practical tools covering all six portal niches (at least two per niche), running 100% in your browser with zero sign-up and copyable results.'
+      ? 'Eighteen practical tools covering all six portal niches, running 100% in your browser with zero sign-up, instant visual feedback and copyable results.'
       : locale === 'es'
-        ? 'Quince herramientas prácticas que cubren los seis nichos del portal (al menos dos por nicho), 100% en su navegador sin registro.'
-        : 'Quinze ferramentas práticas cobrindo os seis nichos do portal (pelo menos duas por nicho), rodando 100% no navegador, sem cadastro e com resultado copiável.'
+        ? 'Dieciocho herramientas prácticas que cubren los seis nichos del portal, 100% en su navegador sin registro y con resultados copiables.'
+        : 'Dezoito ferramentas práticas cobrindo os seis nichos do portal, rodando 100% no navegador, sem cadastro, com resposta visual imediata e resultado copiável.'
 
   return (
     <main className="pg-tool-page">
