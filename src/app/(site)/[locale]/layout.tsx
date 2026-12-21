@@ -101,11 +101,16 @@ export default async function LocaleLayout({
     {
       label:
         safeLocale === 'en'
-          ? 'NAS & RAID Calculator'
+          ? 'NAS/RAID Calculator'
           : safeLocale === 'es'
-            ? 'Calculadora NAS y RAID'
-            : 'Calculadora de NAS e RAID',
-      href: `/${safeLocale}/ferramentas/calculadora-nas-raid`,
+            ? 'Calculadora NAS/RAID'
+            : 'Calculadora NAS/RAID',
+      href:
+        safeLocale === 'en'
+          ? '/en/nas-raid-calculator'
+          : safeLocale === 'es'
+            ? '/es/calculadora-nas-raid'
+            : '/pt/calculadora-nas-raid',
     },
     {
       label:
@@ -119,13 +124,54 @@ export default async function LocaleLayout({
     {
       label:
         safeLocale === 'en'
-          ? 'Security Checklist Generator'
+          ? '24h Data Breach Plan'
           : safeLocale === 'es'
-            ? 'Generador de Checklist de Seguridad'
-            : 'Gerador de Checklist de Segurança',
-      href: `/${safeLocale}/ferramentas/checklist-seguranca-homelab`,
+            ? 'Plan 24h tras Filtración'
+            : 'Plano 24h após Vazamento',
+      href:
+        safeLocale === 'en'
+          ? '/en/data-breach-24h-action-plan'
+          : safeLocale === 'es'
+            ? '/es/plan-24h-tras-filtracion'
+            : '/pt/plano-24h-apos-vazamento',
     },
-    { label: copy.tools, href: `/${safeLocale}/ferramentas` },
+    {
+      label:
+        safeLocale === 'en'
+          ? 'Paint Calculator'
+          : safeLocale === 'es'
+            ? 'Calculadora de Pintura'
+            : 'Calculadora de Tinta',
+      href:
+        safeLocale === 'en'
+          ? '/en/paint-calculator'
+          : safeLocale === 'es'
+            ? '/es/calculadora-de-pintura'
+            : '/pt/calculadora-de-tinta',
+    },
+    {
+      label:
+        safeLocale === 'en'
+          ? 'Stingless Bee Hive Calculator'
+          : safeLocale === 'es'
+            ? 'Calculadora de Caja de Abejas'
+            : 'Calculadora de Caixa de Abelha',
+      href:
+        safeLocale === 'en'
+          ? '/en/stingless-bee-hive-calculator'
+          : safeLocale === 'es'
+            ? '/es/calculadora-caja-abejas'
+            : '/pt/calculadora-caixa-abelha',
+    },
+    {
+      label:
+        safeLocale === 'en'
+          ? '+ More tools (view all)'
+          : safeLocale === 'es'
+            ? '+ Más herramientas (ver todas)'
+            : '+ Mais ferramentas (ver todas)',
+      href: `/${safeLocale}/ferramentas`,
+    },
   ]
 
   const pagesMenu = [
