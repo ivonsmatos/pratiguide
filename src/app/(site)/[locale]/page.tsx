@@ -271,15 +271,16 @@ export default async function HomePage({
       }
     })
 
-  // Section 1: Hero 3-col (1 lead + 2 sub + 6 latest news list) = #1..#9
-  const lead = showcasePool[0]
-  const secondaryStories = showcasePool.slice(1, 3)
-  const heroLatestList = showcasePool.slice(3, 9)
+  // Section 1: Hero 3-col ALWAYS shows the 9 most recent published posts (1 lead + 2 sub + 6 latest list)
+  const heroRecentPool = dedupeCoversInList(recentStoriesAll.slice(0, 9))
+  const lead = heroRecentPool[0] ?? showcasePool[0]
+  const secondaryStories = heroRecentPool.slice(1, 3)
+  const heroLatestList = heroRecentPool.slice(3, 9)
 
-  // Section 2: 4-column sky band (#10..#18)
-  const bandCol1Overlay = showcasePool.slice(9, 12)
-  const bandCol2List = showcasePool.slice(12, 17)
-  const bandCol3Feature = showcasePool[17] ?? showcasePool[0]
+  // Section 2: 4-column sky band (editorial highlights / pillars)
+  const bandCol1Overlay = showcasePool.slice(0, 3)
+  const bandCol2List = showcasePool.slice(3, 8)
+  const bandCol3Feature = showcasePool[8] ?? showcasePool[0]
 
   // Section 3: 3-column category stacks (fresh recent articles grouped by 3 niches) + tabbed sidebar
   const pickByCat = (slug: string, count: number) =>
