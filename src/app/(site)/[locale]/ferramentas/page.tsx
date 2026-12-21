@@ -355,6 +355,63 @@ const HUB_TOOLS: Array<{
       es: '/es/calculadora-ups-nobreak',
     },
   },
+  {
+    id: 'hourly-rate',
+    badge: { pt: 'Trabalho & Finanças', en: 'Work & Finance', es: 'Trabajo y Finanzas' },
+    name: {
+      pt: 'Calculadora de Valor da Hora (CLT × PJ / Freelance)',
+      en: 'Hourly Rate Calculator (Employee vs Freelance)',
+      es: 'Calculadora de Valor Hora (Empleado vs Freelance)',
+    },
+    summary: {
+      pt: 'Descubra quanto vale sua hora real no CLT (com 13º, férias, FGTS e deslocamento) e quanto cobrar como PJ ou freelancer.',
+      en: 'Compare your true employee hourly package against the minimum contractor or freelance rate needed to break even.',
+      es: 'Compare su hora real como empleado frente a la tarifa mínima freelance necesaria tras impuestos y tiempo no facturable.',
+    },
+    href: {
+      pt: '/pt/calculadora-valor-hora-trabalho',
+      en: '/en/hourly-rate-calculator',
+      es: '/es/calculadora-valor-hora-trabajo',
+    },
+  },
+  {
+    id: 'compound-interest',
+    badge: { pt: 'Finanças Pessoais', en: 'Personal Finance', es: 'Finanzas Personales' },
+    name: {
+      pt: 'Calculadora de Juros Compostos (Aportes Mensais)',
+      en: 'Compound Interest Calculator',
+      es: 'Calculadora de Interés Compuesto',
+    },
+    summary: {
+      pt: 'Simule valor inicial, aportes mensais e taxa anual efetiva para ver a evolução ano a ano do patrimônio e dos juros.',
+      en: 'Simulate initial savings, monthly deposits and effective annual return with a clear year-by-year growth table.',
+      es: 'Simule capital inicial, aportes mensuales y tasa anual efectiva con tabla de evolución año por año.',
+    },
+    href: {
+      pt: '/pt/calculadora-juros-compostos',
+      en: '/en/compound-interest-calculator',
+      es: '/es/calculadora-interes-compuesto',
+    },
+  },
+  {
+    id: 'fuel-trip',
+    badge: { pt: 'Vida Prática', en: 'Everyday Utilities', es: 'Utilidades Diarias' },
+    name: {
+      pt: 'Calculadora de Combustível (Álcool × Gasolina e Viagem)',
+      en: 'Fuel & Road Trip Cost Calculator',
+      es: 'Calculadora de Combustible y Costo de Viaje',
+    },
+    summary: {
+      pt: 'Compare álcool vs gasolina pelo consumo real do seu carro e calcule o custo total da viagem com pedágios e rateio.',
+      en: 'Compare ethanol vs gasoline using real km/L efficiency and split total road trip fuel and toll costs per passenger.',
+      es: 'Compare etanol vs gasolina según el consumo real de su auto y divida el costo total del viaje con peajes.',
+    },
+    href: {
+      pt: '/pt/calculadora-combustivel-viagem',
+      en: '/en/fuel-trip-cost-calculator',
+      es: '/es/calculadora-combustible-viaje',
+    },
+  },
 ]
 
 export async function generateMetadata({ params }: Args): Promise<Metadata> {
@@ -366,10 +423,10 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
     title: formatSeoTitle(`${copy.tools} gratuitas do PratiGuide`),
     description:
       locale === 'en'
-        ? '18 free browser-only PratiGuide tools across all 6 niches: Homelab, Local Smart Home, Digital Security, Home Repair, Stingless Beekeeping and Genealogy.'
+        ? '21 free browser-only PratiGuide tools: Homelab, Smart Home, Security, Home Repair, Beekeeping, Genealogy, Hourly Rate, Compound Interest and Trip Cost.'
         : locale === 'es'
-          ? '18 herramientas gratuitas de PratiGuide en el navegador cubriendo los 6 nichos: Homelab, Automatización, Seguridad, Hogar, Meliponicultura y Genealogía.'
-          : '18 ferramentas gratuitas no navegador cobrindo todos os 6 nichos do PratiGuide: Homelab, Automação, Segurança, Reparo, Meliponicultura e Genealogia.',
+          ? '21 herramientas gratuitas de PratiGuide en el navegador: Homelab, Automatización, Seguridad, Hogar, Meliponicultura, Genealogía, Valor Hora e Interés Compuesto.'
+          : '21 ferramentas gratuitas no navegador: Homelab, Automação, Segurança, Reparo, Meliponicultura, Genealogia, Valor da Hora, Juros Compostos e Combustível.',
     alternates: {
       canonical: `${base}/${locale}/ferramentas`,
       languages: {
@@ -390,10 +447,10 @@ export default async function ToolsIndexPage({ params }: Args) {
     locale === 'en' ? 'Open tool' : locale === 'es' ? 'Abrir herramienta' : 'Abrir ferramenta'
   const introText =
     locale === 'en'
-      ? 'Eighteen practical tools covering all six portal niches, running 100% in your browser with zero sign-up, instant visual feedback and copyable results.'
+      ? 'Twenty-one practical tools covering all portal niches plus everyday finance & utilities, running 100% in your browser with zero sign-up.'
       : locale === 'es'
-        ? 'Dieciocho herramientas prácticas que cubren los seis nichos del portal, 100% en su navegador sin registro y con resultados copiables.'
-        : 'Dezoito ferramentas práticas cobrindo os seis nichos do portal, rodando 100% no navegador, sem cadastro, com resposta visual imediata e resultado copiável.'
+        ? 'Veintiuna herramientas prácticas que cubren todos los nichos y finanzas del día a día, 100% en su navegador sin registro.'
+        : 'Vinte e uma ferramentas práticas cobrindo todos os nichos do portal e finanças do dia a dia, rodando 100% no navegador e sem cadastro.'
 
   return (
     <main className="pg-tool-page">

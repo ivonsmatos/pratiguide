@@ -8,8 +8,11 @@ import {
   calculateAcBtu,
   calculateBeeHive,
   calculateBirthYearRange,
+  calculateCompoundInterest,
   calculateFlooring,
+  calculateFuelAndTrip,
   calculateHomelabPower,
+  calculateHourlyRate,
   calculatePaint,
   calculatePassphraseEntropy,
   calculateUpsSizing,
@@ -223,4 +226,47 @@ test('UPS sizing calculator: 300 W at PF 0.6 with 25% headroom -> >= 625 VA -> 8
   assert.equal(res.minimumVa, 625)
   assert.equal(res.recommendedVa, 800)
   assert.ok(res.recommendedBatteryAh12V >= 10)
+})
+
+test('Hourly rate calculator: CLT 5000 + 800 benefits requires higher PJ revenue and freelance hourly rate', () => {
+  const res = calculateHourlyRate({
+    monthlyGross: 5000,
+    monthlyBenefits: 800,
+    hoursPerWeek: 40,
+    commuteHoursPerWeek: 5,
+    includeThirteenthAndVacation: true,
+    freelanceTaxPct: 10,
+    freelanceFixedCosts: 400,
+    nonBillablePct: 20,
+    vacationWeeksPerYear: 4,
+  })
+  assert.ok(res.pjMonthlyRevenueNeeded > 7000)
+  assert.ok(res.freelanceHourlyMinimum > res.cltHourlyRealPackage)
+  assert.ok(res.cltHourlyWithCommute < res.cltHourlyRealPackage)
+})
+
+test('Compound interest calculator: 10000 initial + 500/mo at 10% for 10 years', () => {
+  const res = calculateCompoundInterest({
+    initialAmount: 10000,
+    monthlyContribution: 500,
+    annualRatePct: 10,
+    years: 10,
+  })
+  assert.equal(res.totalInvested, 70000)
+  assert.ok(res.finalBalance > 120000)
+  assert.equal(res.rows.length, 10)
+})
+
+test('Fuel & trip calculator: ethanol 4.00 (8.5 km/L) vs gas 6.20 (12 km/L) -> ethanol wins', () => {
+  const res = calculateFuelAndTrip({
+    ethanolPrice: 4.0,
+    gasPrice: 6.2,
+    ethanolKmPerL: 8.5,
+    gasKmPerL: 12,
+    distanceKm: 300,
+    tolls: 40,
+    passengers: 2,
+  })
+  assert.equal(res.winner, 'ethanol')
+  assert.ok(res.costPerPassenger > 80)
 })

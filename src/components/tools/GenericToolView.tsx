@@ -4,10 +4,13 @@ import { Backup321PlannerClient } from '@/components/tools/Backup321PlannerClien
 import { BeeCalendarClient } from '@/components/tools/BeeCalendarClient'
 import { BeeHiveCalculatorClient } from '@/components/tools/BeeHiveCalculatorClient'
 import { Breach24hPlanClient } from '@/components/tools/Breach24hPlanClient'
+import { CompoundInterestCalculatorClient } from '@/components/tools/CompoundInterestCalculatorClient'
 import { FlooringCalculatorClient } from '@/components/tools/FlooringCalculatorClient'
+import { FuelTripCalculatorClient } from '@/components/tools/FuelTripCalculatorClient'
 import { GenealogyToolClient } from '@/components/tools/GenealogyToolClient'
 import { HomeMaintenanceCalendarClient } from '@/components/tools/HomeMaintenanceCalendarClient'
 import { HomelabPowerCalculatorClient } from '@/components/tools/HomelabPowerCalculatorClient'
+import { HourlyRateCalculatorClient } from '@/components/tools/HourlyRateCalculatorClient'
 import { PaintCalculatorClient } from '@/components/tools/PaintCalculatorClient'
 import { PassphraseGeneratorClient } from '@/components/tools/PassphraseGeneratorClient'
 import { ScamSimulatorClient } from '@/components/tools/ScamSimulatorClient'
@@ -307,6 +310,60 @@ const NICHE_META: Record<
       ],
     },
   },
+  'hourly-rate': {
+    kicker: { pt: 'Trabalho & Finanças', en: 'Work & Finance', es: 'Trabajo y Finanzas' },
+    related: {
+      pt: [
+        { href: '/pt/calculadora-juros-compostos', label: 'Calculadora de Juros Compostos (Aportes Mensais)' },
+        { href: '/pt/calculadora-combustivel-viagem', label: 'Calculadora de Combustível e Custo de Viagem' },
+        { href: '/pt/ferramentas', label: 'Ver todas as ferramentas gratuitas do PratiGuide' },
+      ],
+      en: [
+        { href: '/en/compound-interest-calculator', label: 'Compound Interest Calculator' },
+        { href: '/en/ferramentas', label: 'Browse all free PratiGuide tools' },
+      ],
+      es: [
+        { href: '/es/calculadora-interes-compuesto', label: 'Calculadora de Interés Compuesto' },
+        { href: '/es/ferramentas', label: 'Ver todas las herramientas gratuitas' },
+      ],
+    },
+  },
+  'compound-interest': {
+    kicker: { pt: 'Finanças Pessoais', en: 'Personal Finance', es: 'Finanzas Personales' },
+    related: {
+      pt: [
+        { href: '/pt/calculadora-valor-hora-trabalho', label: 'Calculadora de Valor da Hora (CLT × PJ / Freelance)' },
+        { href: '/pt/calculadora-combustivel-viagem', label: 'Calculadora de Combustível e Viagem' },
+        { href: '/pt/ferramentas', label: 'Ver todas as ferramentas gratuitas' },
+      ],
+      en: [
+        { href: '/en/hourly-rate-calculator', label: 'Hourly Rate Calculator (Employee vs Freelance)' },
+        { href: '/en/ferramentas', label: 'All free PratiGuide tools' },
+      ],
+      es: [
+        { href: '/es/calculadora-valor-hora-trabajo', label: 'Calculadora de Valor de la Hora' },
+        { href: '/es/ferramentas', label: 'Todas las herramientas gratuitas' },
+      ],
+    },
+  },
+  'fuel-trip': {
+    kicker: { pt: 'Vida Prática', en: 'Everyday Utilities', es: 'Utilidades Diarias' },
+    related: {
+      pt: [
+        { href: '/pt/calculadora-valor-hora-trabalho', label: 'Calculadora de Valor da Hora (CLT × PJ)' },
+        { href: '/pt/calculadora-juros-compostos', label: 'Calculadora de Juros Compostos' },
+        { href: '/pt/ferramentas', label: 'Ver todas as ferramentas gratuitas' },
+      ],
+      en: [
+        { href: '/en/hourly-rate-calculator', label: 'Hourly Rate Calculator' },
+        { href: '/en/ferramentas', label: 'All free PratiGuide tools' },
+      ],
+      es: [
+        { href: '/es/calculadora-valor-hora-trabajo', label: 'Calculadora de Valor Hora' },
+        { href: '/es/ferramentas', label: 'Todas las herramientas gratuitas' },
+      ],
+    },
+  },
 }
 
 export function GenericToolView({
@@ -410,6 +467,9 @@ export function GenericToolView({
         {component === 'ac-btu' ? <AcBtuCalculatorClient locale={locale} /> : null}
         {component === 'passphrase' ? <PassphraseGeneratorClient locale={locale} /> : null}
         {component === 'ups-sizing' ? <UpsSizingCalculatorClient locale={locale} /> : null}
+        {component === 'hourly-rate' ? <HourlyRateCalculatorClient locale={locale} /> : null}
+        {component === 'compound-interest' ? <CompoundInterestCalculatorClient locale={locale} /> : null}
+        {component === 'fuel-trip' ? <FuelTripCalculatorClient locale={locale} /> : null}
 
         {faqs.length > 0 ? (
           <section className="raid-section raid-faq-section" style={{ marginTop: 28 }}>

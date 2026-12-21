@@ -1590,3 +1590,165 @@ export function calculateUpsSizing(input: UpsSizingInput) {
     batteries7AhCount,
   }
 }
+
+// === 16. Hourly Rate Calculator (CLT vs PJ / Freelance) ===
+export type HourlyRateInput = {
+  monthlyGross: number
+  monthlyBenefits: number
+  hoursPerWeek: number
+  commuteHoursPerWeek: number
+  includeThirteenthAndVacation: boolean
+  freelanceTaxPct: number
+  freelanceFixedCosts: number
+  nonBillablePct: number
+  vacationWeeksPerYear: number
+}
+
+export function calculateHourlyRate(input: HourlyRateInput) {
+  const gross = Math.max(100, Number.isFinite(input.monthlyGross) ? input.monthlyGross : 5000)
+  const benefits = Math.max(0, Number.isFinite(input.monthlyBenefits) ? input.monthlyBenefits : 800)
+  const hoursWeek = Math.min(80, Math.max(5, Number.isFinite(input.hoursPerWeek) ? input.hoursPerWeek : 40))
+  const commuteWeek = Math.min(30, Math.max(0, Number.isFinite(input.commuteHoursPerWeek) ? input.commuteHoursPerWeek : 5))
+  const taxPct = Math.min(50, Math.max(0, Number.isFinite(input.freelanceTaxPct) ? input.freelanceTaxPct : 10))
+  const fixedCosts = Math.max(0, Number.isFinite(input.freelanceFixedCosts) ? input.freelanceFixedCosts : 400)
+  const nonBillablePct = Math.min(60, Math.max(0, Number.isFinite(input.nonBillablePct) ? input.nonBillablePct : 20))
+  const vacWeeks = Math.min(12, Math.max(0, Number.isFinite(input.vacationWeeksPerYear) ? input.vacationWeeksPerYear : 4))
+
+  const workingWeeks = Math.max(1, 52 - vacWeeks)
+  const annualWorkHours = hoursWeek * workingWeeks
+  const annualTotalHoursWithCommute = (hoursWeek + commuteWeek) * workingWeeks
+
+  // CLT total annual package: 12 salaries + optional (13th + 1/3 vacation + 8% FGTS on 13.33 salaries) + 12x benefits
+  const cltMultiplier = input.includeThirteenthAndVacation ? 13.3333 + 13.3333 * 0.08 : 12
+  const annualCltPackage = gross * cltMultiplier + benefits * 12
+  const monthlyCltEquivalent = annualCltPackage / 12
+
+  const cltHourlyNominal = gross / ((hoursWeek * 52) / 12)
+  const cltHourlyRealPackage = annualCltPackage / annualWorkHours
+  const cltHourlyWithCommute = annualCltPackage / annualTotalHoursWithCommute
+
+  // Freelance / PJ needed to match the full CLT annual package + fixed costs + taxes + non-billable time
+  const targetAnnualBeforeTax = (annualCltPackage + fixedCosts * 12) / Math.max(0.1, 1 - taxPct / 100)
+  const pjMonthlyRevenueNeeded = targetAnnualBeforeTax / 12
+  const billableHoursYear = annualWorkHours * (1 - nonBillablePct / 100)
+  const freelanceHourlyMinimum = targetAnnualBeforeTax / Math.max(1, billableHoursYear)
+  const freelanceDailyRate = freelanceHourlyMinimum * (hoursWeek / 5)
+
+  return {
+    annualCltPackage,
+    monthlyCltEquivalent,
+    cltHourlyNominal,
+    cltHourlyRealPackage,
+    cltHourlyWithCommute,
+    pjMonthlyRevenueNeeded,
+    freelanceHourlyMinimum,
+    freelanceDailyRate,
+    billableHoursMonth: Math.round(billableHoursYear / 12),
+  }
+}
+
+// === 17. Compound Interest Calculator ===
+export type CompoundInterestInput = {
+  initialAmount: number
+  monthlyContribution: number
+  annualRatePct: number
+  years: number
+}
+
+export type CompoundYearRow = {
+  year: number
+  totalInvested: number
+  totalInterest: number
+  balance: number
+}
+
+export function calculateCompoundInterest(input: CompoundInterestInput) {
+  const initial = Math.max(0, Number.isFinite(input.initialAmount) ? input.initialAmount : 5000)
+  const monthly = Math.max(0, Number.isFinite(input.monthlyContribution) ? input.monthlyContribution : 500)
+  const annualRate = Math.min(100, Math.max(0, Number.isFinite(input.annualRatePct) ? input.annualRatePct : 10))
+  const years = Math.min(50, Math.max(1, Math.floor(input.years || 10)))
+
+  // Equivalent effective monthly rate: (1 + r)^(1/12) - 1
+  const monthlyRate = Math.pow(1 + annualRate / 100, 1 / 12) - 1
+  let balance = initial
+  let invested = initial
+  const rows: CompoundYearRow[] = []
+
+  for (let y = 1; y <= years; y++) {
+    for (let m = 1; m <= 12; m++) {
+      balance = balance * (1 + monthlyRate) + monthly
+      invested += monthly
+    }
+    rows.push({
+      year: y,
+      totalInvested: Number(invested.toFixed(2)),
+      totalInterest: Number((balance - invested).toFixed(2)),
+      balance: Number(balance.toFixed(2)),
+    })
+  }
+
+  const finalBalance = rows[rows.length - 1]?.balance ?? initial
+  const totalInvested = rows[rows.length - 1]?.totalInvested ?? initial
+  const totalInterest = Number((finalBalance - totalInvested).toFixed(2))
+  const interestSharePct = finalBalance > 0 ? Number(((totalInterest / finalBalance) * 100).toFixed(1)) : 0
+
+  return {
+    finalBalance,
+    totalInvested,
+    totalInterest,
+    interestSharePct,
+    monthlyRatePct: Number((monthlyRate * 100).toFixed(3)),
+    rows,
+  }
+}
+
+// === 18. Fuel (Ethanol vs Gas) & Trip Cost Calculator ===
+export type FuelTripInput = {
+  ethanolPrice: number
+  gasPrice: number
+  ethanolKmPerL: number
+  gasKmPerL: number
+  distanceKm: number
+  tolls: number
+  passengers: number
+}
+
+export function calculateFuelAndTrip(input: FuelTripInput) {
+  const ethPrice = Math.max(0.1, Number.isFinite(input.ethanolPrice) ? input.ethanolPrice : 4.1)
+  const gasPrice = Math.max(0.1, Number.isFinite(input.gasPrice) ? input.gasPrice : 6.1)
+  const ethKmL = Math.max(1, Number.isFinite(input.ethanolKmPerL) ? input.ethanolKmPerL : 8.5)
+  const gasKmL = Math.max(1, Number.isFinite(input.gasKmPerL) ? input.gasKmPerL : 12.0)
+  const dist = Math.max(1, Number.isFinite(input.distanceKm) ? input.distanceKm : 300)
+  const tolls = Math.max(0, Number.isFinite(input.tolls) ? input.tolls : 0)
+  const passengers = Math.min(20, Math.max(1, Math.floor(input.passengers || 1)))
+
+  const priceRatioPct = Number(((ethPrice / gasPrice) * 100).toFixed(1))
+  const efficiencyRatioPct = Number(((ethKmL / gasKmL) * 100).toFixed(1))
+  const costPerKmEth = ethPrice / ethKmL
+  const costPerKmGas = gasPrice / gasKmL
+  const winner: 'ethanol' | 'gasoline' = costPerKmEth < costPerKmGas ? 'ethanol' : 'gasoline'
+
+  const litersEth = dist / ethKmL
+  const litersGas = dist / gasKmL
+  const tripFuelEth = litersEth * ethPrice
+  const tripFuelGas = litersGas * gasPrice
+  const bestFuelCost = Math.min(tripFuelEth, tripFuelGas)
+  const totalTripCost = bestFuelCost + tolls
+  const costPerPassenger = totalTripCost / passengers
+  const savingsOnTrip = Math.abs(tripFuelEth - tripFuelGas)
+
+  return {
+    priceRatioPct,
+    efficiencyRatioPct,
+    costPerKmEth,
+    costPerKmGas,
+    winner,
+    litersEth,
+    litersGas,
+    tripFuelEth,
+    tripFuelGas,
+    totalTripCost,
+    costPerPassenger,
+    savingsOnTrip,
+  }
+}
