@@ -1,5 +1,6 @@
 import configPromise from '@payload-config'
 import type { Metadata } from 'next'
+import { draftMode } from 'next/headers'
 import { notFound, permanentRedirect, redirect } from 'next/navigation'
 import { getPayload } from 'payload'
 import { cache } from 'react'
@@ -8,6 +9,7 @@ import { ArticleContent } from '@/components/ArticleContent'
 import { ContactForm } from '@/components/ContactForm'
 import { PortalPagination } from '@/components/PortalPagination'
 import { PortalSidebar } from '@/components/PortalSidebar'
+import { NasRaidToolView } from '@/components/tools/NasRaidToolView'
 import {
   EDITORIAL_FEATURED_SLUGS,
   formatDateByLocale,
@@ -51,10 +53,10 @@ function renderCleanInlineText(value: string) {
 
 type Args = {
   params: Promise<{ locale: string; segments: string[] }>
-  searchParams?: Promise<{ sent?: string; error?: string; page?: string }>
+  searchParams?: Promise<Record<string, string | string[] | undefined>>
 }
 
-const resolveRouteCached = cache(async (localeParam: string, segmentsKey: string) => {
+const resolveRouteCached = cache(async (localeParam: string, segmentsKey: string, isDraft: boolean) => {
   if (!isLocale(localeParam)) return null
   const locale: Locale = localeParam
 
@@ -66,13 +68,15 @@ const resolveRouteCached = cache(async (localeParam: string, segmentsKey: string
 
   const payload = await getPayload({ config: configPromise })
 
-  // 1. Check published Articles
+  // 1. Check Articles (published, or draft when Draft Mode is enabled)
   const articleResult = await payload.find({
     collection: 'articles',
     locale,
-    where: {
-      and: [{ slug: { equals: slug } }, { _status: { equals: 'published' } }],
-    },
+    draft: isDraft,
+    overrideAccess: isDraft,
+    where: isDraft
+      ? { slug: { equals: slug } }
+      : { and: [{ slug: { equals: slug } }, { _status: { equals: 'published' } }] },
     depth: 1,
     limit: 1,
   })
@@ -150,6 +154,58 @@ const resolveRouteCached = cache(async (localeParam: string, segmentsKey: string
         slug,
       }
     }
+
+    // 2b. Check Tools collection (short routes /pt/<slug>, /en/<slug>, /es/<slug>)
+    const toolResult = await payload.find({
+      collection: 'tools',
+      locale,
+      draft: isDraft,
+      overrideAccess: isDraft,
+      where: isDraft
+        ? { slug: { equals: slug } }
+        : { and: [{ slug: { equals: slug } }, { _status: { equals: 'published' } }] },
+      depth: 1,
+      limit: 1,
+    })
+
+    if (toolResult.docs[0]) {
+      const tool = toolResult.docs[0]
+      const alternates: Record<string, string> = {}
+      for (const target of ['pt', 'en', 'es'] as const) {
+        const locDoc =
+          locale === target
+            ? tool
+            : await payload
+                .findByID({
+                  collection: 'tools',
+                  id: tool.id,
+                  locale: target,
+                  draft: isDraft,
+                  overrideAccess: isDraft,
+                  depth: 0,
+                  select: { slug: true },
+                })
+                .catch(() => null)
+        if (locDoc?.slug) {
+          if (target === 'pt') {
+            alternates['pt-BR'] = `/pt/${locDoc.slug}`
+            alternates['x-default'] = `/pt/${locDoc.slug}`
+          } else {
+            alternates[target] = `/${target}/${locDoc.slug}`
+          }
+        }
+      }
+
+      return {
+        kind: 'tool' as const,
+        tool,
+        alternates,
+        locale,
+        isLegacyUrl: false,
+        isDraftPreview: isDraft && tool._status !== 'published',
+        slug: String(tool.slug),
+      }
+    }
   }
 
   // 3. Check Categories (single segment or legacy /categoria/<slug>)
@@ -225,7 +281,8 @@ const resolveRouteCached = cache(async (localeParam: string, segmentsKey: string
 })
 
 async function resolveRoute(params: Awaited<Args['params']>) {
-  return resolveRouteCached(params.locale, params.segments.join('/'))
+  const { isEnabled } = await draftMode()
+  return resolveRouteCached(params.locale, params.segments.join('/'), isEnabled)
 }
 
 export async function generateMetadata({ params }: Args): Promise<Metadata> {
@@ -244,6 +301,34 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
       alternates: { canonical },
       openGraph: { title: String(route.category.name), description, url: canonical, type: 'website' },
       robots: route.articles.length === 0 ? { index: false, follow: true } : undefined,
+    }
+  }
+
+  if (route.kind === 'tool') {
+    const metaTitle = route.tool.seo?.metaTitle ?? route.tool.name
+    const metaDesc = route.tool.seo?.metaDescription ?? route.tool.answer?.directAnswer ?? ''
+    const canonical = `${base}/${route.locale}/${route.slug}`
+    const languages: Record<string, string> = {}
+    for (const [langKey, relPath] of Object.entries(route.alternates)) {
+      languages[langKey] = `${base}${relPath}`
+    }
+    return {
+      title: formatSeoTitle(String(metaTitle)),
+      description: String(metaDesc),
+      alternates: {
+        canonical,
+        languages,
+      },
+      openGraph: {
+        title: String(metaTitle),
+        description: String(metaDesc),
+        url: canonical,
+        type: 'website',
+      },
+      robots:
+        route.isDraftPreview || route.tool.seo?.noIndex
+          ? { index: false, follow: false }
+          : undefined,
     }
   }
 
@@ -324,6 +409,21 @@ export default async function DynamicSegmentPage({ params, searchParams }: Args)
 
   const base = getSiteUrl()
   const copy = uiCopy[route.locale]
+
+  if (route.kind === 'tool') {
+    const query = searchParams ? await searchParams : {}
+    if (route.tool.component === 'nas-raid') {
+      return (
+        <NasRaidToolView
+          tool={route.tool}
+          locale={route.locale}
+          isDraftPreview={route.isDraftPreview}
+          searchParams={query}
+        />
+      )
+    }
+    notFound()
+  }
 
   if (route.kind === 'page') {
     const canonicalUrl = `${base}/${route.locale}/${route.slug}`
@@ -468,8 +568,9 @@ export default async function DynamicSegmentPage({ params, searchParams }: Args)
     const pageSize = 12
     const totalDocs = route.articles.length
     const totalPages = Math.max(1, Math.ceil(totalDocs / pageSize))
+    const rawPage = Array.isArray(query.page) ? query.page[0] : query.page
     const currentPage = Math.min(
-      Math.max(1, Number.parseInt(query.page ?? '1', 10) || 1),
+      Math.max(1, Number.parseInt(rawPage ?? '1', 10) || 1),
       totalPages,
     )
     const startIdx = (currentPage - 1) * pageSize

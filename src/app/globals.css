@@ -3996,3 +3996,361 @@ summary {
     flex-direction: column;
   }
 }
+
+
+/* === NAS/RAID Calculator Tool === */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.raid-draft-banner {
+  background: #fef3c7;
+  border-bottom: 1px solid #f59e0b;
+  color: #78350f;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 10px 0;
+}
+
+.raid-draft-banner-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.raid-draft-banner a {
+  color: #92400e;
+  text-decoration: underline;
+}
+
+.raid-tool-container {
+  max-width: 960px;
+  padding-top: 28px;
+  padding-bottom: 64px;
+}
+
+.raid-intro-prose {
+  margin-bottom: 24px;
+}
+
+.raid-calc-card {
+  background: #ffffff;
+  border: 1px solid #dbe4ef;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 36px;
+  box-shadow: 0 4px 20px rgb(15 23 42 / 5%);
+}
+
+.raid-calc-inputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin-bottom: 16px;
+}
+
+.raid-field {
+  min-width: 0;
+}
+
+.raid-field-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.raid-label {
+  font-weight: 700;
+  color: #0f172a;
+  font-size: 0.96rem;
+}
+
+.raid-number-input {
+  width: 96px;
+  padding: 8px 10px;
+  border: 1px solid #94a3b8;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #0f172a;
+  background: #f8fafc;
+  text-align: right;
+}
+
+.raid-number-input:focus-visible,
+.raid-range-input:focus-visible,
+.raid-preset-btn:focus-visible,
+.raid-copy-btn:focus-visible,
+.raid-newsletter-form input:focus-visible,
+.raid-newsletter-form button:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 2px;
+}
+
+.raid-range-input {
+  width: 100%;
+  accent-color: #1d4ed8;
+  cursor: pointer;
+}
+
+.raid-range-scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: #475569;
+  margin-top: 4px;
+}
+
+.raid-hint {
+  margin: 0 0 10px;
+  font-size: 0.84rem;
+  color: #475569;
+}
+
+.raid-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.raid-preset-btn {
+  padding: 6px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #f8fafc;
+  color: #1e293b;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.raid-preset-btn:hover {
+  border-color: #2563eb;
+  background: #eff6ff;
+}
+
+.raid-preset-btn.is-active {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #ffffff;
+}
+
+.raid-same-size-note {
+  margin: 0 0 18px;
+  font-size: 0.86rem;
+  color: #475569;
+}
+
+.raid-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.raid-raw-pill {
+  padding: 8px 14px;
+  background: #f1f5f9;
+  border-radius: 8px;
+  font-size: 0.92rem;
+  color: #0f172a;
+}
+
+.raid-copy-btn {
+  white-space: nowrap;
+}
+
+.raid-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid #dbe4ef;
+  border-radius: 8px;
+}
+
+.raid-table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  font-size: 0.94rem;
+}
+
+.raid-table th,
+.raid-table td {
+  padding: 12px 14px;
+  text-align: left;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.raid-table thead th {
+  background: #f8fafc;
+  color: #0f172a;
+  font-weight: 700;
+  font-size: 0.84rem;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.raid-table tbody tr:last-child th,
+.raid-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.raid-level-name {
+  font-weight: 800;
+  color: #0f172a;
+  white-space: nowrap;
+}
+
+.raid-row-disabled {
+  background: #f8fafc;
+  color: #64748b;
+}
+
+.raid-row-disabled .raid-level-name {
+  color: #64748b;
+}
+
+.raid-disabled-reason {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #334155;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.raid-disabled-cell {
+  color: #94a3b8;
+}
+
+.raid-footnote {
+  margin: 10px 0 0;
+  font-size: 0.84rem;
+  color: #475569;
+}
+
+.raid-warning-box {
+  margin-top: 18px;
+  padding: 16px 18px;
+  border-left: 4px solid #d97706;
+  border-radius: 6px;
+  background: #fffbeb;
+  color: #78350f;
+  font-size: 0.94rem;
+  line-height: 1.55;
+}
+
+.raid-section {
+  margin-bottom: 36px;
+}
+
+.raid-section h2 {
+  font-size: 1.45rem;
+  margin: 0 0 14px;
+  color: #0f172a;
+}
+
+.raid-section p {
+  line-height: 1.7;
+  color: #1e293b;
+  margin: 0 0 14px;
+}
+
+.raid-faq-list {
+  display: grid;
+  gap: 16px;
+}
+
+.raid-faq-item {
+  padding: 18px 20px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.raid-faq-item h3 {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+  color: #0f172a;
+}
+
+.raid-faq-item p {
+  margin: 0;
+}
+
+.raid-links-list,
+.raid-sources-list {
+  padding-left: 20px;
+  margin: 0 0 16px;
+}
+
+.raid-links-list li,
+.raid-sources-list li {
+  margin-bottom: 8px;
+  line-height: 1.55;
+}
+
+.raid-next-step {
+  padding: 28px;
+  border-radius: 12px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+}
+
+.raid-next-step h2 {
+  margin: 8px 0 10px;
+  font-size: 1.35rem;
+  color: #0f172a;
+}
+
+.raid-next-step p {
+  margin: 0 0 16px;
+  color: #1e293b;
+}
+
+.raid-newsletter-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.raid-newsletter-form input[type='email'] {
+  flex: 1 1 220px;
+  min-width: 0;
+  padding: 11px 14px;
+  border: 1px solid #94a3b8;
+  border-radius: 8px;
+  font-size: 0.96rem;
+  background: #ffffff;
+}
+
+@media (max-width: 720px) {
+  .raid-calc-card {
+    padding: 16px;
+  }
+  .raid-calc-inputs {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .raid-next-step {
+    padding: 20px;
+  }
+}

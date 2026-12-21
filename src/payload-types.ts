@@ -497,7 +497,26 @@ export interface Tool {
   name: string;
   slug: string;
   type: 'calculator' | 'comparator' | 'checklist';
+  /**
+   * Client component identifier rendered on the short tool route (e.g. "nas-raid").
+   */
+  component?: string | null;
   category?: (number | null) | Category;
+  intro?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
   description?: {
     root: {
       type: string;
@@ -513,6 +532,13 @@ export interface Tool {
     };
     [k: string]: unknown;
   } | null;
+  faq?:
+    | {
+        question: string;
+        answer: string;
+        id?: string | null;
+      }[]
+    | null;
   dataset?:
     | {
         [k: string]: unknown;
@@ -870,6 +896,7 @@ export interface ArticlesSelect<T extends boolean = true> {
       };
   entities?: T;
   translationStatus?: T;
+  publishedAt?: T;
   lastFactCheckedAt?: T;
   hasAffiliateLinks?: T;
   seo?:
@@ -1089,8 +1116,17 @@ export interface ToolsSelect<T extends boolean = true> {
   name?: T;
   slug?: T;
   type?: T;
+  component?: T;
   category?: T;
+  intro?: T;
   description?: T;
+  faq?:
+    | T
+    | {
+        question?: T;
+        answer?: T;
+        id?: T;
+      };
   dataset?: T;
   seo?:
     | T

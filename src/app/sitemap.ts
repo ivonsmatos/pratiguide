@@ -50,6 +50,30 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }
     }
 
+    const tools = await payload.find({
+      collection: 'tools',
+      locale,
+      where: { _status: { equals: 'published' } },
+      limit: 50,
+      pagination: false,
+      depth: 0,
+      select: {
+        slug: true,
+        updatedAt: true,
+        seo: { noIndex: true },
+      },
+    })
+    for (const tool of tools.docs) {
+      if (tool.slug && !tool.seo?.noIndex) {
+        entries.push({
+          url: `${base}/${locale}/${tool.slug}`,
+          lastModified: tool.updatedAt,
+          changeFrequency: 'monthly',
+          priority: 0.85,
+        })
+      }
+    }
+
     const articles = await payload.find({
       collection: 'articles',
       locale,
