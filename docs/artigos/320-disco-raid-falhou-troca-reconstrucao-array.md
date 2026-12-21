@@ -52,6 +52,22 @@ Depois de reconhecido, dispare a reconstrução no painel (ou via `mdadm --add` 
 ### 5. Acompanhe o rebuild e rode um scrub ao final
 Em discos de 4 TB a 8 TB, a reconstrução pode levar de 8 a 24 horas. Evite gravações intensas durante esse período e monitore temperatura dos discos (ideal abaixo de 45 °C). Ao terminar, confirme status `ONLINE`/`clean` e agende uma verificação de integridade (`scrub`).
 
+## Erros comuns que fazem um rebuild virar perda total
+
+Mesmo quem usa RAID há anos costuma tropeçar em quatro armadilhas previsíveis quando um disco acende alerta vermelho:
+
+1. **Forçar a reentrada do disco antigo só porque ele "voltou a responder":** um HD que já apresentou setores realocados (`Reallocated_Sector_Ct`) ou erros de leitura pendentes (`Current_Pending_Sector`) tende a falhar novamente sob carga. Se o SMART confirmou degradação física, substitua a unidade em vez de tentar "reaproveitar".
+2. **Esquecer de testar o disco novo antes de colocar no array (burn-in rápido):** discos recém-saídos da caixa sofrem mortalidade infantil nas primeiras 48 horas. Um teste SMART longo (`smartctl -t long`) ou uma passada rápida de leitura/escrita antes de adicionar ao pool evita colocar uma peça defeituosa no lugar de outra.
+3. **Confundir falha de cabo SATA ou fonte com falha de HD:** antes de descartar um disco que sumiu de repente, cheque `UDMA_CRC_Error_Count` no SMART. Se esse contador subir rapidamente, o culpado quase sempre é um cabo SATA frouxo, backplane empoeirado ou conector de energia oxidado.
+4. **Rodar o rebuild sem nobreak (UPS) em semana de chuva:** uma queda brusca de energia no meio da reconstrução pode corromper metadados em arrays sem proteção de escrita. Se a rede elétrica da sua casa oscila, aguarde um horário estável ou mantenha o NAS ligado em nobreak configurado com desligamento automático via NUT.
+
+## Checklist rápido pós-reconstrução
+
+- Conferir `zpool status` ou `cat /proc/mdstat` mostrando 100% dos discos ativos sem erros de leitura, escrita ou checksum.
+- Registrar em uma nota ou etiqueta na tampa do gabinete a data da troca e os últimos 4 dígitos do serial do disco novo.
+- Validar que o agendamento de testes SMART semanais e alertas por e-mail/Telegram está ativo para a nova unidade.
+- Confirmar que a rotina de backup externo voltou a executar normalmente após o fim do rebuild.
+
 ## Perguntas frequentes
 
 ### Posso continuar usando o NAS enquanto o disco está sendo reconstruído?

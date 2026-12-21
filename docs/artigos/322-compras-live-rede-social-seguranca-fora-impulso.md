@@ -36,6 +36,22 @@ Só use Pix em lojas que você já conhece e confia. Antes de digitar a senha do
 ### 4. O que fazer se você já pagou e percebeu que era golpe
 Aja nas primeiras horas: abra contestação imediatamente no banco (MED para Pix ou desacordo comercial para cartão), bloqueie o cartão virtual usado, salve todos os prints e siga o roteiro ordenado do [Plano das Primeiras 24h após Vazamento](/pt/plano-24h-apos-vazamento).
 
+## Os 4 truques psicológicos usados em lives falsas
+
+Reconhecer o roteiro por trás da transmissão ajuda a esfriar o impulso antes de digitar a senha do banco:
+
+1. **Vídeo gravado reaproveitado em loop:** golpistas baixam lives antigas de lojas reais, colocam um banner por cima com outro número de WhatsApp ou link na bio e transmitem como se estivessem ao vivo naquele instante. Um teste simples é fazer uma pergunta específica no chat e ver se o apresentador ignora tudo enquanto comentários genéricos repetem "comprei e chegou super rápido".
+2. **Desconto absurdo exclusivo para Pix imediato:** ofertas legítimas de queima de estoque raramente dão 60% a 80% de desconto apenas no Pix em produtos de alta procura (celulares, perfumes importados, eletroportáteis). O objetivo é tirar você da proteção do cartão de crédito.
+3. **Páginas de checkout clonadas que roubam o cartão inteiro:** em vez de vender de verdade, o site falso coleta nome, CPF, endereço e dados do cartão para fazer compras em outras lojas minutos depois. Por isso, usar cartão virtual descartável (que você apaga ou bloqueia após o uso) limita drasticamente o estrago.
+4. **Taxa extra de "liberação na alfândega" ou frete via Pix após a compra:** depois que a vítima paga o primeiro valor, o falso vendedor manda mensagem no WhatsApp cobrando mais uma taxa para liberar o envio. Nunca pague taxas extras por fora; isso é a segunda fase do mesmo golpe.
+
+## Checklist rápido de compra consciente
+
+- Verificar o CNPJ no site oficial da Receita Federal e conferir se a data de abertura e o ramo batem com o que está sendo vendido.
+- Pesquisar o domínio do site e o nome da loja fora da rede social onde a live está passando.
+- Pagar preferencialmente dentro da plataforma oficial ou com cartão virtual temporário de limite baixo.
+- Guardar comprovante, print do anúncio e código de rastreio oficial dos Correios ou transportadora real.
+
 ## Perguntas frequentes
 
 ### E se a live tiver selo verificado azul no perfil?

@@ -41,6 +41,22 @@ Crie um segundo gatilho: quando o grupo `zone.home` mudar para `0` (todos saíra
 ### 4. Configure o comportamento pós-queda de energia
 Nas configurações da tomada (Zigbee2MQTT ou ZHA), defina **Power-on behavior = OFF**. Assim, se faltar luz e a energia voltar enquanto você está fora, o ferro ou forno não volta ligado sozinho.
 
+## Sinais de alerta e manutenção da tomada inteligente
+
+Ligar cargas resistivas de alta potência exige revisão simples a cada poucos meses para manter o conjunto seguro:
+
+1. **Toque no corpo da tomada após 15 minutos de uso:** um aquecimento leve é normal, mas se o plástico ficar desconfortavelmente quente ao toque ou exalar cheiro de baquelite, desconecte imediatamente e troque por um módulo de 20 A ou verifique se os bornes da tomada de parede estão frouxos.
+2. **Cheque a folga mecânica do plugue:** pinos de 20 A têm diâmetro mais grosso (4,8 mm contra 4,0 mm dos pinos de 10 A). Nunca lixe, entorte nem force um plugue de 20 A em tomada de 10 A, pois o mau contato gera faísca e superaquecimento.
+3. **Teste o corte automático uma vez por trimestre:** ligue o ferro por alguns minutos, reduza temporariamente o temporizador de teste (ou acione a condição de teste no Home Assistant) e confirme que o relé realmente desarma e que a notificação crítica chega ao celular mesmo fora do Wi-Fi.
+4. **Mantenha botão físico acessível:** toda tomada usada em bancada ou lavanderia precisa ter botão liga/desliga físico no próprio corpo para que qualquer pessoa da casa consiga cortar ou acionar a energia sem abrir aplicativo.
+
+## Checklist antes de confiar na automação
+
+- Conferir na etiqueta do eletrodoméstico se a corrente máxima em amperes fica abaixo de 80% da capacidade nominal da tomada inteligente.
+- Validar que a automação roda 100% local no Home Assistant (faça um teste desligando o cabo da internet do roteador).
+- Confirmar que **Power-on behavior** está configurado como **OFF** após queda de energia.
+- Criar uma notificação clara dizendo qual tomada foi desligada e o consumo registrado antes do corte.
+
 ## Perguntas frequentes
 
 ### Posso usar adaptador "benjamim" ou T junto com a tomada inteligente?

@@ -35,6 +35,20 @@ Abra a caixa com movimentos suaves, deposite a dose exata com seringa limpa (sem
 ### 4. Observe o consumo no dia seguinte
 Se após 24 horas ainda houver xarope sobrando, reduza a dose pela metade na próxima oferta e lave o alimentador com água limpa antes de reutilizar. Xarope guardado na geladeira deve ser usado em no máximo 5 a 7 dias; se cheirar a álcool ou azedo, descarte imediatamente.
 
+## Erros comuns na alimentação energética e como evitá-los
+
+1. **Adicionar essências, suco de limão ou "receitas milagrosas" sem critério:** o xarope básico de água limpa e açúcar cristal 1:1 é o padrão seguro recomendado em manuais técnicos. Aromatizantes fortes podem desorientar a comunicação química da colônia ou atrair pragas externas.
+2. **Servir xarope ainda morno:** além de poder queimar abelhas que mergulham rapidamente no alimentador, o líquido morno gera condensação de vapor dentro da caixa, aumentando a umidade interna e favorecendo mofo e forídeos.
+3. **Usar alimentadores externos comunitários no meliponário:** oferecer xarope em potes abertos fora das caixas gera disputa agressiva entre colônias de espécies diferentes, espalha doenças entre enxames e convida abelhas *Apis* e vespas para o local.
+4. **Esquecer de reforçar a proteção contra formigas:** mesmo sem derramar uma gota, o aroma doce atrai formigas cortadeiras e açucareiras. Mantenha os suportes das caixas com barreira física limpa (copinho com óleo mineral, graxa seca ou fita de proteção) sempre revisada.
+
+## Checklist de alimentação segura
+
+- Xarope preparado na proporção 1:1 com água filtrada e açúcar cristal, servido completamente frio.
+- Dose ajustada ao porte da espécie e ao vigor real da colônia (consumo total em até 24 horas).
+- Alimentador interno limpo, com flutuador ou boia para evitar afogamento das operárias.
+- Oferta feita no fim da tarde, sem nenhum respingo externo e com a caixa bem vedada após o fechamento.
+
 ## Perguntas frequentes
 
 ### Posso usar mel de supermercado (Apis) no lugar de açúcar?

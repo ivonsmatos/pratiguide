@@ -40,6 +40,20 @@ Retire o pano do tubo de esgoto. Encaixe o anel de vedação novo (com a guia vo
 ### 5. Nivele, aperte alternadamente e teste
 Coloque as arruelas plásticas protetoras e aperte os dois parafusos aos poucos, alternando esquerda e direita até o vaso ficar firme e sem jogo. Se o piso for levemente desnivelado, use cunhas plásticas próprias para louça sob a borda antes do aperto final. Reconecte a água, dê 3 descargas cheias e confira se a base permanece 100% seca. Só então aplique um filete limpo de silicone antimofo no contorno.
 
+## Erros comuns ao reassentar o vaso sanitário
+
+1. **Usar tubo de esgoto cortado alto demais ou baixo demais em relação ao piso:** o ideal é que a boca do tubo de 100 mm fique rente ao piso acabado. Se o tubo estiver afundado abaixo do piso (comum após instalar piso sobre piso), um anel comum pode ficar curto e vazar; nesse caso, use um anel de vedação reforçado ou um prolongador adequado para bacia sanitária.
+2. **Girar ou arrastar o vaso depois de encostar no anel novo:** ao arrastar a louça sobre o anel de vedação, a massa butílica dobra para o lado e cria um canal de vazamento. Desça a bacia alinhada na vertical de uma só vez.
+3. **Esquecer as arruelas plásticas entre o parafuso metálico e a louça:** o contato direto da cabeça do parafuso com a cerâmica concentra pressão em um único ponto e facilita trincas quando alguém se senta no vaso.
+4. **Passar silicone antes de testar a descarga:** se houver qualquer microvazamento no anel ou no engate flexível, o silicone esconde a água até ela infiltrar no rejunte ou pingar no andar de baixo. Sempre teste 3 descargas completas com papel toalha seco ao redor da base antes de dar o acabamento.
+
+## Checklist de verificação final
+
+- Bacia sanitária 100% firme ao aplicar leve pressão lateral com as mãos, sem ranger nem balançar.
+- Nenhuma gota de água ao redor da base ou no engate flexível após 3 descargas seguidas.
+- Ausência total de cheiro de esgoto no banheiro após 24 horas de uso normal.
+- Registro aberto na regulagem certa e boia da caixa acoplada vedando sem correr água contínua para o vaso.
+
 ## Perguntas frequentes
 
 ### Por que o vaso voltou a dar mau cheiro mesmo sem vazar água?

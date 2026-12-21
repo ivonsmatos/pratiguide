@@ -36,6 +36,24 @@ Para registros históricos mais antigos (século XIX e primeira metade do sécul
 ### 4. Pesquise os acervos digitais do país de destino
 No **FamilySearch** (aba Pesquisar > Catálogo), filtre pelo **país e cidade estrangeiros** onde o brasileiro viveu. Muitos registros civis, censos e listas de fronteira (como fronteira Brasil-Uruguai, Brasil-Argentina e portos portugueses/norte-americanos) já estão digitalizados gratuitamente.
 
+## Quais informações reunir antes de contatar um consulado ou cartório
+
+Consulados e arquivos históricos atendem centenas de pedidos por semana e raramente fazem buscas genéricas sem dados mínimos. Monte um pequeno dossiê com os itens abaixo antes de enviar seu e-mail ou formulário:
+
+1. **Nome completo no Brasil e possíveis grafias no exterior:** inclua nome de solteira no caso de mulheres e abreviações usadas em cartas ou passaportes.
+2. **Tipo de ato e janela de datas (ideal de até 3 anos):** informe claramente se busca nascimento, casamento, óbito ou matrícula consular, indicando o ano aproximado e de onde veio essa estimativa (por exemplo, idade declarada em outro documento).
+3. **Cidade ou província onde a pessoa residiu:** consulados atendem por jurisdição geográfica. Saber se o antepassado viveu em Lisboa ou no Porto, ou em Nova York ou Boston, define exatamente qual repartição consular guardou o livro.
+4. **Filiação completa (nome do pai e da mãe):** é o dado mais decisivo para eliminar homônimos em cidades grandes ou em registros onde a data está aproximada.
+
+## Documentos indiretos que destravam buscas difíceis
+
+Quando o registro consular direto não aparece de primeira, quatro fontes secundárias costumam revelar a cidade e o ano certos:
+
+- **Processos de passaporte e carteiras de identidade antigas** guardados em arquivos estaduais brasileiros ou no Arquivo Nacional (SIAN).
+- **Notas sociais, obituários e editais de herança na Hemeroteca Digital Brasileira**, que frequentemente citam "falecido em Buenos Aires", "residente em Lisboa" ou "casado em Nova York".
+- **Registros de entrada e saída em portos (listas de passageiros)** mostrando o último endereço no exterior e o nome do contato no país de destino.
+- **Inventários e partilhas de bens no Brasil**, nos quais herdeiros residentes fora do país aparecem citados com procuração lavrada em consulado brasileiro (trazendo livro, folha e cidade do consulado).
+
 ## Perguntas frequentes
 
 ### Uma certidão estrangeira precisa de apostilamento para pesquisa genealógica?
