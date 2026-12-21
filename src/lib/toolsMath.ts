@@ -685,3 +685,398 @@ export function calculateFlooring(input: FlooringInput): FlooringResult {
     groutKg,
   }
 }
+
+// === 7. Backup 3-2-1 Planner ===
+export type Backup321Input = {
+  dataSizeTb: number
+  hasLocalBackup: boolean
+  localMediumDiffers: boolean
+  hasOffsiteBackup: boolean
+  hasImmutableOrOffline: boolean
+  testedRestoreRecently: boolean
+}
+
+export type Backup321Gap = {
+  id: string
+  rule: string
+  title: Record<Locale, string>
+  action: Record<Locale, string>
+}
+
+export function evaluateBackup321(input: Backup321Input) {
+  const sizeTb = Math.min(500, Math.max(0.1, Number.isFinite(input.dataSizeTb) ? input.dataSizeTb : 2))
+  const totalCopies = 1 + (input.hasLocalBackup ? 1 : 0) + (input.hasOffsiteBackup ? 1 : 0)
+  const mediaTypesCount = input.hasLocalBackup && input.localMediumDiffers ? 2 : 1
+  const offsiteCount = input.hasOffsiteBackup ? 1 : 0
+
+  let score = 15
+  if (input.hasLocalBackup) score += 25
+  if (input.hasLocalBackup && input.localMediumDiffers) score += 10
+  if (input.hasOffsiteBackup) score += 25
+  if (input.hasImmutableOrOffline) score += 15
+  if (input.testedRestoreRecently) score += 10
+
+  const gaps: Backup321Gap[] = []
+  if (!input.hasLocalBackup) {
+    gaps.push({
+      id: 'missing-local',
+      rule: '3 cópias',
+      title: {
+        pt: 'Falta cópia local rápida (regra das 3 cópias)',
+        en: 'Missing fast local backup copy (3 copies rule)',
+        es: 'Falta copia local rápida (regla de 3 copias)',
+      },
+      action: {
+        pt: 'Adicione um HD externo USB ou segundo NAS com backup automático (Restic, Borg ou Hyper Backup) para restaurar rápido sem depender de internet.',
+        en: 'Add an external USB drive or second NAS with automated backups (Restic, Borg or Hyper Backup) for fast local recovery.',
+        es: 'Agregue un disco USB externo o segundo NAS con respaldo automático (Restic, Borg o Hyper Backup) para recuperación rápida.',
+      },
+    })
+  } else if (!input.localMediumDiffers) {
+    gaps.push({
+      id: 'same-media',
+      rule: '2 mídias',
+      title: {
+        pt: 'Cópia local está no mesmo equipamento ou mídia',
+        en: 'Local backup shares the same device or storage pool',
+        es: 'La copia local comparte el mismo equipo o disco',
+      },
+      action: {
+        pt: 'Evite guardar o backup apenas em outra pasta/partição do mesmo NAS ou PC. Use um disco físico separado ou unidade externa.',
+        en: 'Do not keep your only backup in another folder or partition on the same NAS/PC. Use a separate physical drive or appliance.',
+        es: 'No guarde su único respaldo en otra carpeta del mismo NAS o PC. Use un disco físico independiente.',
+      },
+    })
+  }
+
+  if (!input.hasOffsiteBackup) {
+    gaps.push({
+      id: 'missing-offsite',
+      rule: '1 fora de casa',
+      title: {
+        pt: 'Nenhuma cópia fora de casa (risco de incêndio, roubo ou surto)',
+        en: 'No offsite copy (fire, theft or power surge risk)',
+        es: 'Sin copia externa (riesgo de incendio, robo o sobrecarga)',
+      },
+      action: {
+        pt: 'Envie uma cópia criptografada para nuvem de objetos (Backblaze B2, Cloudflare R2, BorgBase) ou mantenha um HD sincronizado na casa de um familiar.',
+        en: 'Send an encrypted copy to object storage (Backblaze B2, Cloudflare R2, BorgBase) or keep a rotated drive at a relative home.',
+        es: 'Envíe una copia cifrada a almacenamiento en la nube (Backblaze B2, R2, BorgBase) o guarde un disco en casa de un familiar.',
+      },
+    })
+  }
+
+  if (!input.hasImmutableOrOffline) {
+    gaps.push({
+      id: 'missing-immutable',
+      rule: '3-2-1-1',
+      title: {
+        pt: 'Sem proteção contra ransomware (cópia offline ou imutável)',
+        en: 'No ransomware protection (offline or immutable copy)',
+        es: 'Sin protección contra ransomware (copia offline o inmutable)',
+      },
+      action: {
+        pt: 'Ative Object Lock (imutabilidade) no bucket de nuvem ou desconecte fisicamente um HD externo após o backup mensal.',
+        en: 'Enable Object Lock (immutability) on your cloud bucket or keep one external drive physically unplugged between backups.',
+        es: 'Active Object Lock (inmutabilidad) en la nube o desconecte físicamente un disco externo tras cada respaldo.',
+      },
+    })
+  }
+
+  if (!input.testedRestoreRecently) {
+    gaps.push({
+      id: 'untested-restore',
+      rule: 'Teste (0 erros)',
+      title: {
+        pt: 'Restauração não testada nos últimos 90 dias',
+        en: 'Restore not tested in the last 90 days',
+        es: 'Restauración no probada en los últimos 90 días',
+      },
+      action: {
+        pt: 'Backup sem teste é aposta. Restaure 2 ou 3 arquivos aleatórios e confira a chave de criptografia em um local fora do servidor principal.',
+        en: 'An untested backup is a guess. Restore 2 or 3 random files and verify your encryption key is stored outside the main server.',
+        es: 'Un respaldo sin prueba es una apuesta. Restaure 2 o 3 archivos al azar y verifique su clave de cifrado fuera del servidor.',
+      },
+    })
+  }
+
+  const status: 'at_risk' | 'partial' | 'compliant_321' | 'hardened_32110' =
+    score >= 95
+      ? 'hardened_32110'
+      : totalCopies >= 3 && mediaTypesCount >= 2 && offsiteCount >= 1
+        ? 'compliant_321'
+        : totalCopies >= 2
+          ? 'partial'
+          : 'at_risk'
+
+  const estimatedCloudUsdMonth = Number((sizeTb * 6).toFixed(2))
+
+  return {
+    dataSizeTb: sizeTb,
+    totalCopies,
+    mediaTypesCount,
+    offsiteCount,
+    score,
+    status,
+    gaps,
+    estimatedCloudUsdMonth,
+  }
+}
+
+// === 8. Zigbee Mesh Planner ===
+export type ZigbeeWallType = 'drywall' | 'brick' | 'concrete'
+
+export type ZigbeeMeshInput = {
+  areaM2: number
+  floors: number
+  wallType: ZigbeeWallType
+  batteryDevices: number
+  routerDevices: number
+  wifi24Busy: boolean
+}
+
+export function calculateZigbeeMesh(input: ZigbeeMeshInput) {
+  const areaM2 = Math.min(1000, Math.max(20, Number.isFinite(input.areaM2) ? input.areaM2 : 90))
+  const floors = Math.min(4, Math.max(1, Math.floor(input.floors || 1)))
+  const batteryDevices = Math.min(200, Math.max(0, Math.floor(input.batteryDevices || 0)))
+  const routerDevices = Math.min(100, Math.max(0, Math.floor(input.routerDevices || 0)))
+
+  const areaPerRouter =
+    input.wallType === 'concrete' ? 22 : input.wallType === 'brick' ? 32 : 45
+  const byArea = Math.ceil(areaM2 / areaPerRouter)
+  const byFloors = floors * 2
+  const byBatteryLoad = Math.ceil(batteryDevices / 5)
+
+  const recommendedRouters = Math.max(2, byArea, byFloors, byBatteryLoad)
+  const routerDeficit = Math.max(0, recommendedRouters - routerDevices)
+  const totalDevices = batteryDevices + routerDevices
+  const suggestedChannel = input.wifi24Busy ? 25 : 20
+
+  const meshHealth: 'solid' | 'borderline' | 'weak' =
+    routerDeficit === 0 ? 'solid' : routerDeficit <= 2 ? 'borderline' : 'weak'
+
+  return {
+    areaM2,
+    floors,
+    batteryDevices,
+    routerDevices,
+    totalDevices,
+    recommendedRouters,
+    routerDeficit,
+    suggestedChannel,
+    meshHealth,
+  }
+}
+
+// === 9. Home Maintenance Calendar Generator ===
+export type PropertyType = 'apartment' | 'house'
+export type HomeClimate = 'humid_coastal' | 'dry' | 'temperate'
+export type MaintenanceFreq = 'monthly' | 'quarterly' | 'semiannual' | 'annual'
+
+export type HomeMaintenanceInput = {
+  propertyType: PropertyType
+  hasGardenOrRoof: boolean
+  hasAc: boolean
+  hasWaterTank: boolean
+  climate: HomeClimate
+}
+
+export type MaintenanceTask = {
+  id: string
+  frequency: MaintenanceFreq
+  title: Record<Locale, string>
+  why: Record<Locale, string>
+}
+
+export function buildHomeMaintenanceCalendar(input: HomeMaintenanceInput) {
+  const tasks: MaintenanceTask[] = [
+    {
+      id: 'dr-breaker-test',
+      frequency: 'monthly',
+      title: {
+        pt: 'Testar botão "T" do disjuntor DR no quadro elétrico',
+        en: 'Press the "Test" button on GFCI/RCD breakers',
+        es: 'Probar el botón de prueba del disyuntor diferencial',
+      },
+      why: {
+        pt: 'Garante que a proteção contra choques elétricos desarme na hora certa.',
+        en: 'Ensures shock-protection breakers trip reliably when needed.',
+        es: 'Asegura que la protección contra descargas eléctricas funcione.',
+      },
+    },
+    {
+      id: 'siphons-leaks',
+      frequency: 'monthly',
+      title: {
+        pt: 'Inspecionar sifões, engates flexíveis e registros sob pias',
+        en: 'Inspect under-sink traps, supply hoses and shutoff valves',
+        es: 'Revisar sifones, mangueras flexibles y llaves bajo lavabos',
+      },
+      why: {
+        pt: 'Detecta gotejamento lento antes de estufar armários ou causar mofo.',
+        en: 'Catches slow drips before cabinet swelling or hidden mold starts.',
+        es: 'Detecta goteos lentos antes de dañar muebles o generar moho.',
+      },
+    },
+    {
+      id: 'silicone-grout',
+      frequency: 'quarterly',
+      title: {
+        pt: 'Conferir silicone do box, pias e rejunte do banheiro',
+        en: 'Check shower caulk, sink seals and bathroom grout',
+        es: 'Revisar silicona de ducha, lavabos y fragua del baño',
+      },
+      why: {
+        pt: 'Fissuras no rejunte são a causa mais comum de infiltração na parede vizinha.',
+        en: 'Cracked caulk and grout are the top source of bathroom wall leaks.',
+        es: 'Las fisuras en la junta son la causa principal de humedad en muros.',
+      },
+    },
+    {
+      id: 'windows-hinges',
+      frequency: 'semiannual',
+      title: {
+        pt: 'Limpar trilhos de janelas/portas e lubrificar fechaduras',
+        en: 'Clean window tracks and lubricate hinges and locks',
+        es: 'Limpiar rieles de ventanas y lubricar bisagras y cerraduras',
+      },
+      why: {
+        pt: 'Evita drenos entupidos em chuva forte e desgaste prematuro de roldanas.',
+        en: 'Prevents rain overflow from clogged tracks and extends hardware life.',
+        es: 'Evita entrada de agua de lluvia y desgaste prematuro de herrajes.',
+      },
+    },
+    {
+      id: 'gas-hose-expiry',
+      frequency: 'annual',
+      title: {
+        pt: 'Conferir validade da mangueira e regulador de gás',
+        en: 'Check gas hose and regulator expiration dates',
+        es: 'Verificar fecha de vencimiento de manguera y regulador de gas',
+      },
+      why: {
+        pt: 'Mangueiras de PVC e reguladores vencem (geralmente a cada 5 anos) e ressecam.',
+        en: 'Flexible gas hoses and regulators degrade and expire over time.',
+        es: 'Mangueras y reguladores caducan y se resecan con los años.',
+      },
+    },
+  ]
+
+  if (input.hasAc) {
+    tasks.push(
+      {
+        id: 'ac-filter',
+        frequency: 'monthly',
+        title: {
+          pt: 'Lavar tela/filtro do ar-condicionado',
+          en: 'Wash AC intake mesh filters',
+          es: 'Lavar filtros de aire acondicionado',
+        },
+        why: {
+          pt: 'Reduz consumo elétrico e evita cheiro de mofo e perda de vazão.',
+          en: 'Cuts power draw and prevents musty odors and reduced airflow.',
+          es: 'Reduce consumo eléctrico y evita mal olor y pérdida de flujo.',
+        },
+      },
+      {
+        id: 'ac-deep-clean',
+        frequency: 'annual',
+        title: {
+          pt: 'Limpeza técnica completa da evaporadora e dreno do AC',
+          en: 'Schedule full AC coil and drain line cleaning',
+          es: 'Limpieza técnica completa de evaporadora y drenaje del AC',
+        },
+        why: {
+          pt: 'Previne pinga-pinga interno e protege o compressor.',
+          en: 'Prevents indoor condensate leaks and protects the compressor.',
+          es: 'Previene goteos internos y alarga la vida del compresor.',
+        },
+      },
+    )
+  }
+
+  if (input.propertyType === 'house' || input.hasGardenOrRoof) {
+    tasks.push(
+      {
+        id: 'gutters-drains',
+        frequency: 'quarterly',
+        title: {
+          pt: 'Limpar calhas, rufos e caixas de gordura/ralos externos',
+          en: 'Clear roof gutters, downspouts and outdoor drains',
+          es: 'Limpiar canaletas, desagües pluviales y rejillas externas',
+        },
+        why: {
+          pt: 'Folhas acumuladas causam retorno de água sob o telhado na primeira chuva forte.',
+          en: 'Clogged gutters push rainwater under eaves during heavy storms.',
+          es: 'Las hojas acumuladas provocan filtraciones bajo el techo en tormentas.',
+        },
+      },
+      {
+        id: 'roof-tiles-check',
+        frequency: 'annual',
+        title: {
+          pt: 'Vistoria visual do telhado, cumeeira e manta impermeável',
+          en: 'Inspect roof tiles, flashing and waterproofing membrane',
+          es: 'Inspección visual de tejas, babetas e impermeabilización',
+        },
+        why: {
+          pt: 'Trocar uma telha trincada custa centavos perto de refazer o forro.',
+          en: 'Fixing one cracked tile early avoids costly ceiling repairs.',
+          es: 'Cambiar una teja rota a tiempo evita rehacer el cielorraso.',
+        },
+      },
+    )
+  }
+
+  if (input.hasWaterTank) {
+    tasks.push({
+      id: 'water-tank-clean',
+      frequency: 'semiannual',
+      title: {
+        pt: 'Limpar e desinfetar a caixa d’água e checar a boia',
+        en: 'Clean and sanitize water storage tank and inspect float valve',
+        es: 'Limpiar y desinfectar el tanque de agua y revisar flotante',
+      },
+      why: {
+        pt: 'Recomendação sanitária a cada 6 meses para manter água potável e evitar transbordamento.',
+        en: 'Recommended every 6 months for safe water quality and leak prevention.',
+        es: 'Recomendado cada 6 meses para calidad sanitaria y evitar desbordes.',
+      },
+    })
+  }
+
+  if (input.climate === 'humid_coastal') {
+    tasks.push({
+      id: 'anti-mold-salt',
+      frequency: 'quarterly',
+      title: {
+        pt: 'Checar sinais de maresia/ferrugem em ferragens e mofo em armários',
+        en: 'Check hinges/hardware for salt corrosion and closets for mold',
+        es: 'Revisar corrosión por humedad en herrajes y moho en armarios',
+      },
+      why: {
+        pt: 'Ambientes úmidos ou litorâneos aceleram oxidação e fungos atrás de móveis.',
+        en: 'Humid and coastal air accelerates rust and hidden mildew behind furniture.',
+        es: 'La humedad alta acelera el óxido y los hongos detrás de muebles.',
+      },
+    })
+  }
+
+  const order: Record<MaintenanceFreq, number> = {
+    monthly: 1,
+    quarterly: 2,
+    semiannual: 3,
+    annual: 4,
+  }
+  tasks.sort((a, b) => order[a.frequency] - order[b.frequency])
+
+  return {
+    tasks,
+    counts: {
+      monthly: tasks.filter((t) => t.frequency === 'monthly').length,
+      quarterly: tasks.filter((t) => t.frequency === 'quarterly').length,
+      semiannual: tasks.filter((t) => t.frequency === 'semiannual').length,
+      annual: tasks.filter((t) => t.frequency === 'annual').length,
+    },
+  }
+}

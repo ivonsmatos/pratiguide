@@ -184,6 +184,63 @@ const HUB_TOOLS: Array<{
       es: '/es/calculadora-de-pisos',
     },
   },
+  {
+    id: 'backup-321',
+    badge: { pt: 'Homelab / Backup', en: 'Homelab / Backup', es: 'Homelab / Backup' },
+    name: {
+      pt: 'Planejador de Backup 3-2-1',
+      en: 'Backup 3-2-1 Planner',
+      es: 'Planificador de Backup 3-2-1',
+    },
+    summary: {
+      pt: 'Avalie sua estratégia atual contra a regra 3-2-1-1-0, descubra brechas e estime o custo de cópia externa na nuvem.',
+      en: 'Audit your current setup against the 3-2-1-1-0 rule, spot missing copies and estimate offsite cloud storage cost.',
+      es: 'Evalúe su esquema actual frente a la regla 3-2-1-1-0, detecte brechas y estime el costo de copia en la nube.',
+    },
+    href: {
+      pt: '/pt/planejador-backup-3-2-1',
+      en: '/en/backup-3-2-1-planner',
+      es: '/es/planificador-backup-3-2-1',
+    },
+  },
+  {
+    id: 'zigbee-mesh',
+    badge: { pt: 'Automação Local', en: 'Local Smart Home', es: 'Automatización Local' },
+    name: {
+      pt: 'Planejador de Malha Zigbee',
+      en: 'Zigbee Mesh Planner',
+      es: 'Planificador de Malla Zigbee',
+    },
+    summary: {
+      pt: 'Calcule quantos roteadores na tomada sua casa precisa por área, andares e paredes e escolha o canal sem conflito Wi-Fi.',
+      en: 'Calculate how many mains-powered Zigbee routers your home needs by area, floors and walls plus best Wi-Fi-safe channel.',
+      es: 'Calcule cuántos routers Zigbee necesita según área, pisos y muros y elija el canal libre de interferencia Wi-Fi.',
+    },
+    href: {
+      pt: '/pt/planejador-malha-zigbee',
+      en: '/en/zigbee-mesh-planner',
+      es: '/es/planificador-malla-zigbee',
+    },
+  },
+  {
+    id: 'home-maintenance',
+    badge: { pt: 'Reparo Doméstico', en: 'Home Repair', es: 'Reparación del Hogar' },
+    name: {
+      pt: 'Calendário de Manutenção da Casa',
+      en: 'Home Maintenance Calendar',
+      es: 'Calendario de Mantenimiento del Hogar',
+    },
+    summary: {
+      pt: 'Gere uma agenda anual imprimível (mensal, trimestral, semestral e anual) adaptada para casa ou apartamento.',
+      en: 'Generate a printable annual preventive schedule (monthly, quarterly, semiannual and annual) tailored to your home.',
+      es: 'Genere una agenda anual imprimible (mensual, trimestral, semestral y anual) adaptada a su vivienda.',
+    },
+    href: {
+      pt: '/pt/calendario-manutencao-casa',
+      en: '/en/home-maintenance-calendar',
+      es: '/es/calendario-mantenimiento-hogar',
+    },
+  },
 ]
 
 export async function generateMetadata({ params }: Args): Promise<Metadata> {
@@ -195,10 +252,10 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
     title: formatSeoTitle(`${copy.tools} gratuitas do PratiGuide`),
     description:
       locale === 'en'
-        ? '9 free browser-only PratiGuide tools across all 6 niches: NAS/RAID, Homelab Power, Zigbee, Security, Breach 24h, Paint, Flooring, Bee Hive and Genealogy.'
+        ? '12 free browser-only PratiGuide tools across all 6 niches: NAS/RAID, Backup 3-2-1, Homelab Power, Zigbee Mesh, Security, Paint, Flooring, Bee Hive and Genealogy.'
         : locale === 'es'
-          ? '9 herramientas gratuitas de PratiGuide en el navegador: NAS/RAID, Energía Homelab, Zigbee, Seguridad, Plan 24h, Pintura, Pisos, Caja de Abejas y Genealogía.'
-          : '9 ferramentas gratuitas no navegador para todos os nichos do PratiGuide: NAS/RAID, Energia Homelab, Zigbee, Segurança, Plano 24h, Tinta, Piso, Caixa de Abelhas e Genealogia.',
+          ? '12 herramientas gratuitas de PratiGuide en el navegador para todos los nichos: NAS/RAID, Backup 3-2-1, Energía, Zigbee, Seguridad, Pintura, Pisos y Genealogía.'
+          : '12 ferramentas gratuitas no navegador para todos os nichos do PratiGuide: NAS/RAID, Backup 3-2-1, Energia, Zigbee, Segurança, Tinta, Piso, Manutenção e Genealogia.',
     alternates: {
       canonical: `${base}/${locale}/ferramentas`,
       languages: {
@@ -219,10 +276,10 @@ export default async function ToolsIndexPage({ params }: Args) {
     locale === 'en' ? 'Open tool' : locale === 'es' ? 'Abrir herramienta' : 'Abrir ferramenta'
   const introText =
     locale === 'en'
-      ? 'Nine practical tools covering all six portal niches, running 100% in your browser with zero sign-up, instant visual feedback and copyable summaries.'
+      ? 'Twelve practical tools covering all six portal niches, running 100% in your browser with zero sign-up, instant visual feedback and copyable summaries.'
       : locale === 'es'
-        ? 'Nueve herramientas prácticas que cubren los seis nichos del portal, 100% en su navegador sin registro, con respuesta visual inmediata y resúmenes copiables.'
-        : 'Nove ferramentas práticas cobrindo os seis nichos do portal, rodando 100% no navegador, sem cadastro, com resultado visual imediato e resumo copiável.'
+        ? 'Doce herramientas prácticas que cubren los seis nichos del portal, 100% en su navegador sin registro, con respuesta visual inmediata y resúmenes copiables.'
+        : 'Doze ferramentas práticas cobrindo os seis nichos do portal, rodando 100% no navegador, sem cadastro, com resultado visual imediato e resumo copiável.'
 
   return (
     <main className="pg-tool-page">

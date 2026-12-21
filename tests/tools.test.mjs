@@ -3,11 +3,14 @@ import test from 'node:test'
 import {
   buildBreach24hPlan,
   buildGenealogyCitation,
+  buildHomeMaintenanceCalendar,
   calculateBeeHive,
   calculateBirthYearRange,
   calculateFlooring,
   calculateHomelabPower,
   calculatePaint,
+  calculateZigbeeMesh,
+  evaluateBackup321,
 } from '../src/lib/toolsMath.ts'
 
 test('Paint calculator: 50 m2 minus 4 m2 openings, 2 coats, 10 m2/L, 10% waste', () => {
@@ -104,4 +107,57 @@ test('Flooring calculator: 30 m2, 60x60cm, diagonal (15%), 1.44 m2/box', () => {
   assert.equal(res.boxesNeeded, 24)
   assert.equal(res.mortarKgPerM2, 5)
   assert.equal(res.mortarBags20kg, 9)
+})
+
+test('Backup 3-2-1 planner: full hardened setup scores 100 and 0 gaps', () => {
+  const full = evaluateBackup321({
+    dataSizeTb: 4,
+    hasLocalBackup: true,
+    localMediumDiffers: true,
+    hasOffsiteBackup: true,
+    hasImmutableOrOffline: true,
+    testedRestoreRecently: true,
+  })
+  assert.equal(full.score, 100)
+  assert.equal(full.status, 'hardened_32110')
+  assert.equal(full.gaps.length, 0)
+
+  const risky = evaluateBackup321({
+    dataSizeTb: 2,
+    hasLocalBackup: false,
+    localMediumDiffers: false,
+    hasOffsiteBackup: false,
+    hasImmutableOrOffline: false,
+    testedRestoreRecently: false,
+  })
+  assert.equal(risky.status, 'at_risk')
+  assert.ok(risky.gaps.length >= 4)
+})
+
+test('Zigbee mesh planner: 120 m2, 2 floors, concrete, 20 sensors needs >= 6 routers', () => {
+  const res = calculateZigbeeMesh({
+    areaM2: 120,
+    floors: 2,
+    wallType: 'concrete',
+    batteryDevices: 20,
+    routerDevices: 3,
+    wifi24Busy: true,
+  })
+  assert.ok(res.recommendedRouters >= 6)
+  assert.equal(res.suggestedChannel, 25)
+  assert.equal(res.meshHealth, 'weak')
+})
+
+test('Home maintenance calendar: house with AC, roof and water tank includes all relevant tasks', () => {
+  const cal = buildHomeMaintenanceCalendar({
+    propertyType: 'house',
+    hasGardenOrRoof: true,
+    hasAc: true,
+    hasWaterTank: true,
+    climate: 'humid_coastal',
+  })
+  assert.ok(cal.tasks.some((t) => t.id === 'gutters-drains'))
+  assert.ok(cal.tasks.some((t) => t.id === 'water-tank-clean'))
+  assert.ok(cal.tasks.some((t) => t.id === 'ac-filter'))
+  assert.ok(cal.tasks.some((t) => t.id === 'anti-mold-salt'))
 })

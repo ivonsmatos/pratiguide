@@ -1,10 +1,13 @@
 import { RichText } from '@payloadcms/richtext-lexical/react'
+import { Backup321PlannerClient } from '@/components/tools/Backup321PlannerClient'
 import { BeeHiveCalculatorClient } from '@/components/tools/BeeHiveCalculatorClient'
 import { Breach24hPlanClient } from '@/components/tools/Breach24hPlanClient'
 import { FlooringCalculatorClient } from '@/components/tools/FlooringCalculatorClient'
 import { GenealogyToolClient } from '@/components/tools/GenealogyToolClient'
+import { HomeMaintenanceCalendarClient } from '@/components/tools/HomeMaintenanceCalendarClient'
 import { HomelabPowerCalculatorClient } from '@/components/tools/HomelabPowerCalculatorClient'
 import { PaintCalculatorClient } from '@/components/tools/PaintCalculatorClient'
+import { ZigbeeMeshPlannerClient } from '@/components/tools/ZigbeeMeshPlannerClient'
 import { getSiteUrl, type Locale, uiCopy } from '@/lib/site'
 
 type FaqItem = { id?: string | null; question: string; answer: string }
@@ -139,6 +142,59 @@ const NICHE_META: Record<
       ],
     },
   },
+  'backup-321': {
+    kicker: { pt: 'Homelab / Backup', en: 'Homelab / Backup', es: 'Homelab / Backup' },
+    related: {
+      pt: [
+        { href: '/pt/calculadora-nas-raid', label: 'Calculadora NAS/RAID (capacidade útil e tolerância a falhas)' },
+        { href: '/pt/calculadora-energia-homelab', label: 'Calculadora de Custo de Energia do Homelab' },
+        { href: '/pt/homelab-self-hosting-nas', label: 'Todos os guias de Homelab e NAS' },
+      ],
+      en: [
+        { href: '/en/nas-raid-calculator', label: 'NAS/RAID Capacity Calculator' },
+        { href: '/en/homelab-power-cost-calculator', label: 'Homelab Power Cost Calculator' },
+      ],
+      es: [
+        { href: '/es/calculadora-nas-raid', label: 'Calculadora NAS/RAID' },
+        { href: '/es/calculadora-energia-homelab', label: 'Calculadora de Energía del Homelab' },
+      ],
+    },
+  },
+  'zigbee-mesh': {
+    kicker: { pt: 'Automação Local', en: 'Local Smart Home', es: 'Automatización Local' },
+    related: {
+      pt: [
+        { href: '/pt/ferramentas/comparador-zigbee', label: 'Comparador Zigbee, Thread e Matter' },
+        { href: '/pt/automacao-residencial-local-sem-nuvem', label: 'Todos os guias de Automação Residencial Local' },
+      ],
+      en: [
+        { href: '/en/ferramentas/comparador-zigbee', label: 'Zigbee, Thread & Matter Comparator' },
+        { href: '/en/automacao-residencial-local-sem-nuvem', label: 'Browse all Local Smart Home guides' },
+      ],
+      es: [
+        { href: '/es/ferramentas/comparador-zigbee', label: 'Comparador Zigbee, Thread y Matter' },
+        { href: '/es/automacao-residencial-local-sem-nuvem', label: 'Ver todas las guías de Automatización Local' },
+      ],
+    },
+  },
+  'home-maintenance': {
+    kicker: { pt: 'Reparo Doméstico', en: 'Home Repair', es: 'Reparación del Hogar' },
+    related: {
+      pt: [
+        { href: '/pt/calculadora-de-tinta', label: 'Calculadora de Tinta (litros e latas)' },
+        { href: '/pt/calculadora-de-piso', label: 'Calculadora de Piso e Revestimento' },
+        { href: '/pt/reparo-domestico-manutencao-da-casa', label: 'Todos os guias de Reparo Doméstico' },
+      ],
+      en: [
+        { href: '/en/paint-calculator', label: 'Paint Calculator' },
+        { href: '/en/flooring-tile-calculator', label: 'Flooring & Tile Calculator' },
+      ],
+      es: [
+        { href: '/es/calculadora-de-pintura', label: 'Calculadora de Pintura' },
+        { href: '/es/calculadora-de-pisos', label: 'Calculadora de Pisos' },
+      ],
+    },
+  },
 }
 
 export function GenericToolView({
@@ -233,6 +289,9 @@ export function GenericToolView({
         {component === 'homelab-power' ? <HomelabPowerCalculatorClient locale={locale} /> : null}
         {component === 'breach-24h' ? <Breach24hPlanClient locale={locale} /> : null}
         {component === 'flooring' ? <FlooringCalculatorClient locale={locale} /> : null}
+        {component === 'backup-321' ? <Backup321PlannerClient locale={locale} /> : null}
+        {component === 'zigbee-mesh' ? <ZigbeeMeshPlannerClient locale={locale} /> : null}
+        {component === 'home-maintenance' ? <HomeMaintenanceCalendarClient locale={locale} /> : null}
 
         {faqs.length > 0 ? (
           <section className="raid-section raid-faq-section" style={{ marginTop: 28 }}>
