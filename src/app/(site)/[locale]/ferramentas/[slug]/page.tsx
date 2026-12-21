@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { PortalSidebar } from '@/components/PortalSidebar'
 import { InteractiveToolClient } from '@/components/tools/InteractiveToolClient'
 import { TOOLS_CATALOG } from '@/lib/toolsCatalog'
 import { formatSeoTitle, getSiteUrl, isLocale, uiCopy } from '@/lib/site'
@@ -43,17 +42,22 @@ export default async function ToolDetailPage({ params }: Args) {
   const copy = uiCopy[locale]
   const base = getSiteUrl()
   const canonicalUrl = `${base}/${locale}/ferramentas/${tool.slug}`
+  const nextLabel = locale === 'en' ? 'Next step:' : locale === 'es' ? 'Próximo paso:' : 'Próximo passo:'
   const jsonLd = [
     {
       '@context': 'https://schema.org',
-      '@type': 'SoftwareApplication',
+      '@type': 'WebApplication',
       name: tool.name[locale],
       description: tool.summary[locale],
       applicationCategory: 'UtilitiesApplication',
       operatingSystem: 'Web',
-      isAccessibleForFree: true,
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: locale === 'pt' ? 'BRL' : 'USD',
+      },
       url: canonicalUrl,
-      inLanguage: locale,
+      inLanguage: locale === 'pt' ? 'pt-BR' : locale,
     },
     {
       '@context': 'https://schema.org',
@@ -67,42 +71,34 @@ export default async function ToolDetailPage({ params }: Args) {
   ]
 
   return (
-    <main className="nxp-inner-page">
+    <main className="pg-tool-page">
       <script dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} type="application/ld+json" />
 
-      <div className="nxp-page-title">
-        <div className="site-container">
-          <h1 className="nxp-page-title-heading">{tool.name[locale]}</h1>
-          <nav className="nxp-breadcrumb" aria-label="Breadcrumb">
+      <div className="pg-tool-shell">
+        <header className="pg-tool-hero">
+          <nav className="nxp-breadcrumb" aria-label="Breadcrumb" style={{ marginBottom: 12 }}>
             <a href={`/${locale}`}>{copy.home}</a>
             <span>/</span>
             <a href={`/${locale}/ferramentas`}>{copy.tools}</a>
             <span>/</span>
             <span className="current">{tool.name[locale]}</span>
           </nav>
-        </div>
-      </div>
+          <span className="pg-tool-kicker">{copy.tools}</span>
+          <h1>{tool.name[locale]}</h1>
+          <p className="pg-tool-hero-sub">{tool.directAnswer[locale]}</p>
+        </header>
 
-      <div className="site-container nxp-article-split">
-        <div className="nxp-article-main">
-          <div className="nxp-cat-intro">
-            <p>{tool.summary[locale]}</p>
-          </div>
+        <InteractiveToolClient type={tool.type} locale={locale} />
 
-          <section className="direct-answer" aria-label={copy.directAnswer}>
-            <span className="section-kicker">{copy.directAnswer}</span>
-            <p>{tool.directAnswer[locale]}</p>
-          </section>
-
-          <InteractiveToolClient type={tool.type} locale={locale} />
-
-          <section className="callout callout-info" style={{ marginTop: 32 }}>
-            <strong>Próximo passo:</strong>{' '}
-            <a href={`/${locale}/${tool.relatedSlug}`}>{tool.relatedLabel[locale]} →</a>
-          </section>
-        </div>
-
-        <PortalSidebar locale={locale} source={`tool:${tool.slug}`} />
+        <section
+          className="pg-tool-card"
+          style={{ marginTop: 24, background: 'var(--pg-tool-teal-tint)', borderColor: '#bfe0d8' }}
+        >
+          <strong style={{ color: 'var(--pg-tool-teal-dark)' }}>{nextLabel}</strong>{' '}
+          <a href={`/${locale}/${tool.relatedSlug}`} style={{ color: 'var(--pg-tool-teal-dark)', fontWeight: 700 }}>
+            {tool.relatedLabel[locale]} →
+          </a>
+        </section>
       </div>
     </main>
   )

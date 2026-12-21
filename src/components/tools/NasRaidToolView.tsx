@@ -316,7 +316,7 @@ export function NasRaidToolView({ tool, locale, isDraftPreview, searchParams }: 
   }
 
   return (
-    <main className="nxp-inner-page raid-tool-page">
+    <main className="pg-tool-page">
       <script dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} type="application/ld+json" />
 
       {isDraftPreview ? (
@@ -328,27 +328,24 @@ export function NasRaidToolView({ tool, locale, isDraftPreview, searchParams }: 
         </div>
       ) : null}
 
-      <div className="nxp-page-title">
-        <div className="site-container">
-          <h1 className="nxp-page-title-heading">{tool.name}</h1>
-          <nav className="nxp-breadcrumb" aria-label="Breadcrumb">
+      <div className="pg-tool-shell">
+        <header className="pg-tool-hero">
+          <nav className="nxp-breadcrumb" aria-label="Breadcrumb" style={{ marginBottom: 12 }}>
             <a href={`/${locale}`}>{copy.home}</a>
+            <span>/</span>
+            <a href={`/${locale}/ferramentas`}>{copy.tools}</a>
             <span>/</span>
             <span className="current">{tool.name}</span>
           </nav>
-        </div>
-      </div>
-
-      <div className="site-container raid-tool-container">
-        {tool.answer?.directAnswer ? (
-          <section className="direct-answer" aria-label={copy.directAnswer}>
-            <span className="section-kicker">{copy.directAnswer}</span>
-            <p>{tool.answer.directAnswer}</p>
-          </section>
-        ) : null}
+          <span className="pg-tool-kicker">Homelab / NAS</span>
+          <h1>{tool.name}</h1>
+          {tool.answer?.directAnswer ? (
+            <p className="pg-tool-hero-sub">{tool.answer.directAnswer}</p>
+          ) : null}
+        </header>
 
         {tool.intro && typeof tool.intro === 'object' ? (
-          <div className="raid-intro-prose prose">
+          <div className="raid-intro-prose prose" style={{ marginBottom: 20 }}>
             <RichText
               data={tool.intro as Parameters<typeof RichText>[0]['data']}
               disableContainer
@@ -362,58 +359,62 @@ export function NasRaidToolView({ tool, locale, isDraftPreview, searchParams }: 
           initialSizeTB={parsed.sizeTB}
         />
 
-        <section className="raid-section">
-          <h2>{ed.howToReadTitle}</h2>
-          {ed.howToReadParagraphs.map((para, idx) => (
-            <p key={idx}>{para}</p>
-          ))}
-        </section>
+        <div className="pg-tool-card" style={{ marginBottom: 24 }}>
+          <section className="raid-section" style={{ marginBottom: 28 }}>
+            <h2>{ed.howToReadTitle}</h2>
+            {ed.howToReadParagraphs.map((para, idx) => (
+              <p key={idx}>{para}</p>
+            ))}
+          </section>
 
-        <section className="raid-section">
-          <h2>{ed.formulaTitle}</h2>
-          <p>{ed.formulaIntro}</p>
-          <div className="raid-table-scroll">
-            <table className="raid-table">
-              <thead>
-                <tr>
-                  {ed.formulaHeaders.map((header) => (
-                    <th key={header} scope="col">
-                      {header}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {ed.formulaRows.map((row) => (
-                  <tr key={row[0]}>
-                    <th scope="row">{row[0]}</th>
-                    <td>{row[1]}</td>
-                    <td>{row[2]}</td>
-                    <td>{row[3]}</td>
+          <section className="raid-section" style={{ marginBottom: 0 }}>
+            <h2>{ed.formulaTitle}</h2>
+            <p>{ed.formulaIntro}</p>
+            <div className="raid-table-scroll">
+              <table className="raid-table">
+                <thead>
+                  <tr>
+                    {ed.formulaHeaders.map((header) => (
+                      <th key={header} scope="col">
+                        {header}
+                      </th>
+                    ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
+                </thead>
+                <tbody>
+                  {ed.formulaRows.map((row) => (
+                    <tr key={row[0]}>
+                      <th scope="row">{row[0]}</th>
+                      <td className="pg-tool-mono">{row[1]}</td>
+                      <td className="pg-tool-mono">{row[2]}</td>
+                      <td>{row[3]}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
 
         {faqs.length > 0 ? (
           <section className="raid-section raid-faq-section">
             <h2>{ed.faqTitle}</h2>
             <div className="raid-faq-list">
               {faqs.map((item, idx) => (
-                <article key={item.id ?? idx} className="raid-faq-item">
-                  <h3>{item.question}</h3>
-                  <p>{item.answer}</p>
+                <article key={item.id ?? idx} className="pg-tool-card" style={{ padding: 18 }}>
+                  <h3 style={{ margin: '0 0 8px', fontSize: '1.02rem' }}>{item.question}</h3>
+                  <p style={{ margin: 0 }}>{item.answer}</p>
                 </article>
               ))}
             </div>
           </section>
         ) : null}
 
-        <section className="raid-section">
-          <h2>{ed.sourcesTitle}</h2>
-          <p>{ed.relatedLinksIntro}</p>
+        <section className="pg-tool-card" style={{ marginBottom: 24 }}>
+          <h2 className="pg-tool-card-title" style={{ marginBottom: 10 }}>
+            {ed.sourcesTitle}
+          </h2>
+          <p className="pg-context-copy">{ed.relatedLinksIntro}</p>
           <ul className="raid-links-list">
             {ed.relatedLinks.map((link) => (
               <li key={link.href}>
@@ -433,10 +434,10 @@ export function NasRaidToolView({ tool, locale, isDraftPreview, searchParams }: 
           </ul>
         </section>
 
-        <section className="raid-next-step" aria-label={ed.nextStepKicker}>
-          <span className="section-kicker">{ed.nextStepKicker}</span>
-          <h2>{ed.nextStepTitle}</h2>
-          <p>{ed.nextStepDesc}</p>
+        <section className="pg-tool-card" style={{ background: 'var(--pg-tool-teal-tint)', borderColor: '#bfe0d8' }} aria-label={ed.nextStepKicker}>
+          <span className="pg-tool-kicker" style={{ background: '#ffffff' }}>{ed.nextStepKicker}</span>
+          <h2 style={{ margin: '6px 0 8px', fontSize: '1.3rem', color: 'var(--pg-tool-teal-dark)' }}>{ed.nextStepTitle}</h2>
+          <p style={{ margin: '0 0 16px', color: 'var(--pg-tool-teal-dark)' }}>{ed.nextStepDesc}</p>
           <form action="/api/newsletter" method="post" className="raid-newsletter-form">
             <input type="hidden" name="locale" value={locale} />
             <input type="hidden" name="source" value="lead-magnet:calculadora-nas-raid" />
@@ -451,7 +452,7 @@ export function NasRaidToolView({ tool, locale, isDraftPreview, searchParams }: 
               placeholder={ed.nextStepPlaceholder}
               autoComplete="email"
             />
-            <button type="submit" className="nxp-btn-primary">
+            <button type="submit" className="pg-btn-teal">
               {ed.nextStepButton}
             </button>
           </form>

@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { PortalSidebar } from '@/components/PortalSidebar'
 import { formatSeoTitle, getSiteUrl, isLocale, uiCopy } from '@/lib/site'
 import { TOOLS_CATALOG } from '@/lib/toolsCatalog'
 
@@ -8,19 +7,10 @@ export const revalidate = 86400
 
 type Args = { params: Promise<{ locale: string }> }
 
-const TOOL_COVERS: Record<string, { src: string; badge: string }> = {
-  'calculadora-nas-raid': {
-    src: '/images/covers/homelab-nas-raid.jpg',
-    badge: 'Homelab',
-  },
-  'comparador-zigbee': {
-    src: '/images/covers/smarthome-zigbee-sensors.jpg',
-    badge: 'Automação',
-  },
-  'checklist-seguranca-homelab': {
-    src: '/images/covers/security-passwords-2fa.jpg',
-    badge: 'Segurança',
-  },
+const TOOL_BADGES: Record<string, { pt: string; en: string; es: string }> = {
+  'calculadora-nas-raid': { pt: 'Homelab / NAS', en: 'Homelab / NAS', es: 'Homelab / NAS' },
+  'comparador-zigbee': { pt: 'Automação Local', en: 'Local Smart Home', es: 'Automatización Local' },
+  'checklist-seguranca-homelab': { pt: 'Segurança Digital', en: 'Digital Security', es: 'Seguridad Digital' },
 }
 
 export async function generateMetadata({ params }: Args): Promise<Metadata> {
@@ -31,7 +21,11 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
   return {
     title: formatSeoTitle(`${copy.tools} gratuitas para homelab e casa local`),
     description:
-      'Use gratuitamente a Calculadora de NAS e RAID, o Comparador Zigbee e o Gerador de Checklist de Segurança do PratiGuide, sem cadastro.',
+      locale === 'en'
+        ? 'Free browser-only PratiGuide tools: NAS/RAID calculator, Zigbee comparator and security checklist with zero sign-up.'
+        : locale === 'es'
+          ? 'Herramientas gratuitas de PratiGuide en el navegador: calculadora NAS/RAID, comparador Zigbee y checklist de seguridad sin registro.'
+          : 'Use gratuitamente a Calculadora de NAS e RAID, o Comparador Zigbee e o Gerador de Checklist de Segurança do PratiGuide, sem cadastro.',
     alternates: {
       canonical: `${base}/${locale}/ferramentas`,
       languages: {
@@ -50,62 +44,46 @@ export default async function ToolsIndexPage({ params }: Args) {
   const copy = uiCopy[locale]
   const openLabel =
     locale === 'en' ? 'Open tool' : locale === 'es' ? 'Abrir herramienta' : 'Abrir ferramenta'
+  const introText =
+    locale === 'en'
+      ? 'Every tool runs 100% in your browser with zero sign-up, instant visual comparison, shareable parameters and copyable summaries.'
+      : locale === 'es'
+        ? 'Todas las herramientas funcionan 100% en su navegador sin registro, con comparativa visual inmediata y resúmenes copiables.'
+        : 'Todas as ferramentas rodam 100% no navegador, sem cadastro, com comparativo visual imediato e resumo pronto para copiar.'
 
   return (
-    <main className="nxp-inner-page">
-      <div className="nxp-page-title">
-        <div className="site-container">
-          <h1 className="nxp-page-title-heading">{copy.tools} gratuitas do PratiGuide</h1>
-          <nav className="nxp-breadcrumb" aria-label="Breadcrumb">
+    <main className="pg-tool-page">
+      <div className="pg-tool-shell">
+        <header className="pg-tool-hero">
+          <nav className="nxp-breadcrumb" aria-label="Breadcrumb" style={{ marginBottom: 12 }}>
             <a href={`/${locale}`}>{copy.home}</a>
             <span>/</span>
             <span className="current">{copy.tools}</span>
           </nav>
+          <span className="pg-tool-kicker">100% Browser / Free</span>
+          <h1>
+            {copy.tools} <span className="pg-tool-hero-accent">PratiGuide</span>
+          </h1>
+          <p className="pg-tool-hero-sub">{introText}</p>
+        </header>
+
+        <div className="pg-hub-grid">
+          {TOOLS_CATALOG.map((tool) => {
+            const badge = TOOL_BADGES[tool.slug]?.[locale] ?? copy.tools
+            return (
+              <article className="pg-hub-card" key={tool.slug}>
+                <div>
+                  <span className="pg-badge pg-badge-teal-soft">{badge}</span>
+                  <h2>{tool.name[locale]}</h2>
+                  <p>{tool.summary[locale]}</p>
+                </div>
+                <a className="pg-btn-teal" href={`/${locale}/ferramentas/${tool.slug}`}>
+                  {openLabel} →
+                </a>
+              </article>
+            )
+          })}
         </div>
-      </div>
-
-      <div className="site-container nxp-article-split">
-        <div className="nxp-article-main">
-          <div className="nxp-cat-intro">
-            <p>
-              Um artigo responde e uma ferramenta ajuda a decidir na hora. Todas as ferramentas abaixo rodam direto no navegador, sem cadastro obrigatório.
-            </p>
-          </div>
-
-          <div className="nxp-box-grid">
-            {TOOLS_CATALOG.map((tool) => {
-              const visual = TOOL_COVERS[tool.slug] ?? {
-                src: '/images/covers/homelab-server.jpg',
-                badge: copy.tools,
-              }
-              return (
-                <article className="nxp-box-card" key={tool.slug}>
-                  <a className="nxp-box-thumb" href={`/${locale}/ferramentas/${tool.slug}`}>
-                    <img src={visual.src} alt={tool.name[locale]} width={520} height={325} />
-                  </a>
-                  <div className="nxp-box-details">
-                    <div className="nxp-box-meta">
-                      <span className="nxp-tag-soft">{visual.badge}</span>
-                      <span className="nxp-box-author">{copy.tools}</span>
-                    </div>
-                    <h2>
-                      <a href={`/${locale}/ferramentas/${tool.slug}`}>{tool.name[locale]}</a>
-                    </h2>
-                    <p>{tool.summary[locale]}</p>
-                    <a
-                      className="nxp-btn-primary nxp-box-cta"
-                      href={`/${locale}/ferramentas/${tool.slug}`}
-                    >
-                      {openLabel}
-                    </a>
-                  </div>
-                </article>
-              )
-            })}
-          </div>
-        </div>
-
-        <PortalSidebar locale={locale} source="tools-index" compact hideToolsPromo />
       </div>
     </main>
   )
