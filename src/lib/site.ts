@@ -1264,6 +1264,54 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/bees-rational-hive-box.jpg',
     alt: 'Comparativo técnico entre caixa racional modelo INPA vertical e modelo nordestina horizontal com medidas internas por espécie',
   },
+  'chaves-ssh-e-acesso-sem-senha-fraca-seguranca-nos-servidores-de-casa': {
+    src: '/images/covers/homelab-server.jpg',
+    alt: 'Configuração de chaves SSH Ed25519 sem senha fraca para administração segura de servidores domésticos Linux no homelab',
+  },
+  'sensor-de-presenca-mmwave-a-luz-que-nao-apaga-com-voce-parado-no-sofa': {
+    src: '/images/covers/smarthome-zigbee-sensors.jpg',
+    alt: 'Sensor de presença mmWave calibrado no Home Assistant para manter luz acesa mesmo com pessoa parada no sofá ou escritório',
+  },
+  'clonagem-de-whatsapp-pelo-codigo-sms-o-golpe-do-anuncio-e-a': {
+    src: '/images/covers/security-passwords-2fa.jpg',
+    alt: 'Proteção contra clonagem de WhatsApp por código SMS usando confirmação em duas etapas com PIN e roteiro de recuperação',
+  },
+  'hemeroteca-digital-gratuita-jornais-antigos-para-achar-obituarios-e': {
+    src: '/images/covers/genealogy-archives.jpg',
+    alt: 'Pesquisa em jornais antigos digitalizados na Hemeroteca Digital para localizar obituários, missas de sétimo dia e editais',
+  },
+  'valvula-de-descarga-vazando-sem-parar-troca-do-reparo-interno-completo': {
+    src: '/images/covers/repair-sink-siphon.jpg',
+    alt: 'Troca do kit de reparo interno completo de válvula de descarga de parede sem quebrar azulejo para estancar vazamento',
+  },
+  'temperatura-dentro-da-colonia-termometro-sombra-e-isolamento-da-caixa': {
+    src: '/images/covers/bees-stingless-hive.jpg',
+    alt: 'Controle térmico de colônia de abelhas sem ferrão com termômetro externo, telhado duplo sombreado e madeira grossa',
+  },
+  'logs-do-homelab-onde-guardar-quanto-tempo-manter-e-como-ler-um-alerta': {
+    src: '/images/covers/homelab-server.jpg',
+    alt: 'Rotação de logs do Docker e journald no homelab com alertas críticos de disco, SMART e falhas de backup',
+  },
+  'sensor-de-fumaca-e-de-gas-com-alerta-local-sirene-luz-e-notificacao': {
+    src: '/images/covers/smarthome-ha-setup.jpg',
+    alt: 'Detectores certificados de fumaça e gás integrados localmente ao Home Assistant com sirene, luzes de saída e alerta crítico',
+  },
+  'troca-de-chip-sim-swap-proteja-o-numero-que-recebe-os-seus-codigos': {
+    src: '/images/covers/security-2fa-keys.jpg',
+    alt: 'Proteção contra golpe de SIM swap migrando códigos de segurança do SMS para autenticador TOTP, passkeys e senha na operadora',
+  },
+  'listas-de-passageiros-de-navios-portos-datas-e-as-grafias-do-sobrenome': {
+    src: '/images/covers/genealogy-archives.jpg',
+    alt: 'Pesquisa em listas de passageiros de navios e livros da Hospedaria de Imigrantes com variações fonéticas de sobrenomes',
+  },
+  'misturador-monocomando-pingando-troca-do-cartucho-ceramico-em-30': {
+    src: '/images/covers/repair-tools-home.jpg',
+    alt: 'Troca rápida do cartucho cerâmico de misturador monocomando pingando com chave Allen e chave inglesa sem trocar a torneira',
+  },
+  'alimentacao-proteica-com-polen-quando-oferecer-e-como-preparar-com': {
+    src: '/images/covers/bees-honey-flowers.jpg',
+    alt: 'Preparo seguro de bombom de pólen envolto em cera mista para alimentação proteica de abelhas nativas em períodos de escassez',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)
