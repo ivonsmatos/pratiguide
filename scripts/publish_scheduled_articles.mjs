@@ -46,18 +46,20 @@ if (due.docs.length === 0) {
 }
 
 for (const doc of due.docs) {
-  await payload.update({
-    collection: 'articles',
-    id: doc.id,
-    locale: 'pt',
-    draft: false,
-    overrideAccess: true,
-    context: { skipTranslation: true },
-    data: {
-      _status: 'published',
-    },
-  })
-  console.log(`PUBLISHED_SCHEDULED id=${doc.id} slug=${doc.slug} publishedAt=${doc.publishedAt}`)
+  for (const loc of ['pt', 'en', 'es']) {
+    await payload.update({
+      collection: 'articles',
+      id: doc.id,
+      locale: loc,
+      draft: false,
+      overrideAccess: true,
+      context: { skipTranslation: true },
+      data: {
+        _status: 'published',
+      },
+    })
+  }
+  console.log(`PUBLISHED_SCHEDULED id=${doc.id} slug=${doc.slug} publishedAt=${doc.publishedAt} locales=pt,en,es`)
 }
 
 process.exit(0)
