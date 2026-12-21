@@ -338,9 +338,9 @@ async function main() {
             },
             answer: answerPayload,
             translationStatus: { ...st },
-            _status: doc._status === 'draft' ? 'draft' : 'published',
+            _status: source._status === 'draft' ? 'draft' : 'published',
           },
-          draft: doc._status === 'draft',
+          draft: source._status === 'draft',
           overrideAccess: true,
           context: { skipTranslation: true },
         })
