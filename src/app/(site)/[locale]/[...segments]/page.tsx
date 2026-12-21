@@ -9,6 +9,7 @@ import { ArticleContent } from '@/components/ArticleContent'
 import { ContactForm } from '@/components/ContactForm'
 import { PortalPagination } from '@/components/PortalPagination'
 import { PortalSidebar } from '@/components/PortalSidebar'
+import { GenericToolView } from '@/components/tools/GenericToolView'
 import { NasRaidToolView } from '@/components/tools/NasRaidToolView'
 import {
   EDITORIAL_FEATURED_SLUGS,
@@ -419,6 +420,19 @@ export default async function DynamicSegmentPage({ params, searchParams }: Args)
           locale={route.locale}
           isDraftPreview={route.isDraftPreview}
           searchParams={query}
+        />
+      )
+    }
+    if (
+      route.tool.component === 'paint' ||
+      route.tool.component === 'bee-hive' ||
+      route.tool.component === 'genealogy'
+    ) {
+      return (
+        <GenericToolView
+          tool={route.tool}
+          locale={route.locale}
+          isDraftPreview={route.isDraftPreview}
         />
       )
     }

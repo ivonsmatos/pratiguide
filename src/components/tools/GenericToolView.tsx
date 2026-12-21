@@ -1,0 +1,208 @@
+import { RichText } from '@payloadcms/richtext-lexical/react'
+import { BeeHiveCalculatorClient } from '@/components/tools/BeeHiveCalculatorClient'
+import { GenealogyToolClient } from '@/components/tools/GenealogyToolClient'
+import { PaintCalculatorClient } from '@/components/tools/PaintCalculatorClient'
+import { getSiteUrl, type Locale, uiCopy } from '@/lib/site'
+
+type FaqItem = { id?: string | null; question: string; answer: string }
+
+type ToolDoc = {
+  id: number | string
+  name: string
+  slug: string
+  component?: string | null
+  intro?: unknown
+  faq?: FaqItem[] | null
+  seo?: { metaTitle?: string | null; metaDescription?: string | null } | null
+  answer?: { directAnswer?: string | null } | null
+}
+
+function safeJsonLd(value: unknown) {
+  return JSON.stringify(value).replace(/</g, '\\u003c')
+}
+
+const NICHE_META: Record<
+  string,
+  {
+    kicker: Record<Locale, string>
+    related: Record<Locale, Array<{ href: string; label: string }>>
+  }
+> = {
+  paint: {
+    kicker: { pt: 'Reparo Doméstico', en: 'Home Repair', es: 'Reparación del Hogar' },
+    related: {
+      pt: [
+        { href: '/pt/mofo-e-infiltracao-descubra-a-origem-antes-de-pintar-por-cima', label: 'Mofo e infiltração: descubra a origem antes de pintar por cima' },
+        { href: '/pt/pequenos-reparos-que-evitam-obra-grande-os-10-sinais-para-agir-cedo', label: 'Pequenos reparos que evitam obra grande: os 10 sinais' },
+        { href: '/pt/reparo-domestico-manutencao-da-casa', label: 'Todos os guias de Reparo Doméstico' },
+      ],
+      en: [
+        { href: '/en/reparo-domestico-manutencao-da-casa', label: 'Browse all Home Repair & Maintenance guides' },
+        { href: '/en/ferramentas', label: 'All free PratiGuide tools' },
+      ],
+      es: [
+        { href: '/es/reparo-domestico-manutencao-da-casa', label: 'Ver todas las guías de Reparación del Hogar' },
+        { href: '/es/ferramentas', label: 'Todas las herramientas gratuitas' },
+      ],
+    },
+  },
+  'bee-hive': {
+    kicker: { pt: 'Meliponicultura', en: 'Stingless Beekeeping', es: 'Meliponicultura' },
+    related: {
+      pt: [
+        { href: '/pt/caixa-modelo-inpa-ou-nordestina-medidas-certas-para-cada-especie', label: 'Caixa modelo INPA ou nordestina: medidas certas para cada espécie' },
+        { href: '/pt/abelhas-sem-ferrao-para-iniciantes-o-que-sao-e-por-que-criar-em-casa', label: 'Abelhas sem ferrão para iniciantes: guia pilar' },
+        { href: '/pt/meliponicultura-abelhas-sem-ferrao', label: 'Todos os guias de Meliponicultura' },
+      ],
+      en: [
+        { href: '/en/inpa-or-northeastern-model-box-right-measures-for-each-species', label: 'INPA or Northeastern hive box: right measurements per species' },
+        { href: '/en/meliponicultura-abelhas-sem-ferrao', label: 'Browse all Stingless Beekeeping guides' },
+      ],
+      es: [
+        { href: '/es/inpa-o-cuadro-modelo-noreste-medidas-adecuadas-para-cada-especie', label: 'Caja modelo INPA o nordestina: medidas adecuadas por especie' },
+        { href: '/es/meliponicultura-abelhas-sem-ferrao', label: 'Ver todas las guías de Meliponicultura' },
+      ],
+    },
+  },
+  genealogy: {
+    kicker: { pt: 'Genealogia', en: 'Genealogy', es: 'Genealogía' },
+    related: {
+      pt: [
+        { href: '/pt/como-citar-fontes-na-genealogia-para-outra-pessoa-conseguir-conferir', label: 'Como citar fontes na genealogia para outra pessoa conferir' },
+        { href: '/pt/livros-de-batismo-digitalizados-como-navegar-pagina-a-pagina-sem-se', label: 'Livros de batismo digitalizados: como navegar página a página' },
+        { href: '/pt/genealogia-historia-da-familia', label: 'Todos os guias de Genealogia' },
+      ],
+      en: [
+        { href: '/en/digitized-baptism-books-how-to-browse-page-by-page-without-getting-lost', label: 'Digitized baptism books: how to browse page by page' },
+        { href: '/en/genealogia-historia-da-familia', label: 'Browse all Genealogy & Family History guides' },
+      ],
+      es: [
+        { href: '/es/libros-de-bautismo-digitizados-como-navegar-pagina-por-pagina-sin-perderse', label: 'Libros de bautismo digitalizados: cómo navegar sin perderse' },
+        { href: '/es/genealogia-historia-da-familia', label: 'Ver todas las guías de Genealogía' },
+      ],
+    },
+  },
+}
+
+export function GenericToolView({
+  tool,
+  locale,
+  isDraftPreview,
+}: {
+  tool: ToolDoc
+  locale: Locale
+  isDraftPreview: boolean
+}) {
+  const copy = uiCopy[locale]
+  const base = getSiteUrl()
+  const canonicalUrl = `${base}/${locale}/${tool.slug}`
+  const component = tool.component ?? ''
+  const meta = NICHE_META[component]
+  const faqs = Array.isArray(tool.faq) ? tool.faq.filter((f) => f?.question && f?.answer) : []
+
+  const jsonLd: Record<string, unknown>[] = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebApplication',
+      name: tool.name,
+      description: tool.seo?.metaDescription ?? tool.answer?.directAnswer ?? '',
+      url: canonicalUrl,
+      inLanguage: locale === 'pt' ? 'pt-BR' : locale,
+      applicationCategory: 'UtilitiesApplication',
+      operatingSystem: 'Web',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: locale === 'pt' ? 'BRL' : 'USD' },
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'PratiGuide', item: `${base}/${locale}` },
+        { '@type': 'ListItem', position: 2, name: copy.tools, item: `${base}/${locale}/ferramentas` },
+        { '@type': 'ListItem', position: 3, name: tool.name, item: canonicalUrl },
+      ],
+    },
+  ]
+
+  if (faqs.length > 0) {
+    jsonLd.push({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.question,
+        acceptedAnswer: { '@type': 'Answer', text: f.answer },
+      })),
+    })
+  }
+
+  return (
+    <main className="pg-tool-page">
+      <script dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} type="application/ld+json" />
+
+      {isDraftPreview ? (
+        <div className="raid-draft-banner" role="status">
+          <div className="site-container raid-draft-banner-inner">
+            <span>Draft preview</span>
+            <a href={`/api/exit-draft?redirect=/${locale}`}>Exit</a>
+          </div>
+        </div>
+      ) : null}
+
+      <div className="pg-tool-shell">
+        <header className="pg-tool-hero">
+          <nav className="nxp-breadcrumb" aria-label="Breadcrumb" style={{ marginBottom: 12 }}>
+            <a href={`/${locale}`}>{copy.home}</a>
+            <span>/</span>
+            <a href={`/${locale}/ferramentas`}>{copy.tools}</a>
+            <span>/</span>
+            <span className="current">{tool.name}</span>
+          </nav>
+          <span className="pg-tool-kicker">{meta?.kicker[locale] ?? copy.tools}</span>
+          <h1>{tool.name}</h1>
+          {tool.answer?.directAnswer ? (
+            <p className="pg-tool-hero-sub">{tool.answer.directAnswer}</p>
+          ) : null}
+        </header>
+
+        {tool.intro && typeof tool.intro === 'object' ? (
+          <div className="raid-intro-prose prose" style={{ marginBottom: 20 }}>
+            <RichText data={tool.intro as Parameters<typeof RichText>[0]['data']} disableContainer />
+          </div>
+        ) : null}
+
+        {component === 'paint' ? <PaintCalculatorClient locale={locale} /> : null}
+        {component === 'bee-hive' ? <BeeHiveCalculatorClient locale={locale} /> : null}
+        {component === 'genealogy' ? <GenealogyToolClient locale={locale} /> : null}
+
+        {faqs.length > 0 ? (
+          <section className="raid-section raid-faq-section" style={{ marginTop: 28 }}>
+            <h2>{locale === 'en' ? 'Frequently asked questions' : locale === 'es' ? 'Preguntas frecuentes' : 'Perguntas frequentes'}</h2>
+            <div className="raid-faq-list">
+              {faqs.map((item, idx) => (
+                <article key={item.id ?? idx} className="pg-tool-card" style={{ padding: 18 }}>
+                  <h3 style={{ margin: '0 0 8px', fontSize: '1.02rem' }}>{item.question}</h3>
+                  <p style={{ margin: 0 }}>{item.answer}</p>
+                </article>
+              ))}
+            </div>
+          </section>
+        ) : null}
+
+        {meta?.related[locale]?.length ? (
+          <section className="pg-tool-card" style={{ marginTop: 24 }}>
+            <h2 className="pg-tool-card-title" style={{ marginBottom: 10 }}>
+              {locale === 'en' ? 'Related guides' : locale === 'es' ? 'Guías relacionadas' : 'Guias relacionados'}
+            </h2>
+            <ul className="raid-links-list" style={{ marginBottom: 0 }}>
+              {meta.related[locale].map((link) => (
+                <li key={link.href}>
+                  <a href={link.href}>{link.label}</a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+      </div>
+    </main>
+  )
+}
