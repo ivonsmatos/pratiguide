@@ -23,6 +23,7 @@ const args = process.argv.slice(2)
 const force = args.includes('--force')
 const onlyEditorial = args.includes('--only-editorial')
 const cacheOnly = args.includes('--cache-only')
+const includeDrafts = args.includes('--include-drafts')
 const sortDesc = args.includes('--newest-first')
 const limitArg = args.find((a) => a.startsWith('--limit='))
 const limit = limitArg ? Number.parseInt(limitArg.split('=')[1], 10) : 0
@@ -156,7 +157,9 @@ async function main() {
   const articlesRes = await payload.find({
     collection: 'articles',
     locale: 'pt',
-    where: { _status: { equals: 'published' } },
+    draft: includeDrafts,
+    overrideAccess: includeDrafts,
+    ...(includeDrafts ? {} : { where: { _status: { equals: 'published' } } }),
     limit: 500,
     pagination: false,
     depth: 0,
@@ -335,9 +338,9 @@ async function main() {
             },
             answer: answerPayload,
             translationStatus: { ...st },
-            _status: 'published',
+            _status: doc._status === 'draft' ? 'draft' : 'published',
           },
-          draft: false,
+          draft: doc._status === 'draft',
           overrideAccess: true,
           context: { skipTranslation: true },
         })
