@@ -11,7 +11,7 @@ export type HubToolCard = {
   href: string
 }
 
-type CategoryKey =
+export type CategoryKey =
   | 'all'
   | 'homelab'
   | 'automation'
@@ -20,6 +20,19 @@ type CategoryKey =
   | 'bees'
   | 'genealogy'
   | 'finance'
+
+export function isCategoryKey(value: string | undefined): value is CategoryKey {
+  return (
+    value === 'all' ||
+    value === 'homelab' ||
+    value === 'automation' ||
+    value === 'security' ||
+    value === 'repair' ||
+    value === 'bees' ||
+    value === 'genealogy' ||
+    value === 'finance'
+  )
+}
 
 const GROUP_BY_ID: Record<string, Exclude<CategoryKey, 'all'>> = {
   'nas-raid': 'homelab',
@@ -69,12 +82,24 @@ function normalizeText(value: string) {
 export function ToolsHubClient({
   tools,
   locale,
+  initialCategory = 'all',
 }: {
   tools: HubToolCard[]
   locale: Locale
+  initialCategory?: CategoryKey
 }) {
-  const [selected, setSelected] = useState<CategoryKey>('all')
+  const [selected, setSelected] = useState<CategoryKey>(initialCategory)
   const [query, setQuery] = useState('')
+
+  const handleSelectCategory = (key: CategoryKey) => {
+    setSelected(key)
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href)
+      if (key === 'all') url.searchParams.delete('cat')
+      else url.searchParams.set('cat', key)
+      window.history.replaceState({}, '', url.pathname + url.search)
+    }
+  }
 
   const openLabel =
     locale === 'en' ? 'Open tool' : locale === 'es' ? 'Abrir herramienta' : 'Abrir ferramenta'
@@ -154,7 +179,7 @@ export function ToolsHubClient({
               type="button"
               role="tab"
               aria-selected={selected === cat.key}
-              onClick={() => setSelected(cat.key)}
+              onClick={() => handleSelectCategory(cat.key)}
               className={selected === cat.key ? 'pg-pill-btn is-active' : 'pg-pill-btn'}
             >
               {cat.label[locale]} ({counts[cat.key]})
@@ -190,7 +215,7 @@ export function ToolsHubClient({
           <button
             type="button"
             onClick={() => {
-              setSelected('all')
+              handleSelectCategory('all')
               setQuery('')
             }}
             className="pg-btn-teal"

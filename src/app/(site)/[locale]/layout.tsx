@@ -99,77 +99,40 @@ export default async function LocaleLayout({
 
   const toolsMenu = [
     {
-      label:
-        safeLocale === 'en'
-          ? 'NAS/RAID Calculator'
-          : safeLocale === 'es'
-            ? 'Calculadora NAS/RAID'
-            : 'Calculadora NAS/RAID',
-      href:
-        safeLocale === 'en'
-          ? '/en/nas-raid-calculator'
-          : safeLocale === 'es'
-            ? '/es/calculadora-nas-raid'
-            : '/pt/calculadora-nas-raid',
+      label: safeLocale === 'en' ? 'Homelab & NAS' : safeLocale === 'es' ? 'Homelab & NAS' : 'Homelab & NAS',
+      href: `/${safeLocale}/ferramentas?cat=homelab`,
+    },
+    {
+      label: safeLocale === 'en' ? 'Local Smart Home' : safeLocale === 'es' ? 'Automatización Local' : 'Automação Local',
+      href: `/${safeLocale}/ferramentas?cat=automation`,
+    },
+    {
+      label: safeLocale === 'en' ? 'Digital Security' : safeLocale === 'es' ? 'Seguridad Digital' : 'Segurança Digital',
+      href: `/${safeLocale}/ferramentas?cat=security`,
+    },
+    {
+      label: safeLocale === 'en' ? 'Home Repair' : safeLocale === 'es' ? 'Hogar y Reparación' : 'Casa & Reparos',
+      href: `/${safeLocale}/ferramentas?cat=repair`,
+    },
+    {
+      label: safeLocale === 'en' ? 'Stingless Beekeeping' : safeLocale === 'es' ? 'Meliponicultura' : 'Meliponicultura',
+      href: `/${safeLocale}/ferramentas?cat=bees`,
+    },
+    {
+      label: safeLocale === 'en' ? 'Genealogy' : safeLocale === 'es' ? 'Genealogía' : 'Genealogia',
+      href: `/${safeLocale}/ferramentas?cat=genealogy`,
+    },
+    {
+      label: safeLocale === 'en' ? 'Finance & Daily' : safeLocale === 'es' ? 'Finanzas y Diario' : 'Finanças & Dia a Dia',
+      href: `/${safeLocale}/ferramentas?cat=finance`,
     },
     {
       label:
         safeLocale === 'en'
-          ? 'Zigbee Comparator'
+          ? '+ View all (24 tools)'
           : safeLocale === 'es'
-            ? 'Comparador Zigbee'
-            : 'Comparador Zigbee',
-      href: `/${safeLocale}/ferramentas/comparador-zigbee`,
-    },
-    {
-      label:
-        safeLocale === 'en'
-          ? '24h Data Breach Plan'
-          : safeLocale === 'es'
-            ? 'Plan 24h tras Filtración'
-            : 'Plano 24h após Vazamento',
-      href:
-        safeLocale === 'en'
-          ? '/en/data-breach-24h-action-plan'
-          : safeLocale === 'es'
-            ? '/es/plan-24h-tras-filtracion'
-            : '/pt/plano-24h-apos-vazamento',
-    },
-    {
-      label:
-        safeLocale === 'en'
-          ? 'Paint Calculator'
-          : safeLocale === 'es'
-            ? 'Calculadora de Pintura'
-            : 'Calculadora de Tinta',
-      href:
-        safeLocale === 'en'
-          ? '/en/paint-calculator'
-          : safeLocale === 'es'
-            ? '/es/calculadora-de-pintura'
-            : '/pt/calculadora-de-tinta',
-    },
-    {
-      label:
-        safeLocale === 'en'
-          ? 'Stingless Bee Hive Calculator'
-          : safeLocale === 'es'
-            ? 'Calculadora de Caja de Abejas'
-            : 'Calculadora de Caixa de Abelha',
-      href:
-        safeLocale === 'en'
-          ? '/en/stingless-bee-hive-calculator'
-          : safeLocale === 'es'
-            ? '/es/calculadora-caja-abejas'
-            : '/pt/calculadora-caixa-abelha',
-    },
-    {
-      label:
-        safeLocale === 'en'
-          ? '+ More tools (view all)'
-          : safeLocale === 'es'
-            ? '+ Más herramientas (ver todas)'
-            : '+ Mais ferramentas (ver todas)',
+            ? '+ Ver todas (24 herramientas)'
+            : '+ Ver todas (24 ferramentas)',
       href: `/${safeLocale}/ferramentas`,
     },
   ]

@@ -1,11 +1,14 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { ToolsHubClient } from '@/components/tools/ToolsHubClient'
+import { isCategoryKey, ToolsHubClient } from '@/components/tools/ToolsHubClient'
 import { formatSeoTitle, getSiteUrl, isLocale, type Locale, uiCopy } from '@/lib/site'
 
 export const revalidate = 86400
 
-type Args = { params: Promise<{ locale: string }> }
+type Args = {
+  params: Promise<{ locale: string }>
+  searchParams?: Promise<Record<string, string | string[] | undefined>>
+}
 
 const HUB_TOOLS: Array<{
   id: string
@@ -497,9 +500,12 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
   }
 }
 
-export default async function ToolsIndexPage({ params }: Args) {
+export default async function ToolsIndexPage({ params, searchParams }: Args) {
   const { locale } = await params
   if (!isLocale(locale)) notFound()
+  const query = searchParams ? await searchParams : {}
+  const rawCat = Array.isArray(query.cat) ? query.cat[0] : query.cat
+  const initialCategory = isCategoryKey(rawCat) ? rawCat : 'all'
   const copy = uiCopy[locale]
   const introText =
     locale === 'en'
@@ -532,7 +538,7 @@ export default async function ToolsIndexPage({ params }: Args) {
           <p className="pg-tool-hero-sub">{introText}</p>
         </header>
 
-        <ToolsHubClient tools={localizedTools} locale={locale} />
+        <ToolsHubClient tools={localizedTools} locale={locale} initialCategory={initialCategory} />
       </div>
     </main>
   )
