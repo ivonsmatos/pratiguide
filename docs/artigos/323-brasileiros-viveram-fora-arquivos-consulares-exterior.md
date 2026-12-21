@@ -54,6 +54,10 @@ Quando o registro consular direto não aparece de primeira, quatro fontes secund
 - **Registros de entrada e saída em portos (listas de passageiros)** mostrando o último endereço no exterior e o nome do contato no país de destino.
 - **Inventários e partilhas de bens no Brasil**, nos quais herdeiros residentes fora do país aparecem citados com procuração lavrada em consulado brasileiro (trazendo livro, folha e cidade do consulado).
 
+## Como pedir segunda via de certidão consular ou estrangeira sem travar
+
+Se você já sabe o ano e o consulado, o pedido de segunda via de certidão lavrada em repartição consular brasileira costuma ser feito pelo sistema **e-Consular** do posto correspondente ou, caso o livro já tenha sido encerrado e enviado ao Brasil, por consulta ao **1º Ofício de Registro Civil do Distrito Federal** (ou da comarca onde houve o traslado). Quando o documento original está apenas no registro civil estrangeiro (como em Portugal, Itália, Espanha, Argentina ou Estados Unidos), verifique se o país oferece emissão digital para fins informativos: em muitos casos, a cópia simples digitalizada custa uma fração da certidão apostilada e chega por e-mail em poucos dias.
+
 ## Perguntas frequentes
 
 ### Uma certidão estrangeira precisa de apostilamento para pesquisa genealógica?

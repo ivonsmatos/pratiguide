@@ -49,6 +49,10 @@ Se após 24 horas ainda houver xarope sobrando, reduza a dose pela metade na pr�
 - Alimentador interno limpo, com flutuador ou boia para evitar afogamento das operárias.
 - Oferta feita no fim da tarde, sem nenhum respingo externo e com a caixa bem vedada após o fechamento.
 
+## Como ajustar o manejo conforme a estação do ano
+
+No **inverno ou em períodos prolongados de chuva fria**, a oferta de néctar na natureza cai drasticamente e a colônia precisa gastar mais energia para aquecer os discos de cria. Nessa época, acompanhe o peso da caixa e o movimento no alvado: se a colônia estiver fraca ou recém-dividida, doses pequenas e regulares de xarope 1:1 evitam o colapso do enxame. Já na **primavera e no verão com florada abundante**, suspenda o xarope assim que notar entrada intensa de pólen nas patas das campeiras e novos potes de mel sendo fechados com cera. Esse ciclo respeita a biologia da espécie, mantém o mel puro e fortalece a autonomia da colônia ao longo do ano.
+
 ## Perguntas frequentes
 
 ### Posso usar mel de supermercado (Apis) no lugar de açúcar?
