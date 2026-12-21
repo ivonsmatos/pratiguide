@@ -1,7 +1,18 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { isCategoryKey, ToolsHubClient } from '@/components/tools/ToolsHubClient'
+import { type CategoryKey, ToolsHubClient } from '@/components/tools/ToolsHubClient'
 import { formatSeoTitle, getSiteUrl, isLocale, type Locale, uiCopy } from '@/lib/site'
+
+const VALID_CATEGORIES = new Set<CategoryKey>([
+  'all',
+  'homelab',
+  'automation',
+  'security',
+  'repair',
+  'bees',
+  'genealogy',
+  'finance',
+])
 
 export const revalidate = 86400
 
@@ -505,7 +516,8 @@ export default async function ToolsIndexPage({ params, searchParams }: Args) {
   if (!isLocale(locale)) notFound()
   const query = searchParams ? await searchParams : {}
   const rawCat = Array.isArray(query.cat) ? query.cat[0] : query.cat
-  const initialCategory = isCategoryKey(rawCat) ? rawCat : 'all'
+  const initialCategory: CategoryKey =
+    rawCat && VALID_CATEGORIES.has(rawCat as CategoryKey) ? (rawCat as CategoryKey) : 'all'
   const copy = uiCopy[locale]
   const introText =
     locale === 'en'
