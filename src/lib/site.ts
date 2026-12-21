@@ -1240,6 +1240,30 @@ const EXACT_COVER_BY_SLUG: Record<string, CoverInfo> = {
     src: '/images/covers/bees-honey-flowers.jpg',
     alt: 'Encontro presencial de associação de meliponicultores trocando experiências sobre manejo legal de abelhas nativas sem ferrão',
   },
+  'wireguard-no-homelab-vpn-propria-para-acessar-sua-rede-de-qualquer': {
+    src: '/images/covers/homelab-server.jpg',
+    alt: 'Servidor doméstico rodando WireGuard em Docker com túnel VPN criptografado para acesso remoto seguro à rede local',
+  },
+  'zigbee2mqtt-ou-zha-qual-integracao-zigbee-escolher-no-home-assistant': {
+    src: '/images/covers/smarthome-zigbee-sensors.jpg',
+    alt: 'Comparativo prático entre Zigbee2MQTT e ZHA no Home Assistant com coordenador USB e sensores locais',
+  },
+  'falso-funcionario-do-banco-recolhendo-cartao-como-o-golpe-funciona': {
+    src: '/images/covers/security-2fa-keys.jpg',
+    alt: 'Guia de prevenção contra o golpe do falso funcionário do banco e motoboy recolhendo cartão com chip intacto',
+  },
+  'livros-de-batismo-digitalizados-como-navegar-pagina-a-pagina-sem-se': {
+    src: '/images/covers/genealogy-archives.jpg',
+    alt: 'Pesquisa em livros paroquiais de batismo digitalizados usando busca binária, índices e diário de imagens',
+  },
+  'caixa-de-gordura-entupida-limpeza-periodica-sem-espalhar-sujeira-na': {
+    src: '/images/covers/repair-sink-siphon.jpg',
+    alt: 'Limpeza periódica e higiênica de caixa de gordura doméstica com luvas, saco duplo e descarte correto no lixo',
+  },
+  'caixa-modelo-inpa-ou-nordestina-medidas-certas-para-cada-especie': {
+    src: '/images/covers/bees-rational-hive-box.jpg',
+    alt: 'Comparativo técnico entre caixa racional modelo INPA vertical e modelo nordestina horizontal com medidas internas por espécie',
+  },
 }
 
 export const EDITORIAL_FEATURED_SLUGS: string[] = Object.keys(EXACT_COVER_BY_SLUG)
