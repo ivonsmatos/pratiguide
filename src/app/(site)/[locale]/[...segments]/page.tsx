@@ -426,7 +426,10 @@ export default async function DynamicSegmentPage({ params, searchParams }: Args)
     if (
       route.tool.component === 'paint' ||
       route.tool.component === 'bee-hive' ||
-      route.tool.component === 'genealogy'
+      route.tool.component === 'genealogy' ||
+      route.tool.component === 'homelab-power' ||
+      route.tool.component === 'breach-24h' ||
+      route.tool.component === 'flooring'
     ) {
       return (
         <GenericToolView

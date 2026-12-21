@@ -1,6 +1,9 @@
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import { BeeHiveCalculatorClient } from '@/components/tools/BeeHiveCalculatorClient'
+import { Breach24hPlanClient } from '@/components/tools/Breach24hPlanClient'
+import { FlooringCalculatorClient } from '@/components/tools/FlooringCalculatorClient'
 import { GenealogyToolClient } from '@/components/tools/GenealogyToolClient'
+import { HomelabPowerCalculatorClient } from '@/components/tools/HomelabPowerCalculatorClient'
 import { PaintCalculatorClient } from '@/components/tools/PaintCalculatorClient'
 import { getSiteUrl, type Locale, uiCopy } from '@/lib/site'
 
@@ -79,6 +82,60 @@ const NICHE_META: Record<
       es: [
         { href: '/es/libros-de-bautismo-digitizados-como-navegar-pagina-por-pagina-sin-perderse', label: 'Libros de bautismo digitalizados: cómo navegar sin perderse' },
         { href: '/es/genealogia-historia-da-familia', label: 'Ver todas las guías de Genealogía' },
+      ],
+    },
+  },
+  'homelab-power': {
+    kicker: { pt: 'Homelab / Energia', en: 'Homelab / Power', es: 'Homelab / Energía' },
+    related: {
+      pt: [
+        { href: '/pt/calculadora-nas-raid', label: 'Calculadora NAS/RAID (capacidade útil e tolerância a falhas)' },
+        { href: '/pt/mini-pc-ou-pc-antigo-para-homelab-como-escolher-sem-gastar-demais-em-energia', label: 'Mini PC ou PC antigo para homelab: como escolher sem gastar demais em energia' },
+        { href: '/pt/homelab-self-hosting-nas', label: 'Todos os guias de Homelab e NAS' },
+      ],
+      en: [
+        { href: '/en/nas-raid-calculator', label: 'NAS/RAID Capacity Calculator' },
+        { href: '/en/homelab-self-hosting-nas', label: 'Browse all Homelab & NAS guides' },
+      ],
+      es: [
+        { href: '/es/calculadora-nas-raid', label: 'Calculadora NAS/RAID' },
+        { href: '/es/homelab-self-hosting-nas', label: 'Ver todas las guías de Homelab y NAS' },
+      ],
+    },
+  },
+  'breach-24h': {
+    kicker: { pt: 'Segurança Digital', en: 'Digital Security', es: 'Seguridad Digital' },
+    related: {
+      pt: [
+        { href: '/pt/ferramentas/checklist-seguranca-homelab', label: 'Gerador de Checklist de Segurança Digital' },
+        { href: '/pt/autenticacao-em-duas-etapas-app-chave-fisica-e-por-que-sms-e-o-plano-b', label: 'Autenticação em duas etapas: app, chave física e por que SMS é plano B' },
+        { href: '/pt/seguranca-digital-pratica', label: 'Todos os guias de Segurança Digital' },
+      ],
+      en: [
+        { href: '/en/ferramentas/checklist-seguranca-homelab', label: 'Security Checklist Generator' },
+        { href: '/en/seguranca-digital-pratica', label: 'Browse all Digital Security guides' },
+      ],
+      es: [
+        { href: '/es/ferramentas/checklist-seguranca-homelab', label: 'Generador de Checklist de Seguridad' },
+        { href: '/es/seguranca-digital-pratica', label: 'Ver todas las guías de Seguridad Digital' },
+      ],
+    },
+  },
+  flooring: {
+    kicker: { pt: 'Reparo Doméstico', en: 'Home Repair', es: 'Reparación del Hogar' },
+    related: {
+      pt: [
+        { href: '/pt/calculadora-de-tinta', label: 'Calculadora de Tinta (litros e latas)' },
+        { href: '/pt/pequenos-reparos-que-evitam-obra-grande-os-10-sinais-para-agir-cedo', label: 'Pequenos reparos que evitam obra grande: os 10 sinais' },
+        { href: '/pt/reparo-domestico-manutencao-da-casa', label: 'Todos os guias de Reparo Doméstico' },
+      ],
+      en: [
+        { href: '/en/paint-calculator', label: 'Paint Calculator (Liters & Cans)' },
+        { href: '/en/reparo-domestico-manutencao-da-casa', label: 'Browse all Home Repair guides' },
+      ],
+      es: [
+        { href: '/es/calculadora-de-pintura', label: 'Calculadora de Pintura (Litros y Latas)' },
+        { href: '/es/reparo-domestico-manutencao-da-casa', label: 'Ver todas las guías de Reparación del Hogar' },
       ],
     },
   },
@@ -173,6 +230,9 @@ export function GenericToolView({
         {component === 'paint' ? <PaintCalculatorClient locale={locale} /> : null}
         {component === 'bee-hive' ? <BeeHiveCalculatorClient locale={locale} /> : null}
         {component === 'genealogy' ? <GenealogyToolClient locale={locale} /> : null}
+        {component === 'homelab-power' ? <HomelabPowerCalculatorClient locale={locale} /> : null}
+        {component === 'breach-24h' ? <Breach24hPlanClient locale={locale} /> : null}
+        {component === 'flooring' ? <FlooringCalculatorClient locale={locale} /> : null}
 
         {faqs.length > 0 ? (
           <section className="raid-section raid-faq-section" style={{ marginTop: 28 }}>

@@ -302,3 +302,386 @@ export function calculateBirthYearRange(eventYear: number, ageYears: number) {
   const searchMax = exactMax + 2
   return { eventYear: y, ageYears: age, exactMin, exactMax, searchMin, searchMax }
 }
+
+// === 4. Homelab Power Cost Calculator ===
+export type HomelabPowerInput = {
+  watts: number
+  hoursPerDay: number
+  ratePerKwh: number
+  overheadPct: number
+}
+
+export type HomelabBenchmark = {
+  id: 'minipc' | 'nas4' | 'oldpc' | 'rack'
+  watts: number
+  label: Record<Locale, string>
+  kwhPerMonth: number
+  costPerMonth: number
+  costPerYear: number
+  deltaYear: number
+}
+
+export type HomelabPowerResult = {
+  effectiveWatts: number
+  kwhPerDay: number
+  kwhPerMonth: number
+  kwhPerYear: number
+  costPerDay: number
+  costPerMonth: number
+  costPerYear: number
+  benchmarks: HomelabBenchmark[]
+}
+
+const HOMELAB_BENCHMARK_DEFS: Array<{
+  id: HomelabBenchmark['id']
+  watts: number
+  label: Record<Locale, string>
+}> = [
+  {
+    id: 'minipc',
+    watts: 10,
+    label: {
+      pt: 'Mini PC Intel N100 (10 W)',
+      en: 'Intel N100 Mini PC (10 W)',
+      es: 'Mini PC Intel N100 (10 W)',
+    },
+  },
+  {
+    id: 'nas4',
+    watts: 35,
+    label: {
+      pt: 'NAS 4 baias típico (35 W)',
+      en: '4-Bay NAS typical (35 W)',
+      es: 'NAS de 4 bahías típico (35 W)',
+    },
+  },
+  {
+    id: 'oldpc',
+    watts: 85,
+    label: {
+      pt: 'PC desktop antigo (85 W)',
+      en: 'Old desktop PC (85 W)',
+      es: 'PC de escritorio antiguo (85 W)',
+    },
+  },
+  {
+    id: 'rack',
+    watts: 180,
+    label: {
+      pt: 'Servidor rack / torre dual (180 W)',
+      en: 'Rack / dual-socket server (180 W)',
+      es: 'Servidor rack / torre (180 W)',
+    },
+  },
+]
+
+export function calculateHomelabPower(input: HomelabPowerInput): HomelabPowerResult {
+  const watts = Math.min(3000, Math.max(1, Number.isFinite(input.watts) ? input.watts : 25))
+  const hours = Math.min(24, Math.max(1, Number.isFinite(input.hoursPerDay) ? input.hoursPerDay : 24))
+  const rate = Math.min(20, Math.max(0.01, Number.isFinite(input.ratePerKwh) ? input.ratePerKwh : 0.92))
+  const overhead = Math.min(40, Math.max(0, Number.isFinite(input.overheadPct) ? input.overheadPct : 0))
+
+  const effectiveWatts = watts * (1 + overhead / 100)
+  const kwhPerDay = (effectiveWatts * hours) / 1000
+  const kwhPerMonth = kwhPerDay * 30.4375
+  const kwhPerYear = kwhPerDay * 365.25
+  const costPerDay = kwhPerDay * rate
+  const costPerMonth = kwhPerMonth * rate
+  const costPerYear = kwhPerYear * rate
+
+  const benchmarks: HomelabBenchmark[] = HOMELAB_BENCHMARK_DEFS.map((b) => {
+    const bKwhDay = (b.watts * hours) / 1000
+    const bKwhMonth = bKwhDay * 30.4375
+    const bCostMonth = bKwhMonth * rate
+    const bCostYear = bKwhDay * 365.25 * rate
+    return {
+      id: b.id,
+      watts: b.watts,
+      label: b.label,
+      kwhPerMonth: bKwhMonth,
+      costPerMonth: bCostMonth,
+      costPerYear: bCostYear,
+      deltaYear: bCostYear - costPerYear,
+    }
+  })
+
+  return {
+    effectiveWatts,
+    kwhPerDay,
+    kwhPerMonth,
+    kwhPerYear,
+    costPerDay,
+    costPerMonth,
+    costPerYear,
+    benchmarks,
+  }
+}
+
+// === 5. First 24h After Data Breach Action Plan ===
+export type BreachLeakType =
+  | 'password'
+  | 'email_account'
+  | 'card_bank'
+  | 'cpf_id'
+  | 'phone_sim'
+  | 'social_whatsapp'
+
+export type BreachTimeWindow = '15min' | '2h' | '24h' | '7d'
+
+export type BreachActionStep = {
+  id: string
+  window: BreachTimeWindow
+  priority: 'P0' | 'P1' | 'P2'
+  triggers: BreachLeakType[]
+  title: Record<Locale, string>
+  detail: Record<Locale, string>
+}
+
+export const BREACH_ACTION_CATALOG: BreachActionStep[] = [
+  {
+    id: 'lock-card-bank',
+    window: '15min',
+    priority: 'P0',
+    triggers: ['card_bank'],
+    title: {
+      pt: 'Bloqueie o cartão e reduza limites Pix/transferência',
+      en: 'Freeze your card and lower bank transfer limits',
+      es: 'Bloquee la tarjeta y reduzca los límites de transferencia',
+    },
+    detail: {
+      pt: 'Abra o app do banco agora, bloqueie o cartão afetado (físico e virtual), reduza o limite diário e conteste qualquer lançamento estranho.',
+      en: 'Open your banking app right now, freeze affected physical/virtual cards, lower transfer limits and dispute unknown charges.',
+      es: 'Abra la app del banco ahora, bloquee tarjetas físicas/virtuales afectadas, baje límites diarios y reclame cargos desconocidos.',
+    },
+  },
+  {
+    id: 'secure-primary-email',
+    window: '15min',
+    priority: 'P0',
+    triggers: ['email_account', 'password'],
+    title: {
+      pt: 'Troque a senha do e-mail principal e encerre todas as sessões',
+      en: 'Change your primary email password and sign out all sessions',
+      es: 'Cambie la contraseña del correo principal y cierre todas las sesiones',
+    },
+    detail: {
+      pt: 'O e-mail controla a recuperação de quase todas as outras contas. Use uma senha única longa, revogue sessões ativas e cheque regras de encaminhamento ocultas.',
+      en: 'Your primary email controls password resets everywhere else. Set a unique strong password, revoke active sessions and check hidden forwarding rules.',
+      es: 'El correo controla la recuperación de casi todas las cuentas. Use una clave única larga, cierre sesiones y revise reglas de reenvío ocultas.',
+    },
+  },
+  {
+    id: 'call-carrier-sim',
+    window: '15min',
+    priority: 'P0',
+    triggers: ['phone_sim'],
+    title: {
+      pt: 'Contate a operadora contra SIM swap e bloqueie o chip/IMEI',
+      en: 'Contact your carrier to block SIM swap and lock the SIM/IMEI',
+      es: 'Contacte a su operadora contra SIM swap y bloquee la SIM/IMEI',
+    },
+    detail: {
+      pt: 'Se o sinal caiu do nada ou o celular foi perdido/roubado, peça bloqueio imediato do chip, ative senha de atendimento na operadora e bloqueie o aparelho remotamente.',
+      en: 'If cell signal dropped unexpectedly or the phone was stolen, request immediate SIM lock, add a carrier port-out PIN and remotely lock the device.',
+      es: 'Si perdió señal de golpe o le robaron el teléfono, pida bloqueo inmediato de la SIM, active PIN de portabilidad y bloquee el equipo remotamente.',
+    },
+  },
+  {
+    id: 'whatsapp-social-revoke',
+    window: '15min',
+    priority: 'P0',
+    triggers: ['social_whatsapp'],
+    title: {
+      pt: 'Ative verificação em 2 etapas no WhatsApp/redes e avise contatos',
+      en: 'Enable 2-step verification on WhatsApp/social and warn contacts',
+      es: 'Active verificación en 2 pasos en WhatsApp/redes y avise a contactos',
+    },
+    detail: {
+      pt: 'Desconecte aparelhos vinculados (WhatsApp Web), ative o PIN de confirmação em duas etapas e avise família/amigos para não fazerem transferências por mensagem.',
+      en: 'Sign out linked devices (WhatsApp Web), enable the two-step PIN and warn family and friends not to send money based on messages.',
+      es: 'Desconecte dispositivos vinculados, active el PIN de dos pasos y avise a familiares y amigos que no transfieran dinero por mensajes.',
+    },
+  },
+  {
+    id: 'rotate-reused-passwords',
+    window: '2h',
+    priority: 'P1',
+    triggers: ['password', 'email_account', 'social_whatsapp'],
+    title: {
+      pt: 'Troque senhas repetidas em bancos, nuvem e compras',
+      en: 'Rotate reused passwords across banking, cloud and shopping',
+      es: 'Cambie contraseñas repetidas en bancos, nube y compras',
+    },
+    detail: {
+      pt: 'Onde a mesma senha foi usada, substitua por uma senha única salva em um gerenciador (Bitwarden, 1Password, KeePassXC). Nunca reutilize a senha vazada.',
+      en: 'Replace any reused password with a unique one stored in a password manager (Bitwarden, 1Password, KeePassXC). Never reuse the exposed password.',
+      es: 'Reemplace cualquier clave repetida por una única en un gestor de contraseñas (Bitwarden, 1Password, KeePassXC).',
+    },
+  },
+  {
+    id: 'enable-app-2fa',
+    window: '2h',
+    priority: 'P1',
+    triggers: ['password', 'email_account', 'card_bank', 'phone_sim', 'social_whatsapp'],
+    title: {
+      pt: 'Troque 2FA por SMS para aplicativo autenticador ou passkey',
+      en: 'Move 2FA from SMS to an authenticator app or passkey',
+      es: 'Cambie 2FA por SMS a una app autenticadora o passkey',
+    },
+    detail: {
+      pt: 'Use TOTP (Aegis, Ente Auth, Google Authenticator) ou chave física/passkey nas contas críticas e guarde os códigos de recuperação offline.',
+      en: 'Use TOTP (Aegis, Ente Auth, Google Authenticator) or passkeys/security keys on critical accounts and save backup codes offline.',
+      es: 'Use TOTP (Aegis, Ente Auth, Google Authenticator) o passkeys en cuentas críticas y guarde los códigos de respaldo sin conexión.',
+    },
+  },
+  {
+    id: 'check-credit-registrato',
+    window: '24h',
+    priority: 'P1',
+    triggers: ['cpf_id', 'card_bank'],
+    title: {
+      pt: 'Consulte contas/chaves abertas no seu documento e ative alertas',
+      en: 'Freeze credit reports and check for unauthorized accounts',
+      es: 'Revise reportes crediticios y cuentas abiertas a su nombre',
+    },
+    detail: {
+      pt: 'No Brasil, consulte o Registrato (Banco Central) para ver contas, chaves Pix e empréstimos no seu CPF. Nos EUA/Europa, congele seu crédito (credit freeze).',
+      en: 'Place a free credit freeze at major credit bureaus and review active bank accounts, loans or SIM lines opened under your ID.',
+      es: 'Consulte su buró de crédito y verifique cuentas bancarias, préstamos o líneas telefónicas abiertas con su documento.',
+    },
+  },
+  {
+    id: 'file-report-evidence',
+    window: '24h',
+    priority: 'P2',
+    triggers: ['cpf_id', 'card_bank', 'phone_sim'],
+    title: {
+      pt: 'Registre Boletim de Ocorrência e guarde protocolos/prints',
+      en: 'File a police/identity report and archive case numbers',
+      es: 'Registre una denuncia y guarde comprobantes y protocolos',
+    },
+    detail: {
+      pt: 'Salve prints, horários, protocolos de atendimento do banco/operadora e registre B.O. online para se resguardar em contestações futuras.',
+      en: 'Keep screenshots, timestamps, bank/carrier ticket numbers and an official identity theft report to back up future disputes.',
+      es: 'Guarde capturas, horarios, números de reclamo del banco/operadora y denuncia formal para respaldar futuras disputas.',
+    },
+  },
+  {
+    id: 'audit-recovery-phishing',
+    window: '7d',
+    priority: 'P2',
+    triggers: ['password', 'email_account', 'card_bank', 'cpf_id', 'phone_sim', 'social_whatsapp'],
+    title: {
+      pt: 'Monitore golpes direcionados (phishing) e revise extratos',
+      en: 'Watch for targeted phishing and audit statements for 30 days',
+      es: 'Vigile intentos de phishing dirigido y revise estados de cuenta',
+    },
+    detail: {
+      pt: 'Após um vazamento, golpistas usam seus dados reais para parecerem legítimos por telefone, SMS ou WhatsApp. Desconfie de urgência e revise a fatura semanalmente.',
+      en: 'After a breach, scammers use real leaked details to sound legitimate by phone, SMS or email. Verify directly via official apps and review statements weekly.',
+      es: 'Tras una filtración, los estafadores usan datos reales para parecer legítimos. Verifique siempre en la app oficial y revise movimientos cada semana.',
+    },
+  },
+]
+
+export function buildBreach24hPlan(leakedItems: BreachLeakType[]) {
+  const unique = Array.from(new Set(leakedItems))
+  const steps = BREACH_ACTION_CATALOG.filter((step) =>
+    step.triggers.some((t) => unique.includes(t)),
+  )
+  const hasCritical =
+    unique.includes('card_bank') ||
+    unique.includes('phone_sim') ||
+    unique.includes('email_account')
+  const severity: 'low' | 'moderate' | 'high' | 'critical' =
+    unique.length === 0
+      ? 'low'
+      : hasCritical && unique.length >= 2
+        ? 'critical'
+        : hasCritical || unique.includes('cpf_id')
+          ? 'high'
+          : 'moderate'
+
+  return {
+    selectedCount: unique.length,
+    severity,
+    steps,
+    countsByWindow: {
+      '15min': steps.filter((s) => s.window === '15min').length,
+      '2h': steps.filter((s) => s.window === '2h').length,
+      '24h': steps.filter((s) => s.window === '24h').length,
+      '7d': steps.filter((s) => s.window === '7d').length,
+    },
+  }
+}
+
+// === 6. Flooring & Tile Calculator ===
+export type FlooringLayoutPattern = 'straight' | 'diagonal' | 'herringbone'
+
+export type FlooringInput = {
+  areaM2: number
+  tileWidthCm: number
+  tileLengthCm: number
+  boxCoverageM2: number
+  layoutPattern: FlooringLayoutPattern
+  customWastePct?: number | null
+}
+
+export type FlooringResult = {
+  netAreaM2: number
+  wastePct: number
+  totalAreaWithWasteM2: number
+  tileAreaM2: number
+  tilesNeeded: number
+  boxesNeeded: number
+  totalBoughtM2: number
+  leftoverM2: number
+  mortarKgPerM2: number
+  mortarBags20kg: number
+  groutKg: number
+}
+
+export function getDefaultFlooringWaste(pattern: FlooringLayoutPattern): number {
+  if (pattern === 'diagonal') return 15
+  if (pattern === 'herringbone') return 20
+  return 10
+}
+
+export function calculateFlooring(input: FlooringInput): FlooringResult {
+  const netAreaM2 = Math.min(50000, Math.max(1, Number.isFinite(input.areaM2) ? input.areaM2 : 25))
+  const wCm = Math.min(300, Math.max(5, Number.isFinite(input.tileWidthCm) ? input.tileWidthCm : 60))
+  const lCm = Math.min(300, Math.max(5, Number.isFinite(input.tileLengthCm) ? input.tileLengthCm : 60))
+  const boxM2 = Math.min(20, Math.max(0.2, Number.isFinite(input.boxCoverageM2) ? input.boxCoverageM2 : 1.44))
+  const wastePct =
+    typeof input.customWastePct === 'number' && Number.isFinite(input.customWastePct)
+      ? Math.min(35, Math.max(0, input.customWastePct))
+      : getDefaultFlooringWaste(input.layoutPattern)
+
+  const totalAreaWithWasteM2 = netAreaM2 * (1 + wastePct / 100)
+  const tileAreaM2 = (wCm * lCm) / 10000
+  const tilesNeeded = Math.ceil(totalAreaWithWasteM2 / tileAreaM2)
+  const boxesNeeded = Math.ceil(totalAreaWithWasteM2 / boxM2)
+  const totalBoughtM2 = Number((boxesNeeded * boxM2).toFixed(2))
+  const leftoverM2 = Number(Math.max(0, totalBoughtM2 - totalAreaWithWasteM2).toFixed(2))
+
+  // Large-format tiles (> 60 cm side) require double-buttering (~8 kg/m2 vs ~5 kg/m2)
+  const maxSide = Math.max(wCm, lCm)
+  const mortarKgPerM2 = maxSide > 60 ? 8 : 5
+  const mortarBags20kg = Math.ceil((totalAreaWithWasteM2 * mortarKgPerM2) / 20)
+  const groutRate = maxSide > 60 ? 0.25 : maxSide < 30 ? 0.6 : 0.4
+  const groutKg = Number((totalAreaWithWasteM2 * groutRate).toFixed(1))
+
+  return {
+    netAreaM2,
+    wastePct,
+    totalAreaWithWasteM2,
+    tileAreaM2,
+    tilesNeeded,
+    boxesNeeded,
+    totalBoughtM2,
+    leftoverM2,
+    mortarKgPerM2,
+    mortarBags20kg,
+    groutKg,
+  }
+}

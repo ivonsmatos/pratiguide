@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
+  buildBreach24hPlan,
   buildGenealogyCitation,
   calculateBeeHive,
   calculateBirthYearRange,
+  calculateFlooring,
+  calculateHomelabPower,
   calculatePaint,
 } from '../src/lib/toolsMath.ts'
 
@@ -64,4 +67,41 @@ test('Genealogy citation & birth year range', () => {
   assert.equal(range.exactMax, 1898)
   assert.equal(range.searchMin, 1895)
   assert.equal(range.searchMax, 1900)
+})
+
+test('Homelab power calculator: 35W 24h at R$ 1.00/kWh with 0% overhead', () => {
+  const res = calculateHomelabPower({
+    watts: 35,
+    hoursPerDay: 24,
+    ratePerKwh: 1.0,
+    overheadPct: 0,
+  })
+  assert.equal(Number(res.kwhPerDay.toFixed(2)), 0.84)
+  assert.equal(Number(res.kwhPerMonth.toFixed(2)), 25.57)
+  assert.equal(Number(res.costPerMonth.toFixed(2)), 25.57)
+  assert.equal(res.benchmarks.length, 4)
+  assert.ok(res.benchmarks[0].deltaYear < 0)
+})
+
+test('Breach 24h plan: card_bank + email_account yields critical severity with P0 steps', () => {
+  const plan = buildBreach24hPlan(['card_bank', 'email_account'])
+  assert.equal(plan.severity, 'critical')
+  assert.ok(plan.countsByWindow['15min'] >= 2)
+  assert.ok(plan.steps.some((s) => s.id === 'lock-card-bank'))
+  assert.ok(plan.steps.some((s) => s.id === 'secure-primary-email'))
+})
+
+test('Flooring calculator: 30 m2, 60x60cm, diagonal (15%), 1.44 m2/box', () => {
+  const res = calculateFlooring({
+    areaM2: 30,
+    tileWidthCm: 60,
+    tileLengthCm: 60,
+    boxCoverageM2: 1.44,
+    layoutPattern: 'diagonal',
+  })
+  assert.equal(res.wastePct, 15)
+  assert.equal(Number(res.totalAreaWithWasteM2.toFixed(2)), 34.5)
+  assert.equal(res.boxesNeeded, 24)
+  assert.equal(res.mortarKgPerM2, 5)
+  assert.equal(res.mortarBags20kg, 9)
 })

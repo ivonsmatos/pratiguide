@@ -127,6 +127,63 @@ const HUB_TOOLS: Array<{
       es: '/es/generador-citas-genealogicas',
     },
   },
+  {
+    id: 'homelab-power',
+    badge: { pt: 'Homelab / Energia', en: 'Homelab / Power', es: 'Homelab / Energía' },
+    name: {
+      pt: 'Calculadora de Custo de Energia do Homelab',
+      en: 'Homelab Power Cost Calculator',
+      es: 'Calculadora de Energía del Homelab',
+    },
+    summary: {
+      pt: 'Descubra quanto seu servidor 24/7 custa por mês e por ano na conta de luz e compare Mini PC, NAS e PC antigo.',
+      en: 'Calculate monthly and yearly electricity cost for 24/7 homelab hardware and compare Mini PC, NAS and old PCs.',
+      es: 'Calcule el gasto eléctrico mensual y anual de su homelab 24/7 y compare Mini PC, NAS y PC antiguo.',
+    },
+    href: {
+      pt: '/pt/calculadora-energia-homelab',
+      en: '/en/homelab-power-cost-calculator',
+      es: '/es/calculadora-energia-homelab',
+    },
+  },
+  {
+    id: 'breach-24h',
+    badge: { pt: 'Segurança Digital', en: 'Digital Security', es: 'Seguridad Digital' },
+    name: {
+      pt: 'Plano 24h após Vazamento de Dados',
+      en: 'First 24h Data Breach Action Plan',
+      es: 'Plan de 24h tras Filtración de Datos',
+    },
+    summary: {
+      pt: 'Marque o que vazou (senha, e-mail, cartão, CPF, chip ou WhatsApp) e receba um roteiro imediato por ordem de urgência.',
+      en: 'Check what was compromised (password, email, card, ID, SIM or social) and get an ordered emergency response plan.',
+      es: 'Marque qué se vio afectado y obtenga una hoja de ruta priorizada por ventanas de tiempo, lista para imprimir.',
+    },
+    href: {
+      pt: '/pt/plano-24h-apos-vazamento',
+      en: '/en/data-breach-24h-action-plan',
+      es: '/es/plan-24h-tras-filtracion',
+    },
+  },
+  {
+    id: 'flooring',
+    badge: { pt: 'Reparo Doméstico', en: 'Home Repair', es: 'Reparación del Hogar' },
+    name: {
+      pt: 'Calculadora de Piso e Revestimento',
+      en: 'Flooring & Tile Calculator',
+      es: 'Calculadora de Pisos y Cerámicas',
+    },
+    summary: {
+      pt: 'Estime caixas de piso/porcelanato com margem de corte (reto, diagonal ou espinha de peixe), argamassa e rejunte.',
+      en: 'Estimate tile boxes with cutting waste (straight, diagonal or herringbone), adhesive mortar bags and grout.',
+      es: 'Calcule cajas de piso con margen de corte (recto, diagonal o espiga), sacos de pegamento y fragua.',
+    },
+    href: {
+      pt: '/pt/calculadora-de-piso',
+      en: '/en/flooring-tile-calculator',
+      es: '/es/calculadora-de-pisos',
+    },
+  },
 ]
 
 export async function generateMetadata({ params }: Args): Promise<Metadata> {
@@ -138,10 +195,10 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
     title: formatSeoTitle(`${copy.tools} gratuitas do PratiGuide`),
     description:
       locale === 'en'
-        ? '6 free browser-only PratiGuide tools across all 6 niches: NAS/RAID, Zigbee, Security, Paint, Bee Hive and Genealogy.'
+        ? '9 free browser-only PratiGuide tools across all 6 niches: NAS/RAID, Homelab Power, Zigbee, Security, Breach 24h, Paint, Flooring, Bee Hive and Genealogy.'
         : locale === 'es'
-          ? '6 herramientas gratuitas de PratiGuide en el navegador: NAS/RAID, Zigbee, Seguridad, Pintura, Caja de Abejas y Genealogía.'
-          : '6 ferramentas gratuitas no navegador para todos os nichos do PratiGuide: NAS/RAID, Zigbee, Segurança, Tinta, Caixa de Abelhas e Genealogia.',
+          ? '9 herramientas gratuitas de PratiGuide en el navegador: NAS/RAID, Energía Homelab, Zigbee, Seguridad, Plan 24h, Pintura, Pisos, Caja de Abejas y Genealogía.'
+          : '9 ferramentas gratuitas no navegador para todos os nichos do PratiGuide: NAS/RAID, Energia Homelab, Zigbee, Segurança, Plano 24h, Tinta, Piso, Caixa de Abelhas e Genealogia.',
     alternates: {
       canonical: `${base}/${locale}/ferramentas`,
       languages: {
@@ -162,10 +219,10 @@ export default async function ToolsIndexPage({ params }: Args) {
     locale === 'en' ? 'Open tool' : locale === 'es' ? 'Abrir herramienta' : 'Abrir ferramenta'
   const introText =
     locale === 'en'
-      ? 'Six practical tools (one for each portal niche) running 100% in your browser with zero sign-up, instant visual feedback and copyable summaries.'
+      ? 'Nine practical tools covering all six portal niches, running 100% in your browser with zero sign-up, instant visual feedback and copyable summaries.'
       : locale === 'es'
-        ? 'Seis herramientas prácticas (una por cada nicho) que funcionan 100% en su navegador sin registro, con respuesta visual inmediata y resúmenes copiables.'
-        : 'Seis ferramentas práticas (uma para cada nicho do portal) rodando 100% no navegador, sem cadastro, com resultado visual imediato e resumo copiável.'
+        ? 'Nueve herramientas prácticas que cubren los seis nichos del portal, 100% en su navegador sin registro, con respuesta visual inmediata y resúmenes copiables.'
+        : 'Nove ferramentas práticas cobrindo os seis nichos do portal, rodando 100% no navegador, sem cadastro, com resultado visual imediato e resumo copiável.'
 
   return (
     <main className="pg-tool-page">
