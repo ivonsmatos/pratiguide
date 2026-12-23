@@ -24,8 +24,26 @@ function isBot(request: NextRequest): boolean {
   return BOT_PATTERN.test(ua)
 }
 
+function getPublicOrigin(request: NextRequest): string {
+  const forwardedHost = request.headers.get('x-forwarded-host')?.split(',')[0]?.trim()
+  const host = forwardedHost || request.headers.get('host')?.split(',')[0]?.trim()
+  const forwardedProto = request.headers.get('x-forwarded-proto')?.split(',')[0]?.trim()
+  const isLocalHost = !host || /^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(host)
+
+  if (!isLocalHost) {
+    const proto = forwardedProto === 'http' || forwardedProto === 'https' ? forwardedProto : 'https'
+    return `${proto}://${host}`
+  }
+
+  if (process.env.NODE_ENV === 'production') {
+    return (process.env.NEXT_PUBLIC_SITE_URL || 'https://pratiguide.com').replace(/\/+$/, '')
+  }
+
+  return request.nextUrl.origin
+}
+
 export function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl
+  const { pathname, search } = request.nextUrl
   if (
     pathname.startsWith('/admin') ||
     pathname.startsWith('/api') ||
@@ -54,9 +72,9 @@ export function middleware(request: NextRequest) {
     (country && countryLocale[country]) ||
     (browser && locales.includes(browser) && browser) ||
     'pt'
-  const url = request.nextUrl.clone()
-  url.pathname = `/${locale}${pathname}`
-  const response = NextResponse.redirect(url, 307)
+  const cleanPath = pathname === '/' ? `/${locale}` : `/${locale}${pathname}`
+  const targetUrl = new URL(`${cleanPath}${search}`, getPublicOrigin(request))
+  const response = NextResponse.redirect(targetUrl, 307)
   response.cookies.set('locale', locale, { maxAge: 60 * 60 * 24 * 365, sameSite: 'lax' })
   return response
 }
