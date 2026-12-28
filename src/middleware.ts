@@ -49,6 +49,7 @@ export function middleware(request: NextRequest) {
     pathname.startsWith('/api') ||
     pathname.startsWith('/media') ||
     pathname.startsWith('/images') ||
+    pathname.startsWith('/ads') ||
     pathname === '/robots.txt' ||
     pathname === '/sitemap.xml' ||
     pathname === '/llms.txt' ||
