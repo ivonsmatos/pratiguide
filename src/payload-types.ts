@@ -79,6 +79,7 @@ export interface Config {
     tools: Tool;
     subscribers: Subscriber;
     'lead-magnets': LeadMagnet;
+    ads: Ad;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -99,6 +100,7 @@ export interface Config {
     tools: ToolsSelect<false> | ToolsSelect<true>;
     subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
     'lead-magnets': LeadMagnetsSelect<false> | LeadMagnetsSelect<true>;
+    ads: AdsSelect<false> | AdsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -633,6 +635,62 @@ export interface LeadMagnet {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Gerencie banners e códigos de publicidade por posição, com data automática de entrada e saída. Espaços sem anúncio ativo ficam 100% invisíveis no site.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ads".
+ */
+export interface Ad {
+  id: number;
+  name: string;
+  position:
+    | 'home-top'
+    | 'home-mid-1'
+    | 'sidebar-top'
+    | 'sidebar-bottom'
+    | 'article-in-content'
+    | 'home-mid-2'
+    | 'home-bottom'
+    | 'article-end';
+  locale: 'all' | 'pt' | 'en' | 'es';
+  /**
+   * Maior número vence se houver 2 anúncios ativos na mesma posição.
+   */
+  priority?: number | null;
+  active?: boolean | null;
+  /**
+   * O anúncio só aparece a partir desta data e hora.
+   */
+  startsAt: string;
+  /**
+   * Opcional. Após este horário, o anúncio sai automaticamente do ar.
+   */
+  endsAt?: string | null;
+  creativeType: 'image' | 'html';
+  /**
+   * Envie a arte no tamanho recomendado para a posição escolhida.
+   */
+  desktopImage?: (number | null) | Media;
+  /**
+   * Se não informar, o banner desktop será ajustado automaticamente no celular.
+   */
+  mobileImage?: (number | null) | Media;
+  imageUrl?: string | null;
+  /**
+   * Ex.: https://anunciante.com.br/?utm_source=pratiguide
+   */
+  linkUrl?: string | null;
+  altText?: string | null;
+  /**
+   * Cole aqui o código HTML do anúncio ou bloco de afiliado.
+   */
+  htmlCode?: string | null;
+  openInNewTab?: boolean | null;
+  showLabel?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -795,6 +853,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'lead-magnets';
         value: number | LeadMagnet;
+      } | null)
+    | ({
+        relationTo: 'ads';
+        value: number | Ad;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -1220,6 +1282,30 @@ export interface LeadMagnetsSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ads_select".
+ */
+export interface AdsSelect<T extends boolean = true> {
+  name?: T;
+  position?: T;
+  locale?: T;
+  priority?: T;
+  active?: T;
+  startsAt?: T;
+  endsAt?: T;
+  creativeType?: T;
+  desktopImage?: T;
+  mobileImage?: T;
+  imageUrl?: T;
+  linkUrl?: T;
+  altText?: T;
+  htmlCode?: T;
+  openInNewTab?: T;
+  showLabel?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

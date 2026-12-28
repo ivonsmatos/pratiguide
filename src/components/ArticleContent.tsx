@@ -103,11 +103,87 @@ function renderBlock(block: ContentBlock, index: number): ReactNode {
   }
 }
 
-export function ArticleContent({ content }: { content: unknown }) {
+function splitLexicalBody(body: unknown): [unknown, unknown] | null {
+  if (!body || typeof body !== 'object') return null
+  const root = (body as { root?: { children?: Array<{ type?: string }> } }).root
+  if (!root || !Array.isArray(root.children) || root.children.length < 6) return null
+
+  const children = root.children
+  const midpoint = Math.floor(children.length / 2)
+  let splitIdx = -1
+  let bestDist = Infinity
+
+  for (let i = 2; i < children.length - 2; i++) {
+    if (children[i]?.type === 'heading') {
+      const dist = Math.abs(i - midpoint)
+      if (dist < bestDist) {
+        bestDist = dist
+        splitIdx = i
+      }
+    }
+  }
+
+  if (splitIdx === -1) splitIdx = midpoint
+  if (splitIdx <= 1 || splitIdx >= children.length - 1) return null
+
+  return [
+    { ...body, root: { ...root, children: children.slice(0, splitIdx) } },
+    { ...body, root: { ...root, children: children.slice(splitIdx) } },
+  ]
+}
+
+export function ArticleContent({
+  content,
+  inArticleAd,
+}: {
+  content: unknown
+  inArticleAd?: ReactNode
+}) {
   if (!Array.isArray(content)) return null
-  return (
-    <div className="article-content">
-      {(content as ContentBlock[]).map(renderBlock)}
-    </div>
-  )
+  const blocks = content as ContentBlock[]
+
+  if (!inArticleAd) {
+    return <div className="article-content">{blocks.map(renderBlock)}</div>
+  }
+
+  let injected = false
+  const rendered: ReactNode[] = []
+
+  blocks.forEach((block, index) => {
+    if (!injected && block.blockType === 'richText') {
+      const split = splitLexicalBody(block.body)
+      if (split) {
+        injected = true
+        rendered.push(
+          <div className="prose" key={`${index}-part1`}>
+            <RichText
+              data={split[0] as Parameters<typeof RichText>[0]['data']}
+              disableContainer
+            />
+          </div>,
+        )
+        rendered.push(
+          <div className="nxp-in-article-ad-wrap" key="in-article-ad">
+            {inArticleAd}
+          </div>,
+        )
+        rendered.push(
+          <div className="prose" key={`${index}-part2`}>
+            <RichText
+              data={split[1] as Parameters<typeof RichText>[0]['data']}
+              disableContainer
+            />
+          </div>,
+        )
+        return
+      }
+    }
+    rendered.push(renderBlock(block, index))
+  })
+
+  if (!injected && rendered.length > 1) {
+    rendered.splice(1, 0, <div className="nxp-in-article-ad-wrap" key="in-article-ad">{inArticleAd}</div>)
+  }
+
+  return <div className="article-content">{rendered}</div>
 }

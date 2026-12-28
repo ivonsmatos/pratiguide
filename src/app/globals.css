@@ -5199,3 +5199,92 @@ summary {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* ==========================================================================
+   PratiGuide Editorial Ad Slots (100% invisible when empty)
+   ========================================================================== */
+.nxp-home-ad-band {
+  padding-top: 20px;
+  padding-bottom: 20px;
+}
+
+.nxp-ad-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.nxp-ad-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #7c8b9c;
+  margin-bottom: 6px;
+  line-height: 1;
+}
+
+.nxp-ad-frame {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  border-radius: 6px;
+}
+
+.nxp-ad-leaderboard .nxp-ad-frame {
+  max-width: 970px;
+}
+
+.nxp-ad-sidebar-rect .nxp-ad-frame {
+  max-width: 300px;
+}
+
+.nxp-ad-sidebar-tall .nxp-ad-frame {
+  max-width: 300px;
+}
+
+.nxp-ad-in-article .nxp-ad-frame {
+  max-width: 728px;
+}
+
+.nxp-ad-link {
+  display: block;
+  width: 100%;
+  line-height: 0;
+}
+
+.nxp-ad-picture {
+  display: block;
+  width: 100%;
+}
+
+.nxp-ad-img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  border-radius: 6px;
+}
+
+.nxp-ad-html {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.nxp-in-article-ad-wrap {
+  margin: 28px 0;
+}
+
+.nxp-article-end-ad-wrap {
+  margin: 28px 0 12px;
+}
+
+.nxp-sidebar-ad-widget {
+  display: flex;
+  justify-content: center;
+}

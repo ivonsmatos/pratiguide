@@ -4,6 +4,7 @@ import { postgresAdapter } from '@payloadcms/db-postgres'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { buildConfig } from 'payload'
 import sharp from 'sharp'
+import { Ads } from './collections/Ads.ts'
 import { Articles } from './collections/Articles.ts'
 import { Authors } from './collections/Authors.ts'
 import { Categories } from './collections/Categories.ts'
@@ -57,6 +58,7 @@ export default buildConfig({
     Tools,
     Subscribers,
     LeadMagnets,
+    Ads,
   ],
   globals: [SiteSettings, Navigation],
   db: postgresAdapter({

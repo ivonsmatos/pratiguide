@@ -5,7 +5,9 @@ import { notFound, permanentRedirect, redirect } from 'next/navigation'
 import { getPayload } from 'payload'
 import { cache } from 'react'
 import { RichText } from '@payloadcms/richtext-lexical/react'
+import { AdSlot } from '@/components/AdSlot'
 import { ArticleContent } from '@/components/ArticleContent'
+import { getActiveAdsForPositions } from '@/lib/ads'
 import { ContactForm } from '@/components/ContactForm'
 import { PortalPagination } from '@/components/PortalPagination'
 import { PortalSidebar } from '@/components/PortalSidebar'
@@ -1040,6 +1042,11 @@ export default async function DynamicSegmentPage({ params, searchParams }: Args)
     })
   }
 
+  const articleAds = await getActiveAdsForPositions(route.locale, [
+    'article-in-content',
+    'article-end',
+  ])
+
   return (
     <main className="nxp-article-page">
       <script dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} type="application/ld+json" />
@@ -1112,7 +1119,18 @@ export default async function DynamicSegmentPage({ params, searchParams }: Args)
             </section>
           ) : null}
 
-          <ArticleContent content={route.article.content} />
+          <ArticleContent
+            content={route.article.content}
+            inArticleAd={
+              articleAds['article-in-content'] ? (
+                <AdSlot
+                  ad={articleAds['article-in-content']}
+                  locale={route.locale}
+                  variant="in-article"
+                />
+              ) : null
+            }
+          />
 
           {await (async () => {
             const rawLinks = Array.isArray(route.article.editorialLinks)
@@ -1262,6 +1280,13 @@ export default async function DynamicSegmentPage({ params, searchParams }: Args)
                 <div />
               )}
             </nav>
+          ) : null}
+
+          {/* A8: Article End Banner (invisible when empty) */}
+          {articleAds['article-end'] ? (
+            <div className="nxp-article-end-ad-wrap">
+              <AdSlot ad={articleAds['article-end']} locale={route.locale} variant="leaderboard" />
+            </div>
           ) : null}
 
           {/* RELATED POSTS: Exact NextPage 3-column grid with red/blue/green pills! */}

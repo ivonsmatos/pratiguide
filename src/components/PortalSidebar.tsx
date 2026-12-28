@@ -1,6 +1,8 @@
 import configPromise from '@payload-config'
 import { getPayload, type Where } from 'payload'
+import { AdSlot } from '@/components/AdSlot'
 import { PortalTabsWidget, type TabPostItem } from '@/components/PortalTabsWidget'
+import { getActiveAdsForPositions } from '@/lib/ads'
 import {
   EDITORIAL_FEATURED_SLUGS,
   formatDateByLocale,
@@ -77,7 +79,7 @@ export async function PortalSidebar({
     createdAt: true,
   } as const
 
-  const [categoriesRes, recentRes, featuredRes, highlightRes] = await Promise.all([
+  const [categoriesRes, recentRes, featuredRes, highlightRes, sidebarAds] = await Promise.all([
     payload.find({
       collection: 'categories',
       locale,
@@ -140,6 +142,7 @@ export async function PortalSidebar({
           select: sidebarSelect,
         })
       : Promise.resolve({ docs: [] }),
+    getActiveAdsForPositions(locale, ['sidebar-top', 'sidebar-bottom']),
   ])
 
   const categoryById = new Map(
@@ -232,6 +235,13 @@ export async function PortalSidebar({
 
   return (
     <aside className="nxp-sidebar">
+      {/* A3: Sidebar Top Rectangle (only renders when active) */}
+      {sidebarAds['sidebar-top'] ? (
+        <section className="nxp-sidebar-widget nxp-sidebar-ad-widget">
+          <AdSlot ad={sidebarAds['sidebar-top']} locale={locale} variant="sidebar-rect" />
+        </section>
+      ) : null}
+
       {/* 1. Category 2x3 Photo Tiles */}
       <section className="nxp-sidebar-widget">
         <div className="nxp-widget-head">
@@ -319,6 +329,13 @@ export async function PortalSidebar({
             recentItems={recentMapped.map(toTabItem)}
             popularItems={popularMapped.map(toTabItem)}
           />
+        </section>
+      ) : null}
+
+      {/* A4: Sidebar Bottom Skyscraper (only renders when active) */}
+      {sidebarAds['sidebar-bottom'] ? (
+        <section className="nxp-sidebar-widget nxp-sidebar-ad-widget">
+          <AdSlot ad={sidebarAds['sidebar-bottom']} locale={locale} variant="sidebar-tall" />
         </section>
       ) : null}
 

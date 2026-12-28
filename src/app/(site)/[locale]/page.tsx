@@ -2,8 +2,10 @@ import configPromise from '@payload-config'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getPayload, type Where } from 'payload'
+import { AdSlot } from '@/components/AdSlot'
 import { PortalPagination } from '@/components/PortalPagination'
 import { PortalTabsWidget } from '@/components/PortalTabsWidget'
+import { getActiveAdsForPositions } from '@/lib/ads'
 import {
   EDITORIAL_FEATURED_SLUGS,
   formatDateByLocale,
@@ -152,7 +154,7 @@ export default async function HomePage({
     createdAt: true,
   } as const
 
-  const [featuredResult, catalogResult, recentExtrasResult, categoriesResult, glossaryCount] = await Promise.all([
+  const [featuredResult, catalogResult, recentExtrasResult, categoriesResult, glossaryCount, homeAds] = await Promise.all([
     payload.find({
       collection: 'articles',
       locale: safeLocale,
@@ -200,6 +202,13 @@ export default async function HomePage({
     payload.count({
       collection: 'glossary',
     }),
+    getActiveAdsForPositions(safeLocale, [
+      'home-top',
+      'home-mid-1',
+      'sidebar-top',
+      'home-mid-2',
+      'home-bottom',
+    ]),
   ])
 
   const categoryById = new Map(
@@ -334,6 +343,13 @@ export default async function HomePage({
 
   return (
     <main className="nxp-home">
+      {/* A1: Home Top Leaderboard (invisible when empty) */}
+      {homeAds['home-top'] ? (
+        <div className="site-container nxp-home-ad-band">
+          <AdSlot ad={homeAds['home-top']} locale={safeLocale} variant="leaderboard" />
+        </div>
+      ) : null}
+
       {/* SECTION 1: NextPage Home v2 3-Column Editorial Hero Grid (50% | 25% | 25%) */}
       <section className="nxp-section nxp-hero-section">
         <div className="site-container nxp-hero-grid">
@@ -578,6 +594,13 @@ export default async function HomePage({
         </div>
       </section>
 
+      {/* A2: Home Mid 1 Leaderboard (invisible when empty) */}
+      {homeAds['home-mid-1'] ? (
+        <div className="site-container nxp-home-ad-band">
+          <AdSlot ad={homeAds['home-mid-1']} locale={safeLocale} variant="leaderboard" />
+        </div>
+      ) : null}
+
       {/* SECTION 3: 3-Column Category Feature Stacks + Tabbed Sidebar Widget (#ffffff) */}
       <section className="nxp-section">
         <div className="site-container nxp-four-col">
@@ -645,6 +668,12 @@ export default async function HomePage({
                 href: storyPath(story),
               }))}
             />
+            {/* A3: Home Sidebar Rectangle below Popular/Recent (invisible when empty) */}
+            {homeAds['sidebar-top'] ? (
+              <div style={{ marginTop: 24 }}>
+                <AdSlot ad={homeAds['sidebar-top']} locale={safeLocale} variant="sidebar-rect" />
+              </div>
+            ) : null}
           </aside>
         </div>
       </section>
@@ -697,6 +726,13 @@ export default async function HomePage({
         </div>
       </section>
 
+      {/* A6: Home Mid 2 Leaderboard (invisible when empty) */}
+      {homeAds['home-mid-2'] ? (
+        <div className="site-container nxp-home-ad-band">
+          <AdSlot ad={homeAds['home-mid-2']} locale={safeLocale} variant="leaderboard" />
+        </div>
+      ) : null}
+
       {/* SECTION 5: 4-Column Portrait Overlay Strip with Semantic Category Pills (#ffffff) */}
       <section className="nxp-section">
         <div className="site-container">
@@ -729,6 +765,13 @@ export default async function HomePage({
           </div>
         </div>
       </section>
+
+      {/* A7: Home Bottom Leaderboard (invisible when empty) */}
+      {homeAds['home-bottom'] ? (
+        <div className="site-container nxp-home-ad-band">
+          <AdSlot ad={homeAds['home-bottom']} locale={safeLocale} variant="leaderboard" />
+        </div>
+      ) : null}
 
       {/* SECTION 6: Full Paginated Catalog Grid across all 300 Guides (#f7fbff) */}
       <section className="nxp-section nxp-bg-sky" id="catalogo">
