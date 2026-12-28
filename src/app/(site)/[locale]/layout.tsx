@@ -1,6 +1,8 @@
+import configPromise from '@payload-config'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import type { Metadata } from 'next'
+import { getPayload } from 'payload'
 import type { ReactNode } from 'react'
 import { GoogleTracking } from '@/components/GoogleTracking'
 import { MainNavbar } from '@/components/MainNavbar'
@@ -48,7 +50,7 @@ export default async function LocaleLayout({
   const htmlLang = safeLocale === 'pt' ? 'pt-BR' : safeLocale
   const todayLabel = formatDateByLocale(new Date(), safeLocale, false)
 
-  const categoriesMenu = [
+  const fallbackCategoriesMenu = [
     { label: 'Homelab / Self-hosting / NAS', href: `/${safeLocale}/homelab-self-hosting-nas` },
     {
       label:
@@ -96,6 +98,66 @@ export default async function LocaleLayout({
       href: `/${safeLocale}/meliponicultura-abelhas-sem-ferrao`,
     },
   ]
+
+  let categoriesMenu = fallbackCategoriesMenu
+  try {
+    const payload = await getPayload({ config: configPromise })
+    const [catsRes, pubArticlesRes] = await Promise.all([
+      payload.find({
+        collection: 'categories',
+        locale: safeLocale,
+        sort: 'order',
+        limit: 50,
+        pagination: false,
+        depth: 0,
+        select: { name: true, slug: true, isSeries: true, menuThreshold: true },
+      }),
+      payload.find({
+        collection: 'articles',
+        locale: safeLocale,
+        where: {
+          and: [
+            { _status: { equals: 'published' } },
+            {
+              or: [
+                { localOnly: { not_equals: true } },
+                { originLocale: { equals: safeLocale } },
+              ],
+            },
+          ],
+        },
+        limit: 1000,
+        pagination: false,
+        depth: 0,
+        select: { category: true, title: true, slug: true },
+      }),
+    ])
+    const countByCatId = new Map<string, number>()
+    for (const art of pubArticlesRes.docs) {
+      if (!art.title || !art.slug) continue
+      const cid = typeof art.category === 'object' && art.category ? art.category.id : art.category
+      if (cid !== null && cid !== undefined) {
+        const key = String(cid)
+        countByCatId.set(key, (countByCatId.get(key) ?? 0) + 1)
+      }
+    }
+    const dynamicMenu = catsRes.docs
+      .filter((cat) => {
+        if (!cat.slug || !cat.name) return false
+        if (!cat.isSeries) return true
+        const threshold = typeof cat.menuThreshold === 'number' ? cat.menuThreshold : 10
+        return (countByCatId.get(String(cat.id)) ?? 0) >= threshold
+      })
+      .map((cat) => ({
+        label: String(cat.name),
+        href: `/${safeLocale}/${String(cat.slug)}`,
+      }))
+    if (dynamicMenu.length > 0) {
+      categoriesMenu = dynamicMenu
+    }
+  } catch {
+    categoriesMenu = fallbackCategoriesMenu
+  }
 
   const toolsMenu = [
     {

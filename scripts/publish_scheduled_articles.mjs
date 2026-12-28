@@ -33,6 +33,7 @@ const due = await payload.find({
       { _status: { equals: 'draft' } },
       { publishedAt: { exists: true } },
       { publishedAt: { less_than_equal: nowIso } },
+      { manualPublishOnly: { not_equals: true } },
     ],
   },
   limit: 50,

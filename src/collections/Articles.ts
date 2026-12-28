@@ -119,6 +119,56 @@ export const Articles: CollectionConfig = {
       index: true,
       admin: { position: 'sidebar' },
     },
+    {
+      name: 'originLocale',
+      type: 'select',
+      defaultValue: 'pt',
+      index: true,
+      options: [
+        { label: 'Português (PT)', value: 'pt' },
+        { label: 'English (EN)', value: 'en' },
+        { label: 'Español (ES)', value: 'es' },
+      ],
+      admin: { position: 'sidebar' },
+    },
+    {
+      name: 'localOnly',
+      type: 'checkbox',
+      defaultValue: false,
+      index: true,
+      admin: {
+        position: 'sidebar',
+        description:
+          'If checked, this post exists only in originLocale and is excluded from auto-translation, other locales listings, sitemaps and hreflang.',
+      },
+    },
+    {
+      name: 'manualPublishOnly',
+      type: 'checkbox',
+      defaultValue: false,
+      index: true,
+      admin: {
+        position: 'sidebar',
+        description:
+          'Prevents scheduled cron jobs from auto-publishing this draft even when publishedAt is in the past.',
+      },
+    },
+    {
+      name: 'plannedToolCta',
+      type: 'text',
+      admin: {
+        position: 'sidebar',
+        description: 'Optional planned tool CTA label or slug; rendered only when the tool route exists.',
+      },
+    },
+    {
+      name: 'editorialLinks',
+      type: 'json',
+      admin: {
+        description:
+          'Planned internal links ({ kind, title, slug, anchor }). Rendered on the frontend only when target is published.',
+      },
+    },
     { name: 'lastFactCheckedAt', type: 'date' },
     { name: 'hasAffiliateLinks', type: 'checkbox', defaultValue: false },
     localizedSeo,

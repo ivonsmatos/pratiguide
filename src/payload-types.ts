@@ -257,6 +257,31 @@ export interface Article {
     | boolean
     | null;
   publishedAt?: string | null;
+  originLocale?: ('pt' | 'en' | 'es') | null;
+  /**
+   * If checked, this post exists only in originLocale and is excluded from auto-translation, other locales listings, sitemaps and hreflang.
+   */
+  localOnly?: boolean | null;
+  /**
+   * Prevents scheduled cron jobs from auto-publishing this draft even when publishedAt is in the past.
+   */
+  manualPublishOnly?: boolean | null;
+  /**
+   * Optional planned tool CTA label or slug; rendered only when the tool route exists.
+   */
+  plannedToolCta?: string | null;
+  /**
+   * Planned internal links ({ kind, title, slug, anchor }). Rendered on the frontend only when target is published.
+   */
+  editorialLinks?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   lastFactCheckedAt?: string | null;
   hasAffiliateLinks?: boolean | null;
   seo?: {
@@ -343,6 +368,14 @@ export interface Category {
   parent?: (number | null) | Category;
   icon?: string | null;
   order?: number | null;
+  /**
+   * When true, category stays out of the main menu until it reaches menuThreshold published articles in that locale.
+   */
+  isSeries?: boolean | null;
+  /**
+   * Minimum published articles required for a series category to join the main menu.
+   */
+  menuThreshold?: number | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -897,6 +930,11 @@ export interface ArticlesSelect<T extends boolean = true> {
   entities?: T;
   translationStatus?: T;
   publishedAt?: T;
+  originLocale?: T;
+  localOnly?: T;
+  manualPublishOnly?: T;
+  plannedToolCta?: T;
+  editorialLinks?: T;
   lastFactCheckedAt?: T;
   hasAffiliateLinks?: T;
   seo?:
@@ -935,6 +973,8 @@ export interface CategoriesSelect<T extends boolean = true> {
   parent?: T;
   icon?: T;
   order?: T;
+  isSeries?: T;
+  menuThreshold?: T;
   updatedAt?: T;
   createdAt?: T;
 }

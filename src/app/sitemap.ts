@@ -89,11 +89,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         publishedAt: true,
         createdAt: true,
         translationStatus: true,
+        originLocale: true,
+        localOnly: true,
         seo: { noIndex: true },
       },
     })
     const validArticles = articles.docs.filter((article) => {
       if (!article.slug || !article.title || article.seo?.noIndex) return false
+      if (article.localOnly === true) {
+        return article.originLocale === locale
+      }
       if (locale === 'pt') return true
       const status =
         article.translationStatus && typeof article.translationStatus === 'object'

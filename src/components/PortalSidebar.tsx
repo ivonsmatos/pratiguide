@@ -59,8 +59,15 @@ export async function PortalSidebar({
   const copy = uiCopy[locale]
   const payload = await getPayload({ config: configPromise })
 
-  const localizedGuard: Where[] =
-    locale === 'pt' ? [] : [{ title: { exists: true } }, { slug: { exists: true } }]
+  const localizedGuard: Where[] = [
+    {
+      or: [
+        { localOnly: { not_equals: true } },
+        { originLocale: { equals: locale } },
+      ],
+    },
+    ...(locale === 'pt' ? [] : [{ title: { exists: true } }, { slug: { exists: true } }]),
+  ]
 
   const sidebarSelect = {
     title: true,
@@ -74,6 +81,7 @@ export async function PortalSidebar({
     payload.find({
       collection: 'categories',
       locale,
+      where: { isSeries: { not_equals: true } },
       limit: 12,
       sort: 'order',
       depth: 0,

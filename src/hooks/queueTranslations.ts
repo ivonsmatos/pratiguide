@@ -8,7 +8,13 @@ export const queueTranslations: CollectionAfterChangeHook = async ({
 }) => {
   const becamePublished = doc._status === 'published'
 
-  if (req.locale !== 'pt' || !becamePublished || req.context.skipTranslation) {
+  if (
+    req.locale !== 'pt' ||
+    !becamePublished ||
+    req.context.skipTranslation ||
+    doc.localOnly === true ||
+    (doc.originLocale && doc.originLocale !== 'pt')
+  ) {
     return doc
   }
 

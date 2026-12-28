@@ -23,6 +23,7 @@ const args = process.argv.slice(2)
 const force = args.includes('--force')
 const onlyEditorial = args.includes('--only-editorial')
 const cacheOnly = args.includes('--cache-only')
+const dryRun = args.includes('--dry-run')
 const includeDrafts = args.includes('--include-drafts')
 const sortDesc = args.includes('--newest-first')
 const limitArg = args.find((a) => a.startsWith('--limit='))
@@ -125,10 +126,12 @@ function stripBlockIds(value) {
 }
 
 async function main() {
-  if (!cacheOnly) {
+  if (!cacheOnly && !dryRun) {
     console.log(`Checking ${endpoints.length} LibreTranslate endpoint(s): ${endpoints.join(', ')}...`)
     await Promise.all(endpoints.map((ep) => waitForLibreTranslate(ep, 90_000)))
     console.log(`All ${endpoints.length} LibreTranslate endpoint(s) ready.`)
+  } else if (dryRun) {
+    console.log('Running in --dry-run mode (no HTTP calls, no DB writes).')
   } else {
     console.log('Running in --cache-only mode (no LibreTranslate HTTP calls).')
   }
@@ -160,7 +163,7 @@ async function main() {
     draft: includeDrafts,
     overrideAccess: includeDrafts,
     ...(includeDrafts ? {} : { where: { _status: { equals: 'published' } } }),
-    limit: 500,
+    limit: 1000,
     pagination: false,
     depth: 0,
     sort: sortDesc ? '-publishedAt' : 'id',
@@ -168,8 +171,13 @@ async function main() {
 
   const editorialSlugs = onlyEditorial ? getEditorialSlugsFromDocs() : null
 
+  let skippedLocalOnly = 0
   let targets = articlesRes.docs.filter((doc) => {
     if (explicitIds && !explicitIds.has(String(doc.id))) return false
+    if (doc.localOnly === true || (doc.originLocale && doc.originLocale !== 'pt')) {
+      skippedLocalOnly++
+      return false
+    }
     if (editorialSlugs && !editorialSlugs.has(String(doc.slug))) return false
     if (force) return true
     const st =
@@ -181,7 +189,13 @@ async function main() {
     targets = targets.slice(0, limit)
   }
 
-  console.log(`Found ${targets.length} articles to translate (concurrency=${concurrency}).`)
+  console.log(
+    `Found ${targets.length} articles to translate (skippedLocalOnly=${skippedLocalOnly}, concurrency=${concurrency}).`,
+  )
+  if (dryRun) {
+    console.log('DRY_RUN_COMPLETE:', { toTranslate: targets.length, skippedLocalOnly })
+    process.exit(0)
+  }
   if (targets.length === 0) {
     process.exit(0)
   }

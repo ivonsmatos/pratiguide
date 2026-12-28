@@ -118,12 +118,28 @@ export default async function HomePage({
 
   const publishedInLocaleWhere: Where =
     safeLocale === 'pt'
-      ? { _status: { equals: 'published' } }
+      ? {
+          and: [
+            { _status: { equals: 'published' } },
+            {
+              or: [
+                { localOnly: { not_equals: true } },
+                { originLocale: { equals: 'pt' } },
+              ],
+            },
+          ],
+        }
       : {
           and: [
             { _status: { equals: 'published' } },
             { title: { exists: true } },
             { slug: { exists: true } },
+            {
+              or: [
+                { localOnly: { not_equals: true } },
+                { originLocale: { equals: safeLocale } },
+              ],
+            },
           ],
         }
 

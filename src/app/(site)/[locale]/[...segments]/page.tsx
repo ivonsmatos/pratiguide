@@ -84,43 +84,61 @@ const resolveRouteCached = cache(async (localeParam: string, segmentsKey: string
 
   if (articleResult.docs[0]) {
     const article = articleResult.docs[0]
+    const isLocalOnly = article.localOnly === true
+    const originLocale =
+      article.originLocale === 'en' || article.originLocale === 'es' || article.originLocale === 'pt'
+        ? article.originLocale
+        : 'pt'
+
+    // Local-only articles exist strictly in their originLocale
+    if (isLocalOnly && originLocale !== locale) {
+      return null
+    }
+
     // Fetch localized slugs for hreflang alternates
     const statuses =
       article.translationStatus && typeof article.translationStatus === 'object'
         ? (article.translationStatus as Record<string, string>)
         : {}
     const alternates: Record<string, string> = {}
-    const ptDoc =
-      locale === 'pt'
-        ? article
-        : await payload
-            .findByID({
-              collection: 'articles',
-              id: article.id,
-              locale: 'pt',
-              depth: 0,
-              select: { slug: true },
-            })
-            .catch(() => null)
-    if (ptDoc?.slug) {
-      alternates.pt = `/${'pt'}/${ptDoc.slug}`
-      alternates['x-default'] = `/${'pt'}/${ptDoc.slug}`
-    }
-    for (const target of ['en', 'es'] as const) {
-      if (statuses[target] === 'published') {
-        const locDoc =
-          locale === target
-            ? article
-            : await payload
-                .findByID({
-                  collection: 'articles',
-                  id: article.id,
-                  locale: target,
-                  depth: 0,
-                  select: { slug: true },
-                })
-                .catch(() => null)
-        if (locDoc?.slug) alternates[target] = `/${target}/${locDoc.slug}`
+
+    if (isLocalOnly) {
+      if (article.slug) {
+        alternates[originLocale] = `/${originLocale}/${article.slug}`
+      }
+    } else {
+      const ptDoc =
+        locale === 'pt'
+          ? article
+          : await payload
+              .findByID({
+                collection: 'articles',
+                id: article.id,
+                locale: 'pt',
+                depth: 0,
+                select: { slug: true },
+              })
+              .catch(() => null)
+      if (ptDoc?.slug) {
+        alternates.pt = `/pt/${ptDoc.slug}`
+        alternates['x-default'] = `/pt/${ptDoc.slug}`
+      }
+      for (const target of ['en', 'es'] as const) {
+        if (statuses[target] === 'published') {
+          const locDoc =
+            locale === target
+              ? article
+              : await payload
+                  .findByID({
+                    collection: 'articles',
+                    id: article.id,
+                    locale: target,
+                    depth: 0,
+                    select: { slug: true },
+                  })
+                  .catch(() => null)
+          if (locDoc?.slug) alternates[target] = `/${target}/${locDoc.slug}`
+        }
       }
     }
 
@@ -231,6 +249,12 @@ const resolveRouteCached = cache(async (localeParam: string, segmentsKey: string
           and: [
             { category: { equals: category.id } },
             { _status: { equals: 'published' } },
+            {
+              or: [
+                { localOnly: { not_equals: true } },
+                { originLocale: { equals: locale } },
+              ],
+            },
             ...(locale === 'pt' ? [] : [{ title: { exists: true } }, { slug: { exists: true } }]),
           ],
         },
@@ -1089,6 +1113,101 @@ export default async function DynamicSegmentPage({ params, searchParams }: Args)
           ) : null}
 
           <ArticleContent content={route.article.content} />
+
+          {await (async () => {
+            const rawLinks = Array.isArray(route.article.editorialLinks)
+              ? (route.article.editorialLinks as Array<{
+                  kind?: string
+                  title?: string
+                  slug?: string
+                  anchor?: string
+                }>)
+              : []
+            if (rawLinks.length === 0) return null
+            const resolved: Array<{ href: string; label: string }> = []
+            for (const link of rawLinks) {
+              const targetSlug = typeof link?.slug === 'string' ? link.slug.replace(/^\/(pt|en|es)\//, '').trim() : ''
+              if (!targetSlug || targetSlug === route.slug) continue
+              if (link.kind === 'category') {
+                const catCheck = await payload.find({
+                  collection: 'categories',
+                  locale: route.locale,
+                  where: { slug: { equals: targetSlug } },
+                  limit: 1,
+                  depth: 0,
+                  select: { slug: true },
+                })
+                if (catCheck.docs[0]?.slug) {
+                  resolved.push({
+                    href: `/${route.locale}/${catCheck.docs[0].slug}`,
+                    label: link.anchor || link.title || targetSlug,
+                  })
+                }
+              } else if (link.kind === 'tool') {
+                const toolCheck = await payload.find({
+                  collection: 'tools',
+                  locale: route.locale,
+                  where: {
+                    and: [{ slug: { equals: targetSlug } }, { _status: { equals: 'published' } }],
+                  },
+                  limit: 1,
+                  depth: 0,
+                  select: { slug: true },
+                })
+                if (toolCheck.docs[0]?.slug) {
+                  resolved.push({
+                    href: `/${route.locale}/${toolCheck.docs[0].slug}`,
+                    label: link.anchor || link.title || targetSlug,
+                  })
+                }
+              } else {
+                const artCheck = await payload.find({
+                  collection: 'articles',
+                  locale: route.locale,
+                  where: {
+                    and: [
+                      { slug: { equals: targetSlug } },
+                      { _status: { equals: 'published' } },
+                      {
+                        or: [
+                          { localOnly: { not_equals: true } },
+                          { originLocale: { equals: route.locale } },
+                        ],
+                      },
+                    ],
+                  },
+                  limit: 1,
+                  depth: 0,
+                  select: { slug: true, title: true },
+                })
+                if (artCheck.docs[0]?.slug) {
+                  resolved.push({
+                    href: `/${route.locale}/${artCheck.docs[0].slug}`,
+                    label: link.anchor || String(artCheck.docs[0].title ?? link.title ?? targetSlug),
+                  })
+                }
+              }
+            }
+            if (resolved.length === 0) return null
+            return (
+              <section className="callout callout-info" style={{ marginTop: 24, marginBottom: 24 }}>
+                <strong style={{ display: 'block', marginBottom: 8 }}>
+                  {route.locale === 'en'
+                    ? 'Continue reading'
+                    : route.locale === 'es'
+                      ? 'Seguir leyendo'
+                      : 'Continue lendo no PratiGuide'}
+                </strong>
+                <ul style={{ margin: 0, paddingLeft: 18 }}>
+                  {resolved.map((item) => (
+                    <li key={item.href}>
+                      <a href={item.href}>{item.label}</a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )
+          })()}
 
           {/* Tags + Category Meta Row matching NextPage .meta */}
           <div className="nxp-post-meta-bar">

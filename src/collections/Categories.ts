@@ -17,5 +17,22 @@ export const Categories: CollectionConfig = {
     { name: 'parent', type: 'relationship', relationTo: 'categories' },
     { name: 'icon', type: 'text' },
     { name: 'order', type: 'number', defaultValue: 0 },
+    {
+      name: 'isSeries',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: {
+        description:
+          'When true, category stays out of the main menu until it reaches menuThreshold published articles in that locale.',
+      },
+    },
+    {
+      name: 'menuThreshold',
+      type: 'number',
+      defaultValue: 10,
+      admin: {
+        description: 'Minimum published articles required for a series category to join the main menu.',
+      },
+    },
   ],
 }
