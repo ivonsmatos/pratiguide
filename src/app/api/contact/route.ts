@@ -1,5 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { isLocale, uiCopy } from '@/lib/site'
+import { getSiteUrl, isLocale, uiCopy } from '@/lib/site'
+
+function publicRedirect(request: NextRequest, path: string) {
+  const fwdHost = request.headers.get('x-forwarded-host')?.split(',')[0]?.trim()
+  const fwdProto = request.headers.get('x-forwarded-proto')?.split(',')[0]?.trim() || 'https'
+  const origin = fwdHost && !fwdHost.startsWith('localhost') && !fwdHost.startsWith('127.0.0.1')
+    ? `${fwdProto}://${fwdHost}`
+    : getSiteUrl()
+  return NextResponse.redirect(new URL(path, origin), 303)
+}
 
 const ALLOWED_SUBJECTS = new Set(['correcao', 'pauta', 'duvida', 'lgpd', 'parceria'])
 const DEFAULT_CONTACT_TO = 'contato@ivonmatos.com.br'
@@ -13,7 +22,7 @@ export async function POST(request: NextRequest) {
 
   const honeypot = String(form.get('website') ?? '').trim()
   if (honeypot) {
-    return NextResponse.redirect(new URL(`/${locale}/${contactSlug}?sent=1`, request.url), 303)
+    return publicRedirect(request, `/${locale}/${contactSlug}?sent=1`)
   }
 
   const name = String(form.get('name') ?? '').trim().slice(0, 120)
@@ -22,7 +31,7 @@ export async function POST(request: NextRequest) {
   const message = String(form.get('message') ?? '').trim().slice(0, 4000)
 
   if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || message.length < 10 || !ALLOWED_SUBJECTS.has(subject)) {
-    return NextResponse.redirect(new URL(`/${locale}/${contactSlug}?error=1`, request.url), 303)
+    return publicRedirect(request, `/${locale}/${contactSlug}?error=1`)
   }
 
   const contactTo = (process.env.CONTACT_TO_EMAIL || DEFAULT_CONTACT_TO).trim()
@@ -66,5 +75,5 @@ export async function POST(request: NextRequest) {
     )
   }
 
-  return NextResponse.redirect(new URL(`/${locale}/${contactSlug}?sent=1&subject=${encodeURIComponent(subject)}`, request.url), 303)
+  return publicRedirect(request, `/${locale}/${contactSlug}?sent=1&subject=${encodeURIComponent(subject)}`)
 }
