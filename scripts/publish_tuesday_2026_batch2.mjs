@@ -151,7 +151,7 @@ function parseMarkdownArticle(filePath, config) {
   const titleMatch = raw.match(/^#\s+(.+)$/m)
   const title = titleMatch ? titleMatch[1].trim() : config.title
 
-  const directMatch = raw.match(/\*\*Resposta direta:\*\*\s*(.+)$/m)
+  const directMatch = raw.match(/\*\*(?:Resposta direta|Direct answer):\*\*\s*(.+)$/m)
   const directAnswer = directMatch ? directMatch[1].trim().replace(/\*\*/g, '') : ''
 
   const sections = new Map()
