@@ -53,6 +53,7 @@ export function middleware(request: NextRequest) {
     pathname === '/robots.txt' ||
     pathname === '/sitemap.xml' ||
     pathname === '/llms.txt' ||
+    pathname === '/6ecf05641433fb1d5a1c18bcd31e504e.txt' ||
     pathname === '/icon.svg' ||
     pathname === '/favicon.ico' ||
     locales.some((locale) => pathname === `/${locale}` || pathname.startsWith(`/${locale}/`))

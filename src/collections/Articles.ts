@@ -3,6 +3,7 @@ import { publishedOrEditor } from '../access/publishedOrEditor.ts'
 import { canCreateArticles, canUpdateArticles, isAdminOrEditor } from '../access/roles.ts'
 import { answer } from '../fields/answer.ts'
 import { localizedSeo } from '../fields/localizedSeo.ts'
+import { notifyIndexNowHook } from '../hooks/notifyIndexNowHook.ts'
 import { queueTranslations } from '../hooks/queueTranslations.ts'
 import { slugifyFromTitle } from '../hooks/slugify.ts'
 
@@ -20,7 +21,7 @@ export const Articles: CollectionConfig = {
     delete: isAdminOrEditor,
   },
   hooks: {
-    afterChange: [queueTranslations],
+    afterChange: [queueTranslations, notifyIndexNowHook],
     beforeValidate: [slugifyFromTitle],
   },
   fields: [
