@@ -188,7 +188,7 @@ export default async function HomePage({
       locale: safeLocale,
       where: publishedInLocaleWhere,
       depth: 0,
-      limit: 42,
+      limit: 72,
       sort: '-publishedAt',
       select: cardSelect,
     }),
@@ -322,15 +322,19 @@ export default async function HomePage({
   const bandCol3Feature = showcasePool[8] ?? showcasePool[0]
 
   // Section 3: 3-column category stacks (fresh recent articles grouped by 3 niches) + tabbed sidebar
+  // Balance column heights cleanly when the A3 sidebar ad is active (avoid whitespace under columns 1-3)
+  const hasHomeSidebarAd = Boolean(homeAds['sidebar-top'])
+  const catStackItemCount = hasHomeSidebarAd ? 5 : 4
+  const tabWidgetItemCount = hasHomeSidebarAd ? 3 : 5
   const pickByCat = (slug: string, count: number) =>
     dedupeCoversInList(recentStoriesAll.filter((s) => s.categorySlug === slug).slice(0, count))
   const catStackCols = [
-    { slug: 'homelab-self-hosting-nas', items: pickByCat('homelab-self-hosting-nas', 4) },
-    { slug: 'automacao-residencial-local-sem-nuvem', items: pickByCat('automacao-residencial-local-sem-nuvem', 4) },
-    { slug: 'seguranca-digital-pratica', items: pickByCat('seguranca-digital-pratica', 4) },
+    { slug: 'homelab-self-hosting-nas', items: pickByCat('homelab-self-hosting-nas', catStackItemCount) },
+    { slug: 'automacao-residencial-local-sem-nuvem', items: pickByCat('automacao-residencial-local-sem-nuvem', catStackItemCount) },
+    { slug: 'seguranca-digital-pratica', items: pickByCat('seguranca-digital-pratica', catStackItemCount) },
   ]
-  const tabWidgetRecent = dedupeCoversInList(recentStoriesAll.slice(0, 5))
-  const tabWidgetPopular = dedupeCoversInList(showcasePool.slice(0, 5))
+  const tabWidgetRecent = dedupeCoversInList(recentStoriesAll.slice(0, tabWidgetItemCount))
+  const tabWidgetPopular = dedupeCoversInList(showcasePool.slice(0, tabWidgetItemCount))
 
   // Section 4: Dark Navy 2x2 showcase + Blue Newsletter Card
   const darkGridStories = dedupeCoversInList([
@@ -667,7 +671,7 @@ export default async function HomePage({
                   </a>
                 </article>
                 <div className="nxp-compact-list nxp-stack-sublist">
-                  {col.items.slice(1, 4).map((story) => (
+                  {col.items.slice(1, catStackItemCount).map((story) => (
                     <article className="nxp-compact-item" key={`stack-${story.slug}`}>
                       <a className="nxp-compact-thumb" href={storyPath(story)}>
                         <img src={story.image} alt={story.imageAlt} width={100} height={74} />
