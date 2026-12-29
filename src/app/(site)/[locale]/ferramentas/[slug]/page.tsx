@@ -1,10 +1,10 @@
 import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 import { InteractiveToolClient } from '@/components/tools/InteractiveToolClient'
 import { TOOLS_CATALOG } from '@/lib/toolsCatalog'
 import { formatSeoTitle, getSiteUrl, isLocale, uiCopy } from '@/lib/site'
 
-export const revalidate = 86400
+export const revalidate = 300
 
 type Args = { params: Promise<{ locale: string; slug: string }> }
 
@@ -36,6 +36,10 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
 export default async function ToolDetailPage({ params }: Args) {
   const { locale, slug } = await params
   if (!isLocale(locale)) notFound()
+  if (slug === 'calculadora-nas-raid') {
+    const targetSlug = locale === 'en' ? 'nas-raid-calculator' : 'calculadora-nas-raid'
+    permanentRedirect(`/${locale}/${targetSlug}`)
+  }
   const tool = TOOLS_CATALOG.find((item) => item.slug === slug)
   if (!tool) notFound()
 

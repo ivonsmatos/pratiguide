@@ -19,6 +19,49 @@ function text(value: unknown): string {
   return typeof value === 'string' ? value : ''
 }
 
+function renderInlineMarkdown(value: string): ReactNode {
+  if (!value.includes('[') && !value.includes('**')) return value
+  const tokenRe = /\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+?)\*\*/g
+  const nodes: ReactNode[] = []
+  let last = 0
+  let match: RegExpExecArray | null
+  let key = 0
+
+  while ((match = tokenRe.exec(value)) !== null) {
+    if (match.index > last) {
+      nodes.push(value.slice(last, match.index).replace(/\*\*/g, ''))
+    }
+    if (match[1] !== undefined && match[2] !== undefined) {
+      const label = match[1]
+      const href = match[2]
+      const isSafe = href.startsWith('/') || href.startsWith('https://') || href.startsWith('http://')
+      if (isSafe) {
+        const isExternal = href.startsWith('http://') || href.startsWith('https://')
+        nodes.push(
+          <a
+            key={`md-a-${key++}`}
+            href={href}
+            {...(isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+          >
+            {label}
+          </a>,
+        )
+      } else {
+        nodes.push(label)
+      }
+    } else if (match[3] !== undefined) {
+      nodes.push(<strong key={`md-b-${key++}`}>{match[3]}</strong>)
+    }
+    last = tokenRe.lastIndex
+  }
+
+  if (last < value.length) {
+    nodes.push(value.slice(last).replace(/\*\*/g, ''))
+  }
+
+  return nodes
+}
+
 function renderBlock(block: ContentBlock, index: number): ReactNode {
   switch (block.blockType) {
     case 'richText':
@@ -36,7 +79,7 @@ function renderBlock(block: ContentBlock, index: number): ReactNode {
       return (
         <section className="card" key={index}>
           <h2>{block.question}</h2>
-          <p>{block.answer}</p>
+          <p>{renderInlineMarkdown(text(block.answer))}</p>
         </section>
       )
     case 'steps':
@@ -47,7 +90,7 @@ function renderBlock(block: ContentBlock, index: number): ReactNode {
             {block.items?.map((item, itemIndex) => (
               <li key={itemIndex}>
                 <strong>{text(item.title)}</strong>
-                <p>{text(item.description)}</p>
+                <p>{renderInlineMarkdown(text(item.description))}</p>
               </li>
             ))}
           </ol>
@@ -56,7 +99,7 @@ function renderBlock(block: ContentBlock, index: number): ReactNode {
     case 'callout':
       return (
         <aside className={`callout callout-${block.type ?? 'info'}`} key={index}>
-          {block.text}
+          {renderInlineMarkdown(text(block.text))}
         </aside>
       )
     case 'code':
@@ -76,7 +119,7 @@ function renderBlock(block: ContentBlock, index: number): ReactNode {
           {block.items?.map((item, itemIndex) => (
             <details key={itemIndex} open>
               <summary>{text(item.question)}</summary>
-              <p>{text(item.answer)}</p>
+              <p>{renderInlineMarkdown(text(item.answer))}</p>
             </details>
           ))}
         </section>
@@ -106,14 +149,14 @@ function renderBlock(block: ContentBlock, index: number): ReactNode {
 function splitLexicalBody(body: unknown): [unknown, unknown] | null {
   if (!body || typeof body !== 'object') return null
   const root = (body as { root?: { children?: Array<{ type?: string }> } }).root
-  if (!root || !Array.isArray(root.children) || root.children.length < 6) return null
+  if (!root || !Array.isArray(root.children) || root.children.length < 2) return null
 
   const children = root.children
   const midpoint = Math.floor(children.length / 2)
   let splitIdx = -1
   let bestDist = Infinity
 
-  for (let i = 2; i < children.length - 2; i++) {
+  for (let i = 1; i < children.length - 1; i++) {
     if (children[i]?.type === 'heading') {
       const dist = Math.abs(i - midpoint)
       if (dist < bestDist) {
@@ -123,8 +166,8 @@ function splitLexicalBody(body: unknown): [unknown, unknown] | null {
     }
   }
 
-  if (splitIdx === -1) splitIdx = midpoint
-  if (splitIdx <= 1 || splitIdx >= children.length - 1) return null
+  if (splitIdx === -1) splitIdx = Math.max(1, midpoint)
+  if (splitIdx < 1 || splitIdx >= children.length) return null
 
   return [
     { ...body, root: { ...root, children: children.slice(0, splitIdx) } },

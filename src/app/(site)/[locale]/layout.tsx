@@ -5,6 +5,7 @@ import type { Metadata } from 'next'
 import { getPayload } from 'payload'
 import type { ReactNode } from 'react'
 import { GoogleTracking } from '@/components/GoogleTracking'
+import { HeaderDate } from '@/components/HeaderDate'
 import { MainNavbar } from '@/components/MainNavbar'
 import { VLibrasWidget } from '@/components/VLibrasWidget'
 import { formatDateByLocale, getSiteUrl, isLocale, LOCALES, type Locale, uiCopy } from '@/lib/site'
@@ -258,7 +259,7 @@ export default async function LocaleLayout({
                   <line x1="8" y1="2" x2="8" y2="6" />
                   <line x1="3" y1="10" x2="21" y2="10" />
                 </svg>
-                <span>{todayLabel}</span>
+                <HeaderDate locale={safeLocale} fallback={todayLabel} />
               </span>
               <nav className="nxp-locale-bar" aria-label="Idioma">
                 {LOCALES.map((item) => (

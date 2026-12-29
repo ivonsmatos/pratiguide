@@ -20,7 +20,7 @@ import {
   uiCopy,
 } from '@/lib/site'
 
-export const revalidate = 86400
+export const revalidate = 300
 
 type Story = {
   title: string
@@ -159,7 +159,7 @@ export default async function HomePage({
     createdAt: true,
   } as const
 
-  const [featuredResult, catalogResult, recentExtrasResult, categoriesResult, glossaryCount, homeAds] = await Promise.all([
+  const [featuredResult, catalogResult, recentExtrasResult, categoriesResult, glossaryCount, toolsCountRes, homeAds] = await Promise.all([
     payload.find({
       collection: 'articles',
       locale: safeLocale,
@@ -195,7 +195,8 @@ export default async function HomePage({
     payload.find({
       collection: 'categories',
       locale: safeLocale,
-      limit: 20,
+      limit: 100,
+      pagination: false,
       sort: 'order',
       depth: 0,
       select: {
@@ -207,6 +208,10 @@ export default async function HomePage({
     payload.count({
       collection: 'glossary',
     }),
+    payload.count({
+      collection: 'tools',
+      where: { _status: { equals: 'published' } },
+    }),
     getActiveAdsForPositions(safeLocale, [
       'home-top',
       'home-mid-1',
@@ -215,6 +220,10 @@ export default async function HomePage({
       'home-bottom',
     ]),
   ])
+
+  const totalToolsCount = toolsCountRes.totalDocs + 2
+  const totalCategoriesCount = categoriesResult.docs.filter((c) => Boolean(c.slug && c.name)).length
+  const newsletterFreqLabel = safeLocale === 'en' ? '1x/wk' : '1x/sem'
 
   const categoryById = new Map(
     categoriesResult.docs.map((cat) => [
@@ -597,17 +606,17 @@ export default async function HomePage({
                 <a href={`/${safeLocale}/ferramentas`}>
                   <span className="nxp-dir-icon dir-purple">F</span>
                   <div>
-                    <strong>3</strong>
+                    <strong>{totalToolsCount}</strong>
                     <span>{copy.tools}</span>
                   </div>
                   <span className="nxp-dir-plus">+</span>
                 </a>
               </li>
               <li>
-                <a href={`/${safeLocale}/homelab-self-hosting-nas`}>
-                  <span className="nxp-dir-icon dir-orange">6</span>
+                <a href={`/${safeLocale}/categorias`}>
+                  <span className="nxp-dir-icon dir-orange">C</span>
                   <div>
-                    <strong>6</strong>
+                    <strong>{totalCategoriesCount}</strong>
                     <span>{copy.categories}</span>
                   </div>
                   <span className="nxp-dir-plus">+</span>
@@ -617,7 +626,7 @@ export default async function HomePage({
                 <a href={`/${safeLocale}/newsletter`}>
                   <span className="nxp-dir-icon dir-green">N</span>
                   <div>
-                    <strong>1x/sem</strong>
+                    <strong>{newsletterFreqLabel}</strong>
                     <span>{copy.newsletter}</span>
                   </div>
                   <span className="nxp-dir-plus">+</span>

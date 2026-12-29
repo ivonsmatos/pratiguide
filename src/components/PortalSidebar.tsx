@@ -83,14 +83,15 @@ export async function PortalSidebar({
     payload.find({
       collection: 'categories',
       locale,
-      where: { isSeries: { not_equals: true } },
-      limit: 12,
+      limit: 100,
+      pagination: false,
       sort: 'order',
       depth: 0,
       select: {
         name: true,
         slug: true,
         order: true,
+        isSeries: true,
       },
     }),
     payload.find({
@@ -181,7 +182,7 @@ export async function PortalSidebar({
   }
 
   const categoryTiles = categoriesRes.docs
-    .filter((c) => Boolean(c.slug && c.name))
+    .filter((c) => Boolean(c.slug && c.name) && !c.isSeries)
     .slice(0, 6)
     .map((c) => {
       const slug = String(c.slug)
@@ -192,6 +193,18 @@ export async function PortalSidebar({
         shortName: getShortCategoryLabel(slug, String(c.name), locale),
         href: `/${locale}/${slug}`,
         image: pool[0].src,
+      }
+    })
+
+  const seriesLinks = categoriesRes.docs
+    .filter((c) => Boolean(c.slug && c.name) && Boolean(c.isSeries))
+    .map((c) => {
+      const slug = String(c.slug)
+      return {
+        slug,
+        name: String(c.name),
+        shortName: getShortCategoryLabel(slug, String(c.name), locale),
+        href: `/${locale}/${slug}`,
       }
     })
 
@@ -210,10 +223,8 @@ export async function PortalSidebar({
   )
 
   const overlaySource =
-    highlightRes.docs.length >= 3
-      ? highlightRes.docs.filter((d) => Boolean(d.title && d.slug)).slice(3, 6).length === 3
-        ? highlightRes.docs.filter((d) => Boolean(d.title && d.slug)).slice(3, 6).map(mapDoc)
-        : highlightRes.docs.filter((d) => Boolean(d.title && d.slug)).slice(0, 3).map(mapDoc)
+    highlightCategoryId && highlightRes.docs.length > 0
+      ? highlightRes.docs.filter((d) => Boolean(d.title && d.slug)).slice(0, 3).map(mapDoc)
       : featuredMapped.slice(4, 7).length === 3
         ? featuredMapped.slice(4, 7)
         : recentMapped.slice(0, 3)
@@ -242,10 +253,13 @@ export async function PortalSidebar({
         </section>
       ) : null}
 
-      {/* 1. Category 2x3 Photo Tiles */}
+      {/* 1. Category 2x3 Photo Tiles + Series Chips */}
       <section className="nxp-sidebar-widget">
         <div className="nxp-widget-head">
           <h2>{copy.categories}</h2>
+          <a href={`/${locale}/categorias`}>
+            {locale === 'en' ? 'View all' : locale === 'es' ? 'Ver todas' : 'Ver todas'} ({categoriesRes.docs.filter((c) => Boolean(c.slug && c.name)).length})
+          </a>
         </div>
         <div className="nxp-cat-tiles">
           {categoryTiles.map((tile) => (
@@ -255,6 +269,15 @@ export async function PortalSidebar({
             </a>
           ))}
         </div>
+        {seriesLinks.length > 0 ? (
+          <div className="nxp-filter-chips" style={{ marginTop: 12 }}>
+            {seriesLinks.map((series) => (
+              <a className="nxp-filter-chip" href={series.href} key={`sb-series-${series.slug}`}>
+                {series.shortName}
+              </a>
+            ))}
+          </div>
+        ) : null}
       </section>
 
       {/* 2. Compact Tools Promo Card */}

@@ -6,7 +6,7 @@ import { getSiteUrl } from '@/lib/site'
 // Cached for 1h at Cloudflare Edge via Cache Rule; kept dynamic on origin to avoid DB calls at build time.
 export const dynamic = 'force-dynamic'
 
-const TOOL_SLUGS = ['calculadora-nas-raid', 'comparador-zigbee', 'checklist-seguranca-homelab']
+const TOOL_SLUGS = ['comparador-zigbee', 'checklist-seguranca-homelab']
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = getSiteUrl()
@@ -18,6 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   for (const locale of ['pt', 'en', 'es'] as const) {
     entries.push({ url: `${base}/${locale}`, changeFrequency: 'weekly', priority: 1 })
+    entries.push({ url: `${base}/${locale}/categorias`, changeFrequency: 'weekly', priority: 0.85 })
     entries.push({ url: `${base}/${locale}/ferramentas`, changeFrequency: 'monthly', priority: 0.85 })
     for (const toolSlug of TOOL_SLUGS) {
       entries.push({ url: `${base}/${locale}/ferramentas/${toolSlug}`, changeFrequency: 'monthly', priority: 0.85 })

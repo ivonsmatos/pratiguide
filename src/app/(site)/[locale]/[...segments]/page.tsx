@@ -27,7 +27,7 @@ import {
   uiCopy,
 } from '@/lib/site'
 
-export const revalidate = 86400
+export const revalidate = 300
 
 type StructuredBlock = {
   blockType?: string
@@ -39,19 +39,49 @@ function safeJsonLd(value: unknown) {
   return JSON.stringify(value).replace(/</g, '\\u003c')
 }
 
+function stripMarkdownToPlainText(value: string): string {
+  return value
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '$1')
+    .replace(/\*\*([^*]+?)\*\*/g, '$1')
+    .replace(/\*\*/g, '')
+    .trim()
+}
+
 function renderCleanInlineText(value: string) {
-  if (!value.includes('**')) return value
-  const parts: Array<string | { bold: string }> = []
-  const re = /\*\*([^*]+?)\*\*/g
+  if (!value.includes('**') && !value.includes('[')) return value
+  const parts: Array<string | { bold: string } | { label: string; href: string }> = []
+  const re = /\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+?)\*\*/g
   let last = 0
   let m: RegExpExecArray | null
   while ((m = re.exec(value)) !== null) {
     if (m.index > last) parts.push(value.slice(last, m.index).replace(/\*\*/g, ''))
-    parts.push({ bold: m[1] })
+    if (m[1] !== undefined && m[2] !== undefined) {
+      const href = m[2]
+      if (href.startsWith('/') || href.startsWith('https://') || href.startsWith('http://')) {
+        parts.push({ label: m[1], href })
+      } else {
+        parts.push(m[1])
+      }
+    } else if (m[3] !== undefined) {
+      parts.push({ bold: m[3] })
+    }
     last = re.lastIndex
   }
   if (last < value.length) parts.push(value.slice(last).replace(/\*\*/g, ''))
-  return parts.map((p, i) => (typeof p === 'string' ? p : <strong key={i}>{p.bold}</strong>))
+  return parts.map((p, i) => {
+    if (typeof p === 'string') return p
+    if ('bold' in p) return <strong key={i}>{p.bold}</strong>
+    const isExt = p.href.startsWith('http://') || p.href.startsWith('https://')
+    return (
+      <a
+        key={i}
+        href={p.href}
+        {...(isExt ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+      >
+        {p.label}
+      </a>
+    )
+  })
 }
 
 type Args = {
@@ -283,8 +313,24 @@ const resolveRouteCached = cache(async (localeParam: string, segmentsKey: string
     }
   }
 
-  // 4. Check Redirects collection before returning 404
+  // 4. Check Redirects collection and static slug aliases before returning 404
   const fullPath = `/${locale}/${segments.join('/')}`
+  const STATIC_301_REDIRECTS: Record<string, string> = {
+    '/en/basement-sump-pump-backup-power-and-flood-alarm-checklist-before-winter-storms':
+      '/en/basement-sump-pump-backup-battery-sizing-before-snowmelt-season',
+    '/pt/energia-solar-residencial-vale-a-pena-em-2026-custo-payback-e-como-dimensionar':
+      '/pt/energia-solar-residencial-quantos-paineis-sua-conta-de-luz-realmente-pede',
+  }
+  if (STATIC_301_REDIRECTS[fullPath]) {
+    return {
+      kind: 'redirect' as const,
+      to: STATIC_301_REDIRECTS[fullPath],
+      type: '301',
+      locale,
+      isLegacyUrl: false,
+      slug,
+    }
+  }
   const redirectResult = await payload.find({
     collection: 'redirects',
     where: {
@@ -843,11 +889,18 @@ export default async function DynamicSegmentPage({ params, searchParams }: Args)
             { category: { equals: categoryId } },
             { _status: { equals: 'published' } },
             { id: { not_equals: route.article.id } },
+            {
+              or: [
+                { localOnly: { not_equals: true } },
+                { originLocale: { equals: route.locale } },
+              ],
+            },
+            ...(route.locale === 'pt' ? [] : [{ title: { exists: true } }, { slug: { exists: true } }]),
           ],
         },
         depth: 0,
         limit: 12,
-        sort: 'publishedAt',
+        sort: '-publishedAt',
         select: {
           title: true,
           slug: true,
@@ -1012,7 +1065,7 @@ export default async function DynamicSegmentPage({ params, searchParams }: Args)
       mainEntity: faqItems.map((item) => ({
         '@type': 'Question',
         name: String(item.question ?? ''),
-        acceptedAnswer: { '@type': 'Answer', text: String(item.answer ?? '') },
+        acceptedAnswer: { '@type': 'Answer', text: stripMarkdownToPlainText(String(item.answer ?? '')) },
       })),
     })
   }

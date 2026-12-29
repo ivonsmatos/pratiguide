@@ -14,7 +14,7 @@ const VALID_CATEGORIES = new Set<CategoryKey>([
   'finance',
 ])
 
-export const revalidate = 86400
+export const revalidate = 300
 
 type Args = {
   params: Promise<{ locale: string }>
@@ -489,10 +489,15 @@ const HUB_TOOLS: Array<{
 export async function generateMetadata({ params }: Args): Promise<Metadata> {
   const { locale } = await params
   if (!isLocale(locale)) return {}
-  const copy = uiCopy[locale]
   const base = getSiteUrl()
+  const pageTitle =
+    locale === 'en'
+      ? 'Free PratiGuide Tools'
+      : locale === 'es'
+        ? 'Herramientas gratuitas de PratiGuide'
+        : 'Ferramentas gratuitas do PratiGuide'
   return {
-    title: formatSeoTitle(`${copy.tools} gratuitas do PratiGuide`),
+    title: formatSeoTitle(pageTitle),
     description:
       locale === 'en'
         ? '24 free browser-only PratiGuide tools: Homelab, Smart Home, Security, Home Repair, Beekeeping, Genealogy, Finance and Everyday Calculators.'
@@ -534,6 +539,19 @@ export default async function ToolsIndexPage({ params, searchParams }: Args) {
     href: t.href[locale],
   }))
 
+  const kickerText =
+    locale === 'en'
+      ? '100% Browser / Free'
+      : locale === 'es'
+        ? '100% en el navegador / Gratis'
+        : '100% no navegador / Grátis'
+  const h1Prefix =
+    locale === 'en'
+      ? 'Free Tools'
+      : locale === 'es'
+        ? 'Herramientas'
+        : 'Ferramentas'
+
   return (
     <main className="pg-tool-page">
       <div className="pg-tool-shell">
@@ -543,9 +561,9 @@ export default async function ToolsIndexPage({ params, searchParams }: Args) {
             <span>/</span>
             <span className="current">{copy.tools}</span>
           </nav>
-          <span className="pg-tool-kicker">100% Browser / Free</span>
+          <span className="pg-tool-kicker">{kickerText}</span>
           <h1>
-            {copy.tools} <span className="pg-tool-hero-accent">PratiGuide</span>
+            {h1Prefix} <span className="pg-tool-hero-accent">PratiGuide</span>
           </h1>
           <p className="pg-tool-hero-sub">{introText}</p>
         </header>

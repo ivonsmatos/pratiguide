@@ -1,7 +1,7 @@
 import configPromise from '@payload-config'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { getPayload } from 'payload'
+import { getPayload, type Where } from 'payload'
 import { PortalPagination } from '@/components/PortalPagination'
 import { PortalSidebar } from '@/components/PortalSidebar'
 import {
@@ -34,22 +34,59 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
   }
 }
 
+function normalizeSearchText(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+}
+
 export default async function SearchPage({ params, searchParams }: Args) {
   const { locale } = await params
   if (!isLocale(locale)) notFound()
   const copy = uiCopy[locale]
   const filters = await searchParams
   const query = (filters.q ?? '').trim()
-  const categoryFilter = (filters.category ?? '').trim().toLowerCase()
+  const normalizedQuery = normalizeSearchText(query)
+  const categoryFilter = normalizeSearchText(filters.category ?? '')
   const payload = await getPayload({ config: configPromise })
+
+  const publishedInLocaleWhere: Where =
+    locale === 'pt'
+      ? {
+          and: [
+            { _status: { equals: 'published' } },
+            {
+              or: [
+                { localOnly: { not_equals: true } },
+                { originLocale: { equals: 'pt' } },
+              ],
+            },
+          ],
+        }
+      : {
+          and: [
+            { _status: { equals: 'published' } },
+            { title: { exists: true } },
+            { slug: { exists: true } },
+            {
+              or: [
+                { localOnly: { not_equals: true } },
+                { originLocale: { equals: locale } },
+              ],
+            },
+          ],
+        }
 
   const [result, categoriesResult] = await Promise.all([
     payload.find({
       collection: 'articles',
       locale,
-      where: { _status: { equals: 'published' } },
+      where: publishedInLocaleWhere,
       depth: 0,
-      limit: 350,
+      limit: 2000,
+      pagination: false,
       sort: '-publishedAt',
       select: {
         title: true,
@@ -63,7 +100,8 @@ export default async function SearchPage({ params, searchParams }: Args) {
     payload.find({
       collection: 'categories',
       locale,
-      limit: 12,
+      limit: 100,
+      pagination: false,
       sort: 'order',
       depth: 0,
       select: {
@@ -81,10 +119,10 @@ export default async function SearchPage({ params, searchParams }: Args) {
     ]),
   )
 
+  const queryTokens = normalizedQuery ? normalizedQuery.split(/\s+/).filter(Boolean) : []
+
   const filtered = result.docs.filter((article) => {
     if (!article.title || !article.slug) return false
-    const title = String(article.title ?? '').toLowerCase()
-    const excerpt = String(article.excerpt ?? '').toLowerCase()
     const catId =
       typeof article.category === 'object' && article.category
         ? String(article.category.id)
@@ -92,14 +130,18 @@ export default async function SearchPage({ params, searchParams }: Args) {
           ? String(article.category)
           : ''
     const catMeta = categoryById.get(catId)
-    const categoryName = (catMeta?.name ?? '').toLowerCase()
-    const categorySlug = (catMeta?.slug ?? '').toLowerCase()
-    return (
-      (!query || title.includes(query.toLowerCase()) || excerpt.includes(query.toLowerCase())) &&
-      (!categoryFilter ||
-        categoryName.includes(categoryFilter) ||
-        categorySlug === categoryFilter)
+    const categoryName = normalizeSearchText(catMeta?.name ?? '')
+    const categorySlug = normalizeSearchText(catMeta?.slug ?? '')
+    const haystack = normalizeSearchText(
+      `${String(article.title ?? '')} ${String(article.excerpt ?? '')} ${String(article.slug ?? '').replace(/-/g, ' ')} ${categoryName}`,
     )
+    const matchesQuery =
+      queryTokens.length === 0 || queryTokens.every((token) => haystack.includes(token))
+    const matchesCategory =
+      !categoryFilter ||
+      categoryName.includes(categoryFilter) ||
+      categorySlug === categoryFilter
+    return matchesQuery && matchesCategory
   })
 
   const pageSize = 12
