@@ -74,29 +74,34 @@ const UserIcon = () => (
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>
+  searchParams?: Promise<{ page?: string }>
 }): Promise<Metadata> {
   const { locale } = await params
   if (!isLocale(locale)) return {}
+  const resolvedSearch = searchParams ? await searchParams : {}
+  const pageNum = Math.max(1, Number.parseInt(resolvedSearch.page ?? '1', 10) || 1)
+  const pageQuery = pageNum > 1 ? `?page=${pageNum}` : ''
   const copy = uiCopy[locale]
   const base = getSiteUrl()
+  const baseTitle =
+    locale === 'en'
+      ? 'PratiGuide: practical guides with sources and direct answers'
+      : locale === 'es'
+        ? 'PratiGuide: guías prácticas con fuentes y respuesta directa'
+        : 'PratiGuide: guias práticos para você resolver sozinho'
   return {
-    title: formatSeoTitle(
-      locale === 'en'
-        ? 'PratiGuide: practical guides with sources and direct answers'
-        : locale === 'es'
-          ? 'PratiGuide: guías prácticas con fuentes y respuesta directa'
-          : 'PratiGuide: guias práticos para você resolver sozinho',
-    ),
+    title: formatSeoTitle(pageNum > 1 ? `${baseTitle} (${pageNum})` : baseTitle),
     description: copy.footerTagline,
     alternates: {
-      canonical: `${base}/${locale}`,
+      canonical: `${base}/${locale}${pageQuery}`,
       languages: {
-        pt: `${base}/pt`,
-        en: `${base}/en`,
-        es: `${base}/es`,
-        'x-default': `${base}/pt`,
+        pt: `${base}/pt${pageQuery}`,
+        en: `${base}/en${pageQuery}`,
+        es: `${base}/es${pageQuery}`,
+        'x-default': `${base}/pt${pageQuery}`,
       },
     },
   }
@@ -340,9 +345,38 @@ export default async function HomePage({
   const rangeEnd = Math.min(currentPage * pageSize, totalDocs)
 
   const storyPath = (story: Story) => `/${safeLocale}/${story.slug}`
+  const baseUrl = getSiteUrl()
+  const homeJsonLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: 'PratiGuide',
+      alternateName: 'PratiGuide.com',
+      url: `${baseUrl}/${safeLocale}`,
+      inLanguage: safeLocale === 'pt' ? 'pt-BR' : safeLocale,
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: `${baseUrl}/${safeLocale}/busca?q={search_term_string}`,
+        'query-input': 'required name=search_term_string',
+      },
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      name: 'PratiGuide',
+      url: baseUrl,
+      logo: `${baseUrl}/icon.svg`,
+    },
+  ]
 
   return (
     <main className="nxp-home">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(homeJsonLd).replace(/</g, '\\u003c'),
+        }}
+      />
       {/* A1: Home Top Leaderboard (invisible when empty) */}
       {homeAds['home-top'] ? (
         <div className="site-container nxp-home-ad-band">

@@ -1354,11 +1354,77 @@ const NICHE_COVER_POOLS: Record<string, CoverInfo[]> = {
     { src: '/images/covers/bees-rational-hive-box.jpg', alt: 'Abelhas nativas uruçu sobre discos de cria em caixa racional' },
     { src: '/images/covers/bees-honey-flowers.jpg', alt: 'Potes naturais de mel e flores nativas para abelhas sem ferrão' },
   ],
+  'mobilidade-eletrica': [
+    { src: '/images/covers/series-ev-mobility.jpg', alt: 'Carro elétrico conectado a carregador residencial wallbox em garagem iluminada' },
+  ],
+  'energia-em-casa': [
+    { src: '/images/covers/series-home-energy.jpg', alt: 'Telhado residencial com painéis solares fotovoltaicos sob céu limpo' },
+  ],
+  'ia-pratica': [
+    { src: '/images/covers/series-practical-ai.jpg', alt: 'Mesa de trabalho moderna com notebook e caderno para uso prático de IA com privacidade' },
+  ],
+  'impressao-3d': [
+    { src: '/images/covers/series-3d-printing.jpg', alt: 'Impressora 3D FDM de bancada imprimindo peça funcional com filamentos ao lado' },
+  ],
+  marcenaria: [
+    { src: '/images/covers/series-woodworking.jpg', alt: 'Bancada de marcenaria doméstica com serrote, esquadro, grampos e tábuas de madeira' },
+  ],
+  'horta-produtiva': [
+    { src: '/images/covers/series-productive-garden.jpg', alt: 'Horta doméstica produtiva com vasos, tomates maduros, temperos e composto orgânico' },
+  ],
+  'pets-pratico': [
+    { src: '/images/covers/series-pets-care.jpg', alt: 'Cachorro e gato confortáveis em sala residencial organizada e segura para pets' },
+  ],
+  'bicicleta-e-ar-livre': [
+    { src: '/images/covers/series-bicycle-outdoors.jpg', alt: 'Bicicleta urbana em suporte de manutenção com bomba, chaves Allen e lubrificante' },
+  ],
+  'foto-e-video-com-celular': [
+    { src: '/images/covers/series-mobile-photo.jpg', alt: 'Mãos segurando smartphone perto de janela com luz natural para foto e vídeo limpos' },
+  ],
+  'audio-em-casa-e-vinil': [
+    { src: '/images/covers/series-audio-vinyl.jpg', alt: 'Toca-discos de vinil e caixas acústicas estéreo posicionadas na sala de estar' },
+  ],
+  'organizacao-da-vida-adulta': [
+    { src: '/images/covers/series-adult-organization.jpg', alt: 'Mesa organizada com pastas de documentos da família, agenda e organizador portátil' },
+  ],
+}
+
+const CATEGORY_SLUG_ALIASES: Record<string, string> = {
+  'electric-mobility': 'mobilidade-eletrica',
+  'movilidad-electrica': 'mobilidade-eletrica',
+  'home-energy': 'energia-em-casa',
+  'energia-en-casa': 'energia-em-casa',
+  'practical-ai': 'ia-pratica',
+  'ia-practica': 'ia-pratica',
+  '3d-printing': 'impressao-3d',
+  'impresion-3d': 'impressao-3d',
+  woodworking: 'marcenaria',
+  carpinteria: 'marcenaria',
+  'productive-garden': 'horta-produtiva',
+  'huerto-productivo': 'horta-produtiva',
+  'practical-pets': 'pets-pratico',
+  'mascotas-practicas': 'pets-pratico',
+  'bicycle-and-outdoors': 'bicicleta-e-ar-livre',
+  'bicicleta-y-aire-libre': 'bicicleta-e-ar-livre',
+  'mobile-photo-and-video': 'foto-e-video-com-celular',
+  'foto-y-video-con-movil': 'foto-e-video-com-celular',
+  'home-audio-and-vinyl': 'audio-em-casa-e-vinil',
+  'audio-en-casa-y-vinilo': 'audio-em-casa-e-vinil',
+  'adult-life-organization': 'organizacao-da-vida-adulta',
+  'organizacion-de-la-vida-adulta': 'organizacao-da-vida-adulta',
+  'home-repair-and-maintenance': 'reparo-domestico-manutencao-da-casa',
+  'reparacion-del-hogar-y-mantenimiento': 'reparo-domestico-manutencao-da-casa',
+}
+
+function canonicalCategoryKey(categorySlug?: string | null): string {
+  const clean = (categorySlug ?? '').trim().toLowerCase()
+  return CATEGORY_SLUG_ALIASES[clean] ?? clean
 }
 
 export function getNicheCoverPool(categorySlug?: string | null): CoverInfo[] {
-  if (categorySlug && NICHE_COVER_POOLS[categorySlug]) {
-    return NICHE_COVER_POOLS[categorySlug]
+  const key = canonicalCategoryKey(categorySlug)
+  if (key && NICHE_COVER_POOLS[key]) {
+    return NICHE_COVER_POOLS[key]
   }
   return NICHE_COVER_POOLS['homelab-self-hosting-nas']
 }
@@ -1370,17 +1436,30 @@ export const CATEGORY_TAG_CLASS: Record<string, string> = {
   'genealogia-historia-da-familia': 'tag-orange',
   'reparo-domestico-manutencao-da-casa': 'tag-cyan',
   'meliponicultura-abelhas-sem-ferrao': 'tag-green',
+  'mobilidade-eletrica': 'tag-blue',
+  'energia-em-casa': 'tag-orange',
+  'ia-pratica': 'tag-purple',
+  'impressao-3d': 'tag-cyan',
+  marcenaria: 'tag-orange',
+  'horta-produtiva': 'tag-green',
+  'pets-pratico': 'tag-red',
+  'bicicleta-e-ar-livre': 'tag-green',
+  'foto-e-video-com-celular': 'tag-purple',
+  'audio-em-casa-e-vinil': 'tag-red',
+  'organizacao-da-vida-adulta': 'tag-blue',
 }
 
 export function getCategoryTagClass(categorySlug?: string | null, fallbackIndex = 0): string {
-  if (categorySlug && CATEGORY_TAG_CLASS[categorySlug]) {
-    return CATEGORY_TAG_CLASS[categorySlug]
+  const key = canonicalCategoryKey(categorySlug)
+  if (key && CATEGORY_TAG_CLASS[key]) {
+    return CATEGORY_TAG_CLASS[key]
   }
   const palette = ['tag-red', 'tag-blue', 'tag-green', 'tag-cyan', 'tag-purple', 'tag-orange']
   return palette[fallbackIndex % palette.length]
 }
 
 export function getShortCategoryLabel(categorySlug?: string | null, categoryName?: string | null, locale: Locale = 'pt'): string {
+  const key = canonicalCategoryKey(categorySlug)
   const map: Record<string, Record<Locale, string>> = {
     'homelab-self-hosting-nas': { pt: 'Homelab', en: 'Homelab', es: 'Homelab' },
     'automacao-residencial-local-sem-nuvem': { pt: 'Automação', en: 'Smart Home', es: 'Automatización' },
@@ -1388,9 +1467,20 @@ export function getShortCategoryLabel(categorySlug?: string | null, categoryName
     'genealogia-historia-da-familia': { pt: 'Genealogia', en: 'Genealogy', es: 'Genealogía' },
     'reparo-domestico-manutencao-da-casa': { pt: 'Reparos', en: 'Home Repair', es: 'Reparaciones' },
     'meliponicultura-abelhas-sem-ferrao': { pt: 'Meliponicultura', en: 'Stingless Bees', es: 'Meliponicultura' },
+    'mobilidade-eletrica': { pt: 'Mobilidade', en: 'EV Mobility', es: 'Movilidad' },
+    'energia-em-casa': { pt: 'Energia', en: 'Home Energy', es: 'Energía' },
+    'ia-pratica': { pt: 'IA Prática', en: 'Practical AI', es: 'IA Práctica' },
+    'impressao-3d': { pt: 'Impressão 3D', en: '3D Printing', es: 'Impresión 3D' },
+    marcenaria: { pt: 'Marcenaria', en: 'Woodworking', es: 'Carpintería' },
+    'horta-produtiva': { pt: 'Horta', en: 'Garden', es: 'Huerto' },
+    'pets-pratico': { pt: 'Pets', en: 'Pets', es: 'Mascotas' },
+    'bicicleta-e-ar-livre': { pt: 'Bicicleta', en: 'Bicycles', es: 'Bicicleta' },
+    'foto-e-video-com-celular': { pt: 'Foto & Vídeo', en: 'Mobile Photo', es: 'Foto y Video' },
+    'audio-em-casa-e-vinil': { pt: 'Áudio & Vinil', en: 'Audio & Vinyl', es: 'Audio y Vinilo' },
+    'organizacao-da-vida-adulta': { pt: 'Organização', en: 'Organization', es: 'Organización' },
   }
-  if (categorySlug && map[categorySlug]) {
-    return map[categorySlug][locale]
+  if (key && map[key]) {
+    return map[key][locale]
   }
   return categoryName ? String(categoryName).split('/')[0].trim() : 'PratiGuide'
 }
@@ -1423,7 +1513,7 @@ export function getCoverForArticle(params: {
     .toLowerCase()
     .replace(/-/g, ' ')
   const title = String(params.title ?? 'Guia prático').replace(/\s*—\s*/g, ': ')
-  const cat = (params.categorySlug ?? '').trim().toLowerCase()
+  const cat = canonicalCategoryKey(params.categorySlug)
 
   if (cat === 'homelab-self-hosting-nas') {
     if (/\b(immich|jellyfin|plex|midia|fotos|galeria|nextcloud|streaming)\b/.test(topicText)) {
@@ -1561,6 +1651,12 @@ export function getCoverForArticle(params: {
     const pool = NICHE_COVER_POOLS['meliponicultura-abelhas-sem-ferrao']
     const picked = pool[stableHash(cleanSlug || title) % pool.length]
     return { src: picked.src, alt: `${picked.alt} no guia ${title}` }
+  }
+
+  if (cat && NICHE_COVER_POOLS[cat]) {
+    const pool = NICHE_COVER_POOLS[cat]
+    const picked = pool[stableHash(cleanSlug || title) % pool.length]
+    return { src: picked.src, alt: `${picked.alt} — ${title}`.replace(/\s*—\s*/g, ': ') }
   }
 
   return { src: '/images/covers/homelab-server.jpg', alt: `Guia prático ilustrado do PratiGuide: ${title}` }
