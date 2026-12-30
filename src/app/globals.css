@@ -5240,7 +5240,7 @@ summary {
 }
 
 .nxp-ad-sidebar-rect .nxp-ad-frame {
-  max-width: 300px;
+  max-width: 336px;
 }
 
 .nxp-ad-sidebar-tall .nxp-ad-frame {
@@ -5249,6 +5249,15 @@ summary {
 
 .nxp-ad-in-article .nxp-ad-frame {
   max-width: 728px;
+}
+
+@media (max-width: 767px) {
+  .nxp-ad-leaderboard .nxp-ad-frame,
+  .nxp-ad-in-article .nxp-ad-frame,
+  .nxp-ad-sidebar-rect .nxp-ad-frame,
+  .nxp-ad-sidebar-tall .nxp-ad-frame {
+    max-width: 336px;
+  }
 }
 
 .nxp-ad-link {

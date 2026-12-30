@@ -3,35 +3,35 @@ import type { CollectionConfig } from 'payload'
 
 export const AD_POSITIONS = [
   {
-    label: 'A1 - Home: Topo (acima dos destaques) [970x90 / 728x90]',
+    label: 'A1 - Home: Topo [Desktop: 970x90 / 728x90 / 468x60 | Mobile: 300x100 / 300x50 / 300x200 / 300x250]',
     value: 'home-top',
   },
   {
-    label: 'A2 - Home: Entre seções superiores [970x90 / 728x90]',
+    label: 'A2 - Home: Entre seções superiores [Desktop: 970x90 / 728x90 / 468x60 | Mobile: 300x100 / 300x50 / 300x200 / 300x250]',
     value: 'home-mid-1',
   },
   {
-    label: 'A3 - Sidebar: Retângulo superior (Home e Artigos) [300x250]',
+    label: 'A3 - Sidebar: Retângulo superior [Desktop/Mobile: 300x250 / 336x280 / 250x250 / 200x200]',
     value: 'sidebar-top',
   },
   {
-    label: 'A4 - Sidebar: Arranha-céu inferior (Artigos) [300x600]',
+    label: 'A4 - Sidebar: Arranha-céu inferior [Desktop: 300x600 / 160x600 | Mobile: 300x250 / 250x250]',
     value: 'sidebar-bottom',
   },
   {
-    label: 'A5 - Artigo: Meio do texto (In-article) [300x250 / 728x90]',
+    label: 'A5 - Artigo: Meio do texto [Desktop: 728x90 / 468x60 / 336x280 / 300x250 | Mobile: 300x250 / 300x200 / 300x100 / 250x250]',
     value: 'article-in-content',
   },
   {
-    label: 'A6 - Home: Entre blocos de editorias [970x90 / 728x90]',
+    label: 'A6 - Home: Entre blocos de editorias [Desktop: 970x90 / 728x90 / 468x60 | Mobile: 300x100 / 300x50 / 300x200 / 300x250]',
     value: 'home-mid-2',
   },
   {
-    label: 'A7 - Home: Seção inferior (antes do catálogo) [970x90 / 728x90]',
+    label: 'A7 - Home: Seção inferior [Desktop: 970x90 / 728x90 / 468x60 | Mobile: 300x100 / 300x50 / 300x200 / 300x250]',
     value: 'home-bottom',
   },
   {
-    label: 'A8 - Artigo: Final do texto (antes de relacionados) [728x90]',
+    label: 'A8 - Artigo: Final do texto [Desktop: 728x90 / 468x60 / 336x280 / 300x250 | Mobile: 300x250 / 300x200 / 300x100 / 250x250]',
     value: 'article-end',
   },
 ] as const
@@ -185,26 +185,42 @@ export const Ads: CollectionConfig = {
       relationTo: 'media',
       admin: {
         condition: (_, siblingData) => siblingData?.creativeType !== 'html',
-        description: 'Envie a arte no tamanho recomendado para a posição escolhida.',
+        description: 'Tamanhos IAB Desktop suportados: 970x90, 728x90, 468x60, 300x250, 336x280, 300x600, 160x600, 250x250, 200x200.',
       },
     },
     {
       name: 'mobileImage',
-      label: 'Imagem do banner (Mobile - opcional)',
+      label: 'Imagem do banner (Mobile <= 767px - opcional)',
       type: 'upload',
       relationTo: 'media',
       admin: {
         condition: (_, siblingData) => siblingData?.creativeType !== 'html',
-        description: 'Se não informar, o banner desktop será ajustado automaticamente no celular.',
+        description: 'Tamanhos IAB Mobile suportados: 300x200, 300x100, 300x50, 300x250, 250x250, 200x200. Se vazio, usa a imagem desktop.',
       },
     },
     {
-      name: 'imageUrl',
-      label: 'URL direta da imagem (opcional, caso não faça upload)',
-      type: 'text',
-      admin: {
-        condition: (_, siblingData) => siblingData?.creativeType !== 'html',
-      },
+      type: 'row',
+      fields: [
+        {
+          name: 'imageUrl',
+          label: 'URL direta da imagem Desktop (opcional)',
+          type: 'text',
+          admin: {
+            width: '50%',
+            condition: (_, siblingData) => siblingData?.creativeType !== 'html',
+          },
+        },
+        {
+          name: 'mobileImageUrl',
+          label: 'URL direta da imagem Mobile (opcional)',
+          type: 'text',
+          admin: {
+            width: '50%',
+            condition: (_, siblingData) => siblingData?.creativeType !== 'html',
+            description: 'Ex.: /ads/banner-300x100.png ou /ads/banner-300x250.png',
+          },
+        },
+      ],
     },
     {
       type: 'row',

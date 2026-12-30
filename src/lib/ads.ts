@@ -76,7 +76,11 @@ export async function getActiveAdsForPositions(
       const desktopImageUrl =
         resolveMediaUrl(doc.desktopImage) ??
         (typeof doc.imageUrl === 'string' && doc.imageUrl.trim() ? doc.imageUrl.trim() : undefined)
-      const mobileImageUrl = resolveMediaUrl(doc.mobileImage)
+      const mobileImageUrl =
+        resolveMediaUrl(doc.mobileImage) ??
+        (typeof doc.mobileImageUrl === 'string' && doc.mobileImageUrl.trim()
+          ? doc.mobileImageUrl.trim()
+          : undefined)
       const ad: ActiveAd = {
         id: doc.id as string | number,
         name: String(doc.name ?? 'Publicidade'),
