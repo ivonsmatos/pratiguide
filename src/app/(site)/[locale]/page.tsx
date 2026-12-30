@@ -159,7 +159,7 @@ export default async function HomePage({
     createdAt: true,
   } as const
 
-  const [featuredResult, catalogResult, recentExtrasResult, categoriesResult, glossaryCount, toolsCountRes, homeAds] = await Promise.all([
+  const [featuredResult, catalogResult, recentExtrasResult, categoriesResult, activeCatArticlesRes, glossaryCount, toolsCountRes, homeAds] = await Promise.all([
     payload.find({
       collection: 'articles',
       locale: safeLocale,
@@ -203,6 +203,20 @@ export default async function HomePage({
         name: true,
         slug: true,
         order: true,
+        isSeries: true,
+      },
+    }),
+    payload.find({
+      collection: 'articles',
+      locale: safeLocale,
+      where: publishedInLocaleWhere,
+      depth: 0,
+      limit: 2000,
+      pagination: false,
+      select: {
+        category: true,
+        title: true,
+        slug: true,
       },
     }),
     payload.count({
@@ -221,8 +235,18 @@ export default async function HomePage({
     ]),
   ])
 
+  const publishedCatIds = new Set<string>()
+  for (const art of activeCatArticlesRes.docs) {
+    if (!art.title || !art.slug) continue
+    const cid = typeof art.category === 'object' && art.category ? art.category.id : art.category
+    if (cid !== null && cid !== undefined) publishedCatIds.add(String(cid))
+  }
+
+  const activeCategories = categoriesResult.docs.filter(
+    (c) => Boolean(c.slug && c.name) && publishedCatIds.has(String(c.id)),
+  )
   const totalToolsCount = toolsCountRes.totalDocs + 2
-  const totalCategoriesCount = categoriesResult.docs.filter((c) => Boolean(c.slug && c.name)).length
+  const totalCategoriesCount = activeCategories.length
   const newsletterFreqLabel = safeLocale === 'en' ? '1x/wk' : '1x/sem'
 
   const categoryById = new Map(
@@ -294,8 +318,8 @@ export default async function HomePage({
     )
   }
 
-  const categoryTiles = categoriesResult.docs
-    .filter((cat) => Boolean(cat.slug && cat.name))
+  const categoryTiles = activeCategories
+    .filter((cat) => !cat.isSeries)
     .slice(0, 6)
     .map((cat) => {
       const slug = String(cat.slug)
@@ -307,6 +331,18 @@ export default async function HomePage({
         href: `/${safeLocale}/${slug}`,
         image: pool[0].src,
         tagClass: getCategoryTagClass(slug),
+      }
+    })
+
+  const seriesCategoryLinks = activeCategories
+    .filter((cat) => Boolean(cat.isSeries))
+    .map((cat) => {
+      const slug = String(cat.slug)
+      return {
+        slug,
+        name: String(cat.name),
+        shortName: getShortCategoryLabel(slug, String(cat.name), safeLocale),
+        href: `/${safeLocale}/${slug}`,
       }
     })
 
@@ -467,10 +503,13 @@ export default async function HomePage({
             </div>
           </div>
 
-          {/* Col 3 (25%): 2x3 Category Photo Tiles + Tools Promo */}
+          {/* Col 3 (25%): 2x3 Category Photo Tiles + 11 Series Chips + Tools Promo */}
           <aside className="nxp-hero-cats">
             <div className="nxp-widget-head">
               <h2>{copy.categories}</h2>
+              <a href={`/${safeLocale}/categorias`}>
+                {safeLocale === 'en' ? 'View all' : 'Ver todas'} ({totalCategoriesCount})
+              </a>
             </div>
             <div className="nxp-cat-tiles">
               {categoryTiles.map((tile) => (
@@ -480,6 +519,15 @@ export default async function HomePage({
                 </a>
               ))}
             </div>
+            {seriesCategoryLinks.length > 0 ? (
+              <div className="nxp-filter-chips" style={{ marginTop: 12, marginBottom: 14 }}>
+                {seriesCategoryLinks.map((series) => (
+                  <a className="nxp-filter-chip" href={series.href} key={`home-series-${series.slug}`}>
+                    {series.shortName}
+                  </a>
+                ))}
+              </div>
+            ) : null}
 
             <a className="nxp-side-promo" href={`/${safeLocale}/ferramentas`}>
               <span className="nxp-tag tag-blue">{copy.tools}</span>

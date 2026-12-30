@@ -10,7 +10,7 @@ type Props = {
 
 const AD_LABELS: Record<Locale, string> = {
   pt: 'Publicidade',
-  en: 'Advertisement',
+  en: 'Advertising',
   es: 'Publicidad',
 }
 
@@ -58,7 +58,7 @@ export function AdSlot({ ad, locale, variant = 'leaderboard' }: Props) {
             <a
               href={ad.linkUrl}
               target={ad.openInNewTab ? '_blank' : undefined}
-              rel="sponsored noopener noreferrer"
+              rel="sponsored nofollow noopener noreferrer"
               className="nxp-ad-link"
             >
               {creative}
