@@ -36,11 +36,11 @@ const HOUSE_ALT = {
 }
 
 const ads = [
-  // A1 - Home Topo: Scaledata (all locales per spec: brand slots A1-A4 show PT brand creatives across PT/EN/ES)
+  // A1 - Home Topo: Scaledata (PT-only)
   {
     name: 'Scaledata - Home Topo (A1)',
     position: 'home-top',
-    locale: 'all',
+    locale: 'pt',
     priority: 20,
     active: true,
     startsAt,
@@ -53,11 +53,11 @@ const ads = [
     openInNewTab: true,
     showLabel: true,
   },
-  // A2 - Home Entre Seções: EcoMed (.eco.br)
+  // A2 - Home Entre Seções: EcoMed (.eco.br, PT-only)
   {
     name: 'EcoMed - Home Entre Seções (A2)',
     position: 'home-mid-1',
-    locale: 'all',
+    locale: 'pt',
     priority: 20,
     active: true,
     startsAt,
@@ -70,11 +70,11 @@ const ads = [
     openInNewTab: true,
     showLabel: true,
   },
-  // A3 - Sidebar Retângulo: EstoqueCond Fornecedores
+  // A3 - Sidebar Retângulo: EstoqueCond Fornecedores (PT-only)
   {
     name: 'EstoqueCond Fornecedores - Sidebar Retângulo (A3)',
     position: 'sidebar-top',
-    locale: 'all',
+    locale: 'pt',
     priority: 20,
     active: true,
     startsAt,
@@ -87,11 +87,11 @@ const ads = [
     openInNewTab: true,
     showLabel: true,
   },
-  // A4 - Sidebar Arranha-céu: EstoqueCond Síndicos
+  // A4 - Sidebar Arranha-céu: EstoqueCond Síndicos (PT-only)
   {
     name: 'EstoqueCond Síndicos - Sidebar Arranha-céu (A4)',
     position: 'sidebar-bottom',
-    locale: 'all',
+    locale: 'pt',
     priority: 20,
     active: true,
     startsAt,
