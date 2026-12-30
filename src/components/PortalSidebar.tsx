@@ -182,8 +182,7 @@ export async function PortalSidebar({
   }
 
   const categoryTiles = categoriesRes.docs
-    .filter((c) => Boolean(c.slug && c.name) && !c.isSeries)
-    .slice(0, 6)
+    .filter((c) => Boolean(c.slug && c.name))
     .map((c) => {
       const slug = String(c.slug)
       const pool = getNicheCoverPool(slug)
@@ -193,18 +192,6 @@ export async function PortalSidebar({
         shortName: getShortCategoryLabel(slug, String(c.name), locale),
         href: `/${locale}/${slug}`,
         image: pool[0].src,
-      }
-    })
-
-  const seriesLinks = categoriesRes.docs
-    .filter((c) => Boolean(c.slug && c.name) && Boolean(c.isSeries))
-    .map((c) => {
-      const slug = String(c.slug)
-      return {
-        slug,
-        name: String(c.name),
-        shortName: getShortCategoryLabel(slug, String(c.name), locale),
-        href: `/${locale}/${slug}`,
       }
     })
 
@@ -253,15 +240,15 @@ export async function PortalSidebar({
         </section>
       ) : null}
 
-      {/* 1. Category 2x3 Photo Tiles + Series Chips */}
+      {/* 1. All 17 Category Photo Tiles */}
       <section className="nxp-sidebar-widget">
         <div className="nxp-widget-head">
           <h2>{copy.categories}</h2>
           <a href={`/${locale}/categorias`}>
-            {locale === 'en' ? 'View all' : locale === 'es' ? 'Ver todas' : 'Ver todas'} ({categoriesRes.docs.filter((c) => Boolean(c.slug && c.name)).length})
+            {locale === 'en' ? 'View all' : locale === 'es' ? 'Ver todas' : 'Ver todas'} ({categoryTiles.length})
           </a>
         </div>
-        <div className="nxp-cat-tiles">
+        <div className="nxp-cat-tiles nxp-cat-tiles-compact">
           {categoryTiles.map((tile) => (
             <a className="nxp-cat-tile" href={tile.href} key={`sb-cat-${tile.slug}`}>
               <img src={tile.image} alt={tile.name} width={240} height={160} />
@@ -269,15 +256,6 @@ export async function PortalSidebar({
             </a>
           ))}
         </div>
-        {seriesLinks.length > 0 ? (
-          <div className="nxp-filter-chips" style={{ marginTop: 12 }}>
-            {seriesLinks.map((series) => (
-              <a className="nxp-filter-chip" href={series.href} key={`sb-series-${series.slug}`}>
-                {series.shortName}
-              </a>
-            ))}
-          </div>
-        ) : null}
       </section>
 
       {/* 2. Compact Tools Promo Card */}

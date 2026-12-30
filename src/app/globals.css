@@ -2284,6 +2284,35 @@ summary {
   gap: 10px;
 }
 
+.nxp-cat-tiles-compact {
+  gap: 6px;
+}
+
+.nxp-cat-tiles-compact .nxp-cat-tile {
+  height: 58px;
+}
+
+.nxp-cat-tiles-compact .nxp-cat-pill {
+  font-size: 11px;
+  padding: 4px 8px;
+  max-width: 92%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nxp-cat-tile-tools {
+  background: linear-gradient(135deg, #097bed 0%, #102950 100%);
+}
+
+.nxp-cat-tile-tools::after {
+  background: rgba(9, 123, 237, 0.22);
+}
+
+.nxp-cat-tile-tools .nxp-cat-pill {
+  background: rgba(9, 123, 237, 0.92);
+}
+
 .nxp-cat-tile {
   position: relative;
   display: block;

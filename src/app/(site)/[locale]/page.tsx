@@ -318,33 +318,18 @@ export default async function HomePage({
     )
   }
 
-  const categoryTiles = activeCategories
-    .filter((cat) => !cat.isSeries)
-    .slice(0, 6)
-    .map((cat) => {
-      const slug = String(cat.slug)
-      const pool = getNicheCoverPool(slug)
-      return {
-        slug,
-        name: String(cat.name),
-        shortName: getShortCategoryLabel(slug, String(cat.name), safeLocale),
-        href: `/${safeLocale}/${slug}`,
-        image: pool[0].src,
-        tagClass: getCategoryTagClass(slug),
-      }
-    })
-
-  const seriesCategoryLinks = activeCategories
-    .filter((cat) => Boolean(cat.isSeries))
-    .map((cat) => {
-      const slug = String(cat.slug)
-      return {
-        slug,
-        name: String(cat.name),
-        shortName: getShortCategoryLabel(slug, String(cat.name), safeLocale),
-        href: `/${safeLocale}/${slug}`,
-      }
-    })
+  const categoryTiles = activeCategories.map((cat) => {
+    const slug = String(cat.slug)
+    const pool = getNicheCoverPool(slug)
+    return {
+      slug,
+      name: String(cat.name),
+      shortName: getShortCategoryLabel(slug, String(cat.name), safeLocale),
+      href: `/${safeLocale}/${slug}`,
+      image: pool[0].src,
+      tagClass: getCategoryTagClass(slug),
+    }
+  })
 
   // Section 1: Hero 3-col ALWAYS shows the 9 most recent published posts (1 lead + 2 sub + 6 latest list)
   const heroRecentPool = dedupeCoversInList(recentStoriesAll.slice(0, 9))
@@ -503,7 +488,7 @@ export default async function HomePage({
             </div>
           </div>
 
-          {/* Col 3 (25%): 2x3 Category Photo Tiles + 11 Series Chips + Tools Promo */}
+          {/* Col 3 (25%): All 17 Category Photo Tiles + Tools Tile (balanced 2x9 grid, zero whitespace) */}
           <aside className="nxp-hero-cats">
             <div className="nxp-widget-head">
               <h2>{copy.categories}</h2>
@@ -511,42 +496,23 @@ export default async function HomePage({
                 {safeLocale === 'en' ? 'View all' : 'Ver todas'} ({totalCategoriesCount})
               </a>
             </div>
-            <div className="nxp-cat-tiles">
+            <div className="nxp-cat-tiles nxp-cat-tiles-compact">
               {categoryTiles.map((tile) => (
                 <a className="nxp-cat-tile" href={tile.href} key={tile.slug}>
                   <img src={tile.image} alt={tile.name} width={280} height={180} />
                   <span className="nxp-cat-pill">{tile.shortName}</span>
                 </a>
               ))}
+              <a
+                className="nxp-cat-tile nxp-cat-tile-tools"
+                href={`/${safeLocale}/ferramentas`}
+                aria-label={`${copy.tools} (${totalToolsCount})`}
+              >
+                <span className="nxp-cat-pill">
+                  {copy.tools} ({totalToolsCount})
+                </span>
+              </a>
             </div>
-            {seriesCategoryLinks.length > 0 ? (
-              <div className="nxp-filter-chips" style={{ marginTop: 12, marginBottom: 14 }}>
-                {seriesCategoryLinks.map((series) => (
-                  <a className="nxp-filter-chip" href={series.href} key={`home-series-${series.slug}`}>
-                    {series.shortName}
-                  </a>
-                ))}
-              </div>
-            ) : null}
-
-            <a className="nxp-side-promo" href={`/${safeLocale}/ferramentas`}>
-              <span className="nxp-tag tag-blue">{copy.tools}</span>
-              <h3>
-                {safeLocale === 'en'
-                  ? 'Free practical calculators & checklists'
-                  : safeLocale === 'es'
-                    ? 'Calculadoras y checklists gratuitos'
-                    : 'Calculadoras e checklists gratuitos'}
-              </h3>
-              <p>
-                {safeLocale === 'en'
-                  ? 'NAS/RAID sizing, Zigbee device matrix, and family security checklist.'
-                  : safeLocale === 'es'
-                    ? 'NAS/RAID, comparador Zigbee y checklist de seguridad familiar.'
-                    : 'Dimensione NAS/RAID, compare sensores Zigbee e gere seu checklist de segurança.'}
-              </p>
-              <span className="nxp-side-promo-cta">{copy.readGuide} →</span>
-            </a>
           </aside>
         </div>
       </section>
