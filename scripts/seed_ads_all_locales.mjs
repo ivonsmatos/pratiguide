@@ -34,11 +34,11 @@ function houseUrl(locale, campaign) {
 }
 
 const ads = [
-  // External advertisers (keep current creatives and destinations across PT/EN/ES)
+  // External advertisers (PT-only Brazilian advertisers - never shown on EN/ES)
   {
     name: 'Scaledata - Home Topo (A1 - 970x90)',
     position: 'home-top',
-    locale: 'all',
+    locale: 'pt',
     priority: 20,
     active: true,
     startsAt,
@@ -53,7 +53,7 @@ const ads = [
   {
     name: 'EcoMed - Home Meio Superior (A2 - 970x90)',
     position: 'home-mid-1',
-    locale: 'all',
+    locale: 'pt',
     priority: 20,
     active: true,
     startsAt,
@@ -68,7 +68,7 @@ const ads = [
   {
     name: 'EstoqueCond - Sidebar Retângulo (A3 - 300x250)',
     position: 'sidebar-top',
-    locale: 'all',
+    locale: 'pt',
     priority: 20,
     active: true,
     startsAt,
@@ -83,7 +83,7 @@ const ads = [
   {
     name: 'EstoqueCond - Sidebar Arranha-céu (A4 - 300x600)',
     position: 'sidebar-bottom',
-    locale: 'all',
+    locale: 'pt',
     priority: 20,
     active: true,
     startsAt,
@@ -98,7 +98,7 @@ const ads = [
   {
     name: 'Scaledata - Artigo Meio do Texto (A5 - 728x90)',
     position: 'article-in-content',
-    locale: 'all',
+    locale: 'pt',
     priority: 20,
     active: true,
     startsAt,
@@ -113,7 +113,7 @@ const ads = [
   {
     name: 'EcoMed - Artigo Final do Texto (A8 - 728x90)',
     position: 'article-end',
-    locale: 'all',
+    locale: 'pt',
     priority: 20,
     active: true,
     startsAt,
@@ -203,7 +203,37 @@ const ads = [
     showLabel: true,
   },
 
-  // PratiGuide House Ads - EN (new blue brand identity)
+  // PratiGuide House Ads - EN (new blue brand identity across all EN slots)
+  {
+    name: 'PratiGuide EN - Home Top (A1 - 970x90)',
+    position: 'home-top',
+    locale: 'en',
+    priority: 10,
+    active: true,
+    startsAt,
+    endsAt: null,
+    creativeType: 'image',
+    imageUrl: '/ads/a6-anuncie-pratiguide-en-970x90.png',
+    linkUrl: houseUrl('en', 'a1-home-top-en'),
+    altText: 'Advertise on PratiGuide: get in touch',
+    openInNewTab: false,
+    showLabel: true,
+  },
+  {
+    name: 'PratiGuide EN - Home Mid 1 (A2 - 970x90)',
+    position: 'home-mid-1',
+    locale: 'en',
+    priority: 10,
+    active: true,
+    startsAt,
+    endsAt: null,
+    creativeType: 'image',
+    imageUrl: '/ads/a7-anuncie-pratiguide-en-970x90.png',
+    linkUrl: houseUrl('en', 'a2-home-mid1-en'),
+    altText: 'Advertise on PratiGuide: get in touch',
+    openInNewTab: false,
+    showLabel: true,
+  },
   {
     name: 'PratiGuide EN - Home Mid 2 (A6 - 970x90)',
     position: 'home-mid-2',
@@ -280,7 +310,37 @@ const ads = [
     showLabel: true,
   },
 
-  // PratiGuide House Ads - ES (new blue brand identity)
+  // PratiGuide House Ads - ES (new blue brand identity across all ES slots)
+  {
+    name: 'PratiGuide ES - Home Top (A1 - 970x90)',
+    position: 'home-top',
+    locale: 'es',
+    priority: 10,
+    active: true,
+    startsAt,
+    endsAt: null,
+    creativeType: 'image',
+    imageUrl: '/ads/a6-anuncie-pratiguide-es-970x90.png',
+    linkUrl: houseUrl('es', 'a1-home-top-es'),
+    altText: 'Anúnciate en PratiGuide: contáctanos',
+    openInNewTab: false,
+    showLabel: true,
+  },
+  {
+    name: 'PratiGuide ES - Home Mid 1 (A2 - 970x90)',
+    position: 'home-mid-1',
+    locale: 'es',
+    priority: 10,
+    active: true,
+    startsAt,
+    endsAt: null,
+    creativeType: 'image',
+    imageUrl: '/ads/a7-anuncie-pratiguide-es-970x90.png',
+    linkUrl: houseUrl('es', 'a2-home-mid1-es'),
+    altText: 'Anúnciate en PratiGuide: contáctanos',
+    openInNewTab: false,
+    showLabel: true,
+  },
   {
     name: 'PratiGuide ES - Home Mid 2 (A6 - 970x90)',
     position: 'home-mid-2',
