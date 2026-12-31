@@ -263,9 +263,13 @@ export function parseRaidQueryParams(
   return { drives, sizeTB }
 }
 
-export function buildRaidQueryString(locale: Locale, drives: number, sizeTB: number): string {
+export function buildRaidQueryString(locale: Locale, drives: number, sizeTB: number, currentSearch = ''): string {
   const keys = RAID_QUERY_PARAM_NAMES[locale]
-  const params = new URLSearchParams()
+  const params = new URLSearchParams(currentSearch)
+  for (const names of Object.values(RAID_QUERY_PARAM_NAMES)) {
+    params.delete(names.drives)
+    params.delete(names.size)
+  }
   params.set(keys.drives, String(drives))
   params.set(keys.size, String(sizeTB))
   return `?${params.toString()}`

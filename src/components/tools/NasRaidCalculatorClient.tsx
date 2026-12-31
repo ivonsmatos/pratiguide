@@ -355,6 +355,24 @@ export function NasRaidCalculatorClient({
   const [selectedLevel, setSelectedLevel] = useState<RaidLevelId>('RAID 5')
   const [copied, setCopied] = useState<boolean>(false)
   const initializedRef = useRef(false)
+  const viewedRef = useRef(false)
+  const startedRef = useRef(false)
+  const completedRef = useRef('')
+  const [interaction, setInteraction] = useState(0)
+
+  const recordInteraction = () => {
+    if (!startedRef.current) {
+      startedRef.current = true
+      trackEvent('tool_started', { tool_id: 'nas-raid', locale })
+    }
+    setInteraction((value) => value + 1)
+  }
+
+  useEffect(() => {
+    if (viewedRef.current) return
+    viewedRef.current = true
+    trackEvent('tool_view', { tool_id: 'nas-raid', locale, category: 'homelab' })
+  }, [locale])
 
   const drivesRangeId = useId()
   const drivesNumberId = useId()
@@ -373,10 +391,10 @@ export function NasRaidCalculatorClient({
 
   useEffect(() => {
     if (!initializedRef.current || typeof window === 'undefined') return
-    const nextSearch = buildRaidQueryString(locale, drives, sizeTB)
+    const nextSearch = buildRaidQueryString(locale, drives, sizeTB, window.location.search)
     const nextUrl = `${window.location.pathname}${nextSearch}${window.location.hash}`
     if (`${window.location.pathname}${window.location.search}${window.location.hash}` !== nextUrl) {
-      window.history.replaceState(null, '', nextUrl)
+      window.history.replaceState(window.history.state, '', nextUrl)
     }
   }, [locale, drives, sizeTB])
 
@@ -392,6 +410,17 @@ export function NasRaidCalculatorClient({
     return results.find((r) => r.level === 'RAID 1' && r.valid) ?? results.find((r) => r.valid) ?? results[0]
   }, [results, selectedLevel])
 
+  useEffect(() => {
+    if (!interaction || !activeRow.valid) return
+    const key = `${drives}:${sizeTB}:${activeRow.level}`
+    if (completedRef.current === key) return
+    const timer = window.setTimeout(() => {
+      completedRef.current = key
+      trackEvent('tool_completed', { tool_id: 'nas-raid', locale })
+    }, 600)
+    return () => window.clearTimeout(timer)
+  }, [interaction, drives, sizeTB, activeRow.level, activeRow.valid, locale])
+
   const summaryText = useMemo(() => {
     const base = buildRaidSummaryText(drives, sizeTB, results, locale)
     return base
@@ -401,14 +430,16 @@ export function NasRaidCalculatorClient({
   }, [drives, sizeTB, results, locale, activeRow.level, ui.selectedMarker])
 
   const handleDrivesChange = (nextValue: number) => {
+    if (!Number.isFinite(nextValue)) return
     const clamped = Math.min(RAID_MAX_DRIVES, Math.max(RAID_MIN_DRIVES, Math.floor(nextValue)))
     if (clamped !== drives) {
       setDrives(clamped)
-      trackEvent('nas-raid-drive-count-change', { locale, drives: clamped })
+      recordInteraction()
     }
   }
 
   const handleSizePreset = (preset: number) => {
+    if (preset !== sizeTB) recordInteraction()
     setSizeTB(preset)
     setSizeInput(String(preset))
   }
@@ -419,6 +450,7 @@ export function NasRaidCalculatorClient({
     if (/^\d+(\.\d+)?$/.test(normalized)) {
       const parsed = Number.parseFloat(normalized)
       if (Number.isFinite(parsed) && parsed >= RAID_MIN_SIZE_TB && parsed <= RAID_MAX_SIZE_TB) {
+        if (parsed !== sizeTB) recordInteraction()
         setSizeTB(parsed)
       }
     }
@@ -440,14 +472,16 @@ export function NasRaidCalculatorClient({
         ta.style.left = '-9999px'
         document.body.appendChild(ta)
         ta.select()
-        document.execCommand('copy')
+        const success = document.execCommand('copy')
         document.body.removeChild(ta)
+        if (!success) throw new Error('Clipboard unavailable')
       }
       setCopied(true)
-      trackEvent('nas-raid-copy-summary', { locale })
+      trackEvent('tool_result_exported', { tool_id: 'nas-raid', locale, format: 'clipboard' })
       window.setTimeout(() => setCopied(false), 2500)
     } catch {
       setCopied(false)
+      trackEvent('tool_error', { tool_id: 'nas-raid', locale, error_category: 'clipboard' })
     }
   }
 
@@ -655,7 +689,10 @@ export function NasRaidCalculatorClient({
                   type="button"
                   role="radio"
                   aria-checked={isSelected}
-                  onClick={() => setSelectedLevel(row.level)}
+                  onClick={() => {
+                    if (row.level !== selectedLevel) recordInteraction()
+                    setSelectedLevel(row.level)
+                  }}
                   className={isSelected ? 'pg-option-card is-selected' : 'pg-option-card'}
                 >
                   <div className="pg-option-head">

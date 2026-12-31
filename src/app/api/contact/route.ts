@@ -54,25 +54,16 @@ export async function POST(request: NextRequest) {
         }),
       })
       if (!res.ok) {
-        const errBody = await res.text().catch(() => '')
-        console.error('Contact Resend delivery error:', res.status, errBody)
+        console.error('Contact delivery failed:', res.status)
+        return publicRedirect(request, `/${locale}/${contactSlug}?error=delivery`)
       }
-    } catch (error) {
-      console.error('Contact email delivery error:', error)
+    } catch {
+      console.error('Contact delivery failed: network error')
+      return publicRedirect(request, `/${locale}/${contactSlug}?error=delivery`)
     }
   } else {
-    console.info(
-      '[contact]',
-      JSON.stringify({
-        date: new Date().toISOString(),
-        to: contactTo,
-        locale,
-        name,
-        email,
-        subject,
-        message,
-      }),
-    )
+    console.error('Contact delivery unavailable: missing email provider configuration')
+    return publicRedirect(request, `/${locale}/${contactSlug}?error=delivery`)
   }
 
   return publicRedirect(request, `/${locale}/${contactSlug}?sent=1&subject=${encodeURIComponent(subject)}`)

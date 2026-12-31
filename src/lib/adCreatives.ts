@@ -145,7 +145,18 @@ const POSITION_CAMPAIGN_PREFIX: Record<AdPosition, string> = {
 
 export function buildAdHrefWithUtm(rawUrl: string, position: AdPosition, locale: Locale): string {
   try {
-    const parsed = new URL(rawUrl)
+    const base = process.env.NEXT_PUBLIC_SERVER_URL || 'https://pratiguide.com'
+    const parsed = new URL(rawUrl, base)
+    const internalHosts = new Set([new URL(base).hostname, 'pratiguide.com', 'www.pratiguide.com'])
+    if (internalHosts.has(parsed.hostname)) {
+      for (const key of [...parsed.searchParams.keys()]) {
+        if (key.toLowerCase().startsWith('utm_')) parsed.searchParams.delete(key)
+      }
+      return rawUrl.startsWith('/') && !rawUrl.startsWith('//')
+        ? `${parsed.pathname}${parsed.search}${parsed.hash}`
+        : parsed.toString()
+    }
+    if (!['http:', 'https:'].includes(parsed.protocol)) return rawUrl
     if (!parsed.searchParams.has('utm_source')) {
       parsed.searchParams.set('utm_source', 'pratiguide')
     }

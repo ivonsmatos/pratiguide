@@ -2,6 +2,7 @@ import configPromise from '@payload-config'
 import type { MetadataRoute } from 'next'
 import { getPayload } from 'payload'
 import { getSiteUrl } from '@/lib/site'
+import { isArticleAvailable } from '@/lib/contentAvailability'
 
 // Cached for 1h at Cloudflare Edge via Cache Rule; kept dynamic on origin to avoid DB calls at build time.
 export const dynamic = 'force-dynamic'
@@ -96,16 +97,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       },
     })
     const validArticles = articles.docs.filter((article) => {
-      if (!article.slug || !article.title || article.seo?.noIndex) return false
-      if (article.localOnly === true) {
-        return article.originLocale === locale
-      }
-      if (locale === 'pt') return true
-      const status =
-        article.translationStatus && typeof article.translationStatus === 'object'
-          ? (article.translationStatus as Record<string, string>)[locale]
-          : undefined
-      return status === 'published'
+      return isArticleAvailable(article, locale) && !article.seo?.noIndex
     })
 
     const activeCategoryIds = new Set(

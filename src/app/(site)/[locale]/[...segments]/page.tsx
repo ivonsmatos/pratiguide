@@ -8,6 +8,8 @@ import { RichText } from '@payloadcms/richtext-lexical/react'
 import { AdSlot } from '@/components/AdSlot'
 import { ArticleContent } from '@/components/ArticleContent'
 import { getActiveAdsForPositions } from '@/lib/ads'
+import { getContentAlternates } from '@/lib/contentAlternates'
+import { isArticleAvailable } from '@/lib/contentAvailability'
 import { ContactForm } from '@/components/ContactForm'
 import { PortalPagination } from '@/components/PortalPagination'
 import { PortalSidebar } from '@/components/PortalSidebar'
@@ -116,67 +118,13 @@ const resolveRouteCached = cache(async (localeParam: string, segmentsKey: string
 
   if (articleResult.docs[0]) {
     const article = articleResult.docs[0]
-    const isLocalOnly = article.localOnly === true
-    const originLocale =
-      article.originLocale === 'en' || article.originLocale === 'es' || article.originLocale === 'pt'
-        ? article.originLocale
-        : 'pt'
-
-    // Local-only articles exist strictly in their originLocale
-    if (isLocalOnly && originLocale !== locale) {
-      return null
-    }
-
-    // Fetch localized slugs for hreflang alternates
-    const statuses =
-      article.translationStatus && typeof article.translationStatus === 'object'
-        ? (article.translationStatus as Record<string, string>)
-        : {}
-    const alternates: Record<string, string> = {}
-
-    if (isLocalOnly) {
-      if (article.slug) {
-        alternates[originLocale] = `/${originLocale}/${article.slug}`
-      }
-    } else {
-      const ptDoc =
-        locale === 'pt'
-          ? article
-          : await payload
-              .findByID({
-                collection: 'articles',
-                id: article.id,
-                locale: 'pt',
-                depth: 0,
-                select: { slug: true },
-              })
-              .catch(() => null)
-      if (ptDoc?.slug) {
-        alternates.pt = `/pt/${ptDoc.slug}`
-        alternates['x-default'] = `/pt/${ptDoc.slug}`
-      }
-      for (const target of ['en', 'es'] as const) {
-        if (statuses[target] === 'published') {
-          const locDoc =
-            locale === target
-              ? article
-              : await payload
-                  .findByID({
-                    collection: 'articles',
-                    id: article.id,
-                    locale: target,
-                    depth: 0,
-                    select: { slug: true },
-                  })
-                  .catch(() => null)
-          if (locDoc?.slug) alternates[target] = `/${target}/${locDoc.slug}`
-        }
-      }
-    }
+    if (!isDraft && !isArticleAvailable(article, locale)) return null
+    const alternates = isDraft ? {} : await getContentAlternates(payload, 'articles', article.id)
 
     return {
       kind: 'article' as const,
       article,
+      isDraftPreview: isDraft,
       alternates,
       locale,
       isLegacyUrl: segments.length === 2,
@@ -200,6 +148,7 @@ const resolveRouteCached = cache(async (localeParam: string, segmentsKey: string
       return {
         kind: 'page' as const,
         page: pageResult.docs[0],
+        alternates: await getContentAlternates(payload, 'pages', pageResult.docs[0].id),
         locale,
         isLegacyUrl: false,
         slug,
@@ -221,31 +170,7 @@ const resolveRouteCached = cache(async (localeParam: string, segmentsKey: string
 
     if (toolResult.docs[0]) {
       const tool = toolResult.docs[0]
-      const alternates: Record<string, string> = {}
-      for (const target of ['pt', 'en', 'es'] as const) {
-        const locDoc =
-          locale === target
-            ? tool
-            : await payload
-                .findByID({
-                  collection: 'tools',
-                  id: tool.id,
-                  locale: target,
-                  draft: isDraft,
-                  overrideAccess: isDraft,
-                  depth: 0,
-                  select: { slug: true },
-                })
-                .catch(() => null)
-        if (locDoc?.slug) {
-          if (target === 'pt') {
-            alternates['pt-BR'] = `/pt/${locDoc.slug}`
-            alternates['x-default'] = `/pt/${locDoc.slug}`
-          } else {
-            alternates[target] = `/${target}/${locDoc.slug}`
-          }
-        }
-      }
+      const alternates = isDraft ? {} : await getContentAlternates(payload, 'tools', tool.id)
 
       return {
         kind: 'tool' as const,
@@ -305,6 +230,7 @@ const resolveRouteCached = cache(async (localeParam: string, segmentsKey: string
       return {
         kind: 'category' as const,
         category,
+        alternates: await getContentAlternates(payload, 'categories', category.id),
         articles: articlesInCategory.docs,
         locale,
         isLegacyUrl: isLegacyCategoryPrefix,
@@ -366,12 +292,16 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
   if (route.kind === 'category') {
     const description =
       route.category.description ??
-      `Guias práticos de ${String(route.category.name)} no PratiGuide.`
+      (route.locale === 'en'
+        ? `Practical guides to ${String(route.category.name)} on PratiGuide.`
+        : route.locale === 'es'
+          ? `Guías prácticas de ${String(route.category.name)} en PratiGuide.`
+          : `Guias práticos de ${String(route.category.name)} no PratiGuide.`)
     const canonical = `${base}/${route.locale}/${route.slug}`
     return {
       title: formatSeoTitle(String(route.category.name)),
       description,
-      alternates: { canonical },
+      alternates: { canonical, languages: Object.fromEntries(Object.entries(route.alternates).map(([key, path]) => [key, `${base}${path}`])) },
       openGraph: { title: String(route.category.name), description, url: canonical, type: 'website' },
       robots: route.articles.length === 0 ? { index: false, follow: true } : undefined,
     }
@@ -412,7 +342,7 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
     return {
       title: formatSeoTitle(String(metaTitle)),
       description: String(metaDesc),
-      alternates: { canonical },
+      alternates: { canonical, languages: Object.fromEntries(Object.entries(route.alternates).map(([key, path]) => [key, `${base}${path}`])) },
       openGraph: { title: String(metaTitle), description: String(metaDesc), url: canonical, type: 'website' },
       robots: route.page.seo?.noIndex ? { index: false, follow: true } : undefined,
     }
@@ -450,7 +380,7 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
       canonical,
       languages,
     },
-    robots: route.article.seo?.noIndex ? { index: false, follow: true } : undefined,
+    robots: route.isDraftPreview || route.article.seo?.noIndex ? { index: false, follow: true } : undefined,
     openGraph: {
       type: 'article',
       title: String(metaTitle),
@@ -618,6 +548,7 @@ export default async function DynamicSegmentPage({ params, searchParams }: Args)
                 locale={route.locale}
                 sent={query.sent === '1'}
                 hasError={query.error === '1'}
+                deliveryError={query.error === 'delivery'}
               />
             ) : null}
           </article>

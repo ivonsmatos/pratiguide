@@ -1,4 +1,7 @@
 import type { Metadata } from 'next'
+import configPromise from '@payload-config'
+import { getPayload } from 'payload'
+import { getLocalizedContentPath } from '@/lib/localizedPath'
 import { notFound, permanentRedirect } from 'next/navigation'
 import { InteractiveToolClient } from '@/components/tools/InteractiveToolClient'
 import { TOOLS_CATALOG } from '@/lib/toolsCatalog'
@@ -6,7 +9,10 @@ import { formatSeoTitle, getSiteUrl, isLocale, uiCopy } from '@/lib/site'
 
 export const revalidate = 300
 
-type Args = { params: Promise<{ locale: string; slug: string }> }
+type Args = {
+  params: Promise<{ locale: string; slug: string }>
+  searchParams?: Promise<Record<string, string | string[] | undefined>>
+}
 
 function safeJsonLd(value: unknown) {
   return JSON.stringify(value).replace(/</g, '\\u003c')
@@ -18,6 +24,9 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
   const tool = TOOLS_CATALOG.find((item) => item.slug === slug)
   if (!tool) return {}
   const base = getSiteUrl()
+  if (slug === 'calculadora-nas-raid') {
+    return { alternates: { canonical: `${base}/${locale}/${locale === 'en' ? 'nas-raid-calculator' : slug}` } }
+  }
   return {
     title: formatSeoTitle(tool.name[locale]),
     description: tool.summary[locale],
@@ -33,12 +42,16 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
   }
 }
 
-export default async function ToolDetailPage({ params }: Args) {
+export default async function ToolDetailPage({ params, searchParams }: Args) {
   const { locale, slug } = await params
   if (!isLocale(locale)) notFound()
   if (slug === 'calculadora-nas-raid') {
     const targetSlug = locale === 'en' ? 'nas-raid-calculator' : 'calculadora-nas-raid'
-    permanentRedirect(`/${locale}/${targetSlug}`)
+    const query = new URLSearchParams()
+    for (const [key, value] of Object.entries(await searchParams ?? {})) {
+      for (const item of Array.isArray(value) ? value : value === undefined ? [] : [value]) query.append(key, item)
+    }
+    permanentRedirect(`/${locale}/${targetSlug}${query.size ? `?${query}` : ''}`)
   }
   const tool = TOOLS_CATALOG.find((item) => item.slug === slug)
   if (!tool) notFound()
@@ -46,6 +59,8 @@ export default async function ToolDetailPage({ params }: Args) {
   const copy = uiCopy[locale]
   const base = getSiteUrl()
   const canonicalUrl = `${base}/${locale}/ferramentas/${tool.slug}`
+  const payload = await getPayload({ config: configPromise })
+  const relatedPath = await getLocalizedContentPath(payload, 'pt', locale, [tool.relatedSlug])
   const nextLabel = locale === 'en' ? 'Next step:' : locale === 'es' ? 'Próximo paso:' : 'Próximo passo:'
   const jsonLd = [
     {
@@ -94,15 +109,15 @@ export default async function ToolDetailPage({ params }: Args) {
 
         <InteractiveToolClient type={tool.type} locale={locale} />
 
-        <section
+        {relatedPath !== `/${locale}` ? <section
           className="pg-tool-card"
           style={{ marginTop: 24, background: 'var(--pg-tool-teal-tint)', borderColor: '#bfe0d8' }}
         >
           <strong style={{ color: 'var(--pg-tool-teal-dark)' }}>{nextLabel}</strong>{' '}
-          <a href={`/${locale}/${tool.relatedSlug}`} style={{ color: 'var(--pg-tool-teal-dark)', fontWeight: 700 }}>
+          <a href={relatedPath} style={{ color: 'var(--pg-tool-teal-dark)', fontWeight: 700 }}>
             {tool.relatedLabel[locale]} →
           </a>
-        </section>
+        </section> : null}
       </div>
     </main>
   )

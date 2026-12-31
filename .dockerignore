@@ -5,3 +5,9 @@ backups
 media
 .git
 *.log
+tmp
+*.pem
+.vscode
+.agents
+.codex
+.aws

@@ -71,10 +71,12 @@ export function ContactForm({
   locale,
   sent,
   hasError,
+  deliveryError,
 }: {
   locale: Locale
   sent?: boolean
   hasError?: boolean
+  deliveryError?: boolean
 }) {
   const c = copy[locale]
   return (
@@ -92,6 +94,11 @@ export function ContactForm({
       </p>
       {sent ? <p className="callout callout-tip">{c.sent}</p> : null}
       {hasError ? <p className="callout callout-warning">{c.error}</p> : null}
+      {deliveryError ? <p className="callout callout-warning" role="alert">{
+        locale === 'en' ? 'We could not send your message. Please try again or use the email address above.'
+          : locale === 'es' ? 'No pudimos enviar tu mensaje. Inténtalo de nuevo o usa el correo indicado arriba.'
+            : 'Não foi possível enviar sua mensagem. Tente novamente ou use o e-mail indicado acima.'
+      }</p> : null}
       <form action="/api/contact" method="post" className="contact-form">
         <input type="hidden" name="locale" value={locale} />
         <input type="text" name="website" className="sr-only" tabIndex={-1} autoComplete="off" />
