@@ -168,3 +168,75 @@ export async function exchangeCodeForToken(
     return { ok: false, error: err instanceof Error ? err.message : 'network_error' }
   }
 }
+
+/**
+ * Standard API for Publishers — affiliate methods (System Tool + Standard both Active).
+ * Validated as belonging to the Affiliate category (never seller/dropshipping):
+ * - aliexpress.affiliate.product.query     (product search)
+ * - aliexpress.affiliate.productdetail.get (product detail)
+ * - aliexpress.affiliate.link.generate     (affiliate link generation)
+ * - aliexpress.affiliate.category.get      (categories)
+ *
+ * Auth: most affiliate read/link methods require only App Key + signature; access_token
+ * is attached when present (needed for account-scoped methods like orders/commissions).
+ */
+export const ALIEXPRESS_STANDARD_METHODS = {
+  productQuery: 'aliexpress.affiliate.product.query',
+  productDetail: 'aliexpress.affiliate.productdetail.get',
+  linkGenerate: 'aliexpress.affiliate.link.generate',
+  categoryGet: 'aliexpress.affiliate.category.get',
+} as const
+
+export type AliexpressCallResult =
+  | { ok: true; data: unknown }
+  | { ok: false; error: string; status?: number }
+
+/**
+ * Generic signed System-gateway call. Guarded: never hits the network unless the API is
+ * enabled AND App Key + App Secret are present. Timeout + error handling included.
+ * Returns a structured result; callers keep the official-link fallback on failure.
+ */
+export async function callAliexpressMethod(
+  method: string,
+  businessParams: Record<string, string>,
+  cfg = getAliexpressServerConfig(),
+): Promise<AliexpressCallResult> {
+  if (!cfg.apiEnabled) return { ok: false, error: 'api_disabled' }
+  if (!cfg.appKey || !cfg.appSecret) return { ok: false, error: 'missing_credentials' }
+
+  // System gateway: method is a business param; path for signing is '/sync'.
+  const params: Record<string, string> = {
+    ...buildSystemParams(cfg.appKey, { method, ...businessParams }),
+    ...(cfg.accessToken ? { session: cfg.accessToken } : {}),
+  }
+  const sign = signRequest('/sync', params, cfg.appSecret)
+  const body = new URLSearchParams({ ...params, sign })
+
+  try {
+    const res = await fetch(`https://api-sg.aliexpress.com/sync`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body,
+      signal: AbortSignal.timeout(15000),
+    })
+    const json = await res.json().catch(() => ({}))
+    if (!res.ok) return { ok: false, error: 'request_failed', status: res.status }
+    return { ok: true, data: json }
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : 'network_error' }
+  }
+}
+
+/** Convenience wrappers (still fully guarded; no call unless enabled + credentials). */
+export function aliexpressProductQuery(params: Record<string, string>, cfg = getAliexpressServerConfig()) {
+  return callAliexpressMethod(ALIEXPRESS_STANDARD_METHODS.productQuery, { tracking_id: cfg.trackingId, ...params }, cfg)
+}
+export function aliexpressProductDetail(productIds: string, cfg = getAliexpressServerConfig()) {
+  return callAliexpressMethod(ALIEXPRESS_STANDARD_METHODS.productDetail, { product_ids: productIds, tracking_id: cfg.trackingId }, cfg)
+}
+export function aliexpressLinkGenerate(sourceValues: string, cfg = getAliexpressServerConfig()) {
+  return callAliexpressMethod(ALIEXPRESS_STANDARD_METHODS.linkGenerate, { source_values: sourceValues, tracking_id: cfg.trackingId, promotion_link_type: '0' }, cfg)
+}
+export function aliexpressCategoryGet(cfg = getAliexpressServerConfig()) {
+  return callAliexpressMethod(ALIEXPRESS_STANDARD_METHODS.categoryGet, {}, cfg)
+}
