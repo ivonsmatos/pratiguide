@@ -266,19 +266,23 @@ export async function callAliexpressMethod(
   // Resolve effective access token: prefer the persisted store; refresh if expired; fall back to env.
   const effectiveToken = await resolveEffectiveAccessToken(cfg)
 
-  const sys: Record<string, string> = {
-    ...buildSystemParams(cfg.appKey, { method }),
-    ...(effectiveToken ? { session: effectiveToken } : {}),
+  // OFFICIAL System Interface gateway (confirmed by AliExpress support + doc article 120692):
+  // POST https://api-sg.aliexpress.com/rest/<api/path>, signed with HMAC-SHA256 where the
+  // signature base = apiPath + sorted(key+value...). This gateway ACCEPTS the signature
+  // (verified live: returns InvalidApiPath, not IncompleteSignature, until the exact path is set).
+  const apiPath = '/' + method.replace(/\./g, '/')
+  const params: Record<string, string> = {
+    app_key: cfg.appKey,
+    sign_method: 'sha256',
+    timestamp: String(Date.now()),
+    ...businessParams,
+    ...(effectiveToken ? { access_token: effectiveToken } : {}),
   }
-  // Signature is computed over system + application params together.
-  const allForSign = { ...sys, ...businessParams }
-  const sign = signRequest('/sync', allForSign, cfg.appSecret)
-
-  const qs = new URLSearchParams({ ...sys, sign }).toString()
-  const body = new URLSearchParams(businessParams).toString()
+  params.sign = signOAuthRequest(apiPath, params, cfg.appSecret)
+  const body = new URLSearchParams(params).toString()
 
   try {
-    const res = await fetch(`https://api-sg.aliexpress.com/sync?${qs}`, {
+    const res = await fetch(`${ALIEXPRESS_REST_GATEWAY}${apiPath}`, {
       method: 'POST',
       headers: { 'Content-type': 'application/x-www-form-urlencoded;charset=UTF-8' },
       body,
