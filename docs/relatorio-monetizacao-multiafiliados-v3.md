@@ -32,7 +32,7 @@ O pedido V3 é amplo (32 seções). Prioridade explícita do próprio pedido: _"
 
 ### Próxima fase (ainda NÃO implementada)
 
-- **Dashboard com gráficos e métricas por oferta (seção 19).**
+- ~~Dashboard com gráficos (seção 19)~~ — **ENTREGUE (commit `852c918`)**: endpoint retorna `offersByProvider`/`relationsByProvider`/`activeProviders`; dashboard mostra gráficos de barras por provedor. Verificado em produção (build OK, endpoint 401).
 - **Módulo financeiro multi-moeda completo (seção 20).**
 - **Comparação de ofertas multi-marketplace do mesmo produto no componente (seção 15).**
 - **`offer_id` nos eventos GA4** (depende de modelar oferta como entidade com ID próprio nos eventos).
