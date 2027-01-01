@@ -5,6 +5,7 @@ import {
   buildAffiliateLink,
   buildFallbackSearchUrl,
   fallbackToAffiliateProduct,
+  getContextualAffiliateRecommendations,
   isValidAllowedAmazonUrl,
 } from '../src/lib/affiliates.ts'
 import { DEFAULT_AFFILIATE_CATALOG } from '../src/lib/affiliateCatalog.ts'
@@ -190,6 +191,22 @@ test('Fallback ON: does not override a real specific match (technical article ke
   // Real catalog matches exist, so no synthetic fallback id should be present
   assert.ok(analysis.autoPublished.length >= 1)
   assert.ok(!analysis.autoPublished.some((m) => m.productId.startsWith('fallback-')))
+})
+
+test('Fallback render: synthetic product resolves into a renderable recommendation by category', () => {
+  const fbProduct = fallbackToAffiliateProduct(CATEGORY_FALLBACK_SEARCHES['genealogia-historia-da-familia'])
+  const recs = getContextualAffiliateRecommendations({
+    products: [fbProduct],
+    market: 'BR',
+    locale: 'pt',
+    tags: TAGS,
+    context: { categorySlug: 'genealogia-historia-da-familia' },
+    maxItems: 3,
+  })
+  assert.equal(recs.length, 1)
+  assert.equal(recs[0].product.id, 'fallback-genealogia-historia-da-familia')
+  assert.ok(recs[0].link.url.startsWith('https://www.amazon.com.br/s?'))
+  assert.ok(recs[0].link.url.includes('tag=pratiguidebr-20'))
 })
 
 test('Fallback ON in batch: full-corpus sample reaches ~100% coverage with zero duplicates', () => {

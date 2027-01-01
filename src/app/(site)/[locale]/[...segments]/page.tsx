@@ -11,6 +11,7 @@ import { ArticleContent } from '@/components/ArticleContent'
 import { getActiveAdsForPositions } from '@/lib/ads'
 import { loadAffiliateCatalog } from '@/lib/affiliateCatalog'
 import { getAffiliateRuntimeConfig } from '@/lib/affiliateConfig'
+import { CATEGORY_FALLBACK_SEARCHES, fallbackToAffiliateProduct } from '@/lib/affiliates'
 import { getContentAlternates } from '@/lib/contentAlternates'
 import { isArticleAvailable } from '@/lib/contentAvailability'
 import { ContactForm } from '@/components/ContactForm'
@@ -1135,10 +1136,25 @@ export default async function DynamicSegmentPage({ params, searchParams }: Args)
           {await (async () => {
             const affiliateConfig = getAffiliateRuntimeConfig()
             const affiliateProducts = await loadAffiliateCatalog(payload)
+            // Guarantee visible coverage: if the catalog has no product for this
+            // category, append the category's contextual search fallback so every
+            // article (incl. informational) still shows one compliant recommendation.
+            const hasCatalogMatch = affiliateProducts.some(
+              (p) =>
+                p.active &&
+                p.availabilityConfirmed &&
+                p.validationStatus === 'validated' &&
+                ((categorySlug && p.relatedCategories?.includes(categorySlug)) ||
+                  p.relatedArticleSlugs?.includes(route.slug)),
+            )
+            const productsWithFallback =
+              !hasCatalogMatch && categorySlug && CATEGORY_FALLBACK_SEARCHES[categorySlug]
+                ? [...affiliateProducts, fallbackToAffiliateProduct(CATEGORY_FALLBACK_SEARCHES[categorySlug])]
+                : affiliateProducts
             return (
               <AffiliateRecommendations
                 locale={route.locale}
-                products={affiliateProducts}
+                products={productsWithFallback}
                 tags={affiliateConfig.tags}
                 enabledGlobalMarkets={affiliateConfig.enabledGlobalMarkets}
                 mode="article"
