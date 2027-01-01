@@ -2,7 +2,7 @@
 
 Data: 01/01/2027
 Produção: https://pratiguide.com · Lightsail `54.207.71.75` · Serviço `pratiguide`
-Commit publicado: **`c627d11`** (anterior: `8ed0efe`)
+Commit publicado: **`7cc3a10`** (evolução: `8ed0efe` → `c627d11` → `7cc3a10`)
 
 Todas as linhas têm evidência verificável coletada na execução (testes locais, PostgreSQL de produção, HTTP server-side).
 
@@ -10,17 +10,17 @@ Todas as linhas têm evidência verificável coletada na execução (testes loca
 
 ## 1. Situação anterior vs. posterior
 
-| Métrica | Antes (`8ed0efe`) | Depois (`c627d11`) |
-|---|---|---|
-| Artigos publicados | 364 | 364 |
-| Artigos com **qualquer** relação | 102 | **364 (100%)** |
-| Artigos com relação **ativa** (auto/manual) | 25 | **364 (100%)** |
-| Relações totais | 151 | **413** |
-| auto_published | 34 | 296 |
-| manual_approved | 0 | 117 |
-| pending_review | 117 | **0** |
-| Relações de fallback (search por categoria) | 0 | 262 |
-| Artigos sem tratamento | 262 | **0** |
+| Métrica                                     | Antes (`8ed0efe`) | Depois (`c627d11`) |
+| ------------------------------------------- | ----------------- | ------------------ |
+| Artigos publicados                          | 364               | 364                |
+| Artigos com **qualquer** relação            | 102               | **364 (100%)**     |
+| Artigos com relação **ativa** (auto/manual) | 25                | **364 (100%)**     |
+| Relações totais                             | 151               | **413**            |
+| auto_published                              | 34                | 296                |
+| manual_approved                             | 0                 | 117                |
+| pending_review                              | 117               | **0**              |
+| Relações de fallback (search por categoria) | 0                 | 262                |
+| Artigos sem tratamento                      | 262               | **0**              |
 
 Verificado em produção: `SELECT count(DISTINCT content_id) ... status IN ('auto_published','manual_approved')` = **364**.
 
@@ -28,15 +28,15 @@ Verificado em produção: `SELECT count(DISTINCT content_id) ... status IN ('aut
 
 ## 2. Alterações realizadas (arquivos)
 
-| Arquivo | Mudança |
-|---|---|
-| `src/lib/affiliates.ts` | `CATEGORY_FALLBACK_SEARCHES` (17 categorias, termos PT/EN/ES), `buildFallbackSearchUrl`, `fallbackToAffiliateProduct` (produto sintético `search`, sem ASIN inventado) |
-| `src/lib/affiliateRelevanceEngine.ts` | Parâmetro opcional `fallback` (OFF por padrão); garante 1 recomendação `search` por categoria quando nada mais casa; `computeFallbackScore` honesto (60/68/72 + intenção, clamp ≤84) |
-| `scripts/process-affiliates-batch.mjs` | `enableFallback` (default false); ligado só no `--db` real |
-| `src/lib/analytics.ts` | `trackAffiliateImpressionSingle` (1 impressão por recomendação visível, dedupe por `recommendation_id\|placement\|market`, payload self-contained); `relevance_score` de clique deixou de ser fixo (95→valor real/0) |
-| `src/components/AffiliateRecommendations.tsx` | `IntersectionObserver` por card (threshold 0.5); impressão individual |
-| `src/app/(payload)/admin/importMap.js` | Regenerado via `payload generate:importmap` — passa a incluir `MonetizationDashboard` |
-| `tests/affiliate-fallback.test.mjs` | 12 testes novos |
+| Arquivo                                       | Mudança                                                                                                                                                                                                              |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/lib/affiliates.ts`                       | `CATEGORY_FALLBACK_SEARCHES` (17 categorias, termos PT/EN/ES), `buildFallbackSearchUrl`, `fallbackToAffiliateProduct` (produto sintético `search`, sem ASIN inventado)                                               |
+| `src/lib/affiliateRelevanceEngine.ts`         | Parâmetro opcional `fallback` (OFF por padrão); garante 1 recomendação `search` por categoria quando nada mais casa; `computeFallbackScore` honesto (60/68/72 + intenção, clamp ≤84)                                 |
+| `scripts/process-affiliates-batch.mjs`        | `enableFallback` (default false); ligado só no `--db` real                                                                                                                                                           |
+| `src/lib/analytics.ts`                        | `trackAffiliateImpressionSingle` (1 impressão por recomendação visível, dedupe por `recommendation_id\|placement\|market`, payload self-contained); `relevance_score` de clique deixou de ser fixo (95→valor real/0) |
+| `src/components/AffiliateRecommendations.tsx` | `IntersectionObserver` por card (threshold 0.5); impressão individual                                                                                                                                                |
+| `src/app/(payload)/admin/importMap.js`        | Regenerado via `payload generate:importmap` — passa a incluir `MonetizationDashboard`                                                                                                                                |
+| `tests/affiliate-fallback.test.mjs`           | 12 testes novos                                                                                                                                                                                                      |
 
 ---
 
@@ -88,12 +88,12 @@ Verificado em produção: `SELECT count(DISTINCT content_id) ... status IN ('aut
 
 ## 8. Validação em produção (server-side)
 
-| Rota | Status |
-|---|---|
-| `/api/health` | 200 `{"status":"ok"}` |
-| `/pt`, `/en`, `/es` | 200 |
-| `/pt/calculadora-nas-raid` | 200 |
-| `/api/admin/monetization` | 401 (protegido sem sessão) |
+| Rota                       | Status                     |
+| -------------------------- | -------------------------- |
+| `/api/health`              | 200 `{"status":"ok"}`      |
+| `/pt`, `/en`, `/es`        | 200                        |
+| `/pt/calculadora-nas-raid` | 200                        |
+| `/api/admin/monetization`  | 401 (protegido sem sessão) |
 
 Serviço `pratiguide`: active. Commit em produção: `c627d11`.
 
@@ -130,7 +130,7 @@ Serviço `pratiguide`: active. Commit em produção: `c627d11`.
 
 1. **Confirmação visual do dashboard em sessão autenticada** (passo 15): corrigido e buildado; falta o login visual no `/admin` (credenciais de administrador não disponíveis a mim).
 2. **Validação no GTM Preview / Tag Assistant / GA4 DebugView** (passo 16): camada de código validada por 12 testes; a conferência nos painéis do Google depende de você.
-3. **Exibição do fallback no front-end por artigo:** o batch gravou as 262 relações de fallback no banco; confirmar que o componente `AffiliateRecommendations` nos artigos lê essas relações/produtos sintéticos e as renderiza (não coberto por teste de runtime; verificar visualmente um artigo informativo, ex.: um de genealogia).
+3. ~~Exibição do fallback no front-end~~ — **RESOLVIDO** (commit `7cc3a10`). A página de artigo agora injeta o produto de fallback da categoria quando não há match no catálogo. Verificado em produção num artigo real de genealogia (`arvore-genealogica-do-zero...`): renderiza `pg-aff-section`, disclosure da Amazon e link `/s?k=...&tag=pratiguidebr-20`.
 
 ---
 
