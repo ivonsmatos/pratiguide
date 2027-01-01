@@ -34,8 +34,7 @@ O pedido V3 é amplo (32 seções). Prioridade explícita do próprio pedido: _"
 
 - ~~Dashboard com gráficos (seção 19)~~ — **ENTREGUE (commit `852c918`)**: endpoint retorna `offersByProvider`/`relationsByProvider`/`activeProviders`; dashboard mostra gráficos de barras por provedor. Verificado em produção (build OK, endpoint 401).
 - **Módulo financeiro multi-moeda completo (seção 20).**
-- **Comparação de ofertas multi-marketplace do mesmo produto no componente (seção 15).**
-- **`offer_id` nos eventos GA4** (depende de modelar oferta como entidade com ID próprio nos eventos).
+- ~~Comparação multi-marketplace + offer_id (seções 15/18)~~ — **ENTREGUE (commit `3f9cca8`)**: campo `productKey` (migração aditiva), `groupRecommendationsByProduct` e CTAs por marketplace; `offer_id`+`product_key` nos eventos GA4 (derivados em runtime, sem vazamento, dedupe por offer_id). Agrupa só com chave explícita — sem equivalência fabricada. Falta cadastrar pares reais de mesmo produto no CMS para a comparação ficar visível.
 - Associação automática das ofertas AliExpress/ML via processamento retroativo (hoje elas entram pelo catálogo por categoria, renderizadas em runtime).
 
 ---
