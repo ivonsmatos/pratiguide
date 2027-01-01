@@ -760,7 +760,14 @@ export async function loadAffiliateCatalog(payload?: Payload): Promise<Affiliate
       }
     })
 
-    return mapped.length > 0 ? mapped : DEFAULT_AFFILIATE_CATALOG
+    if (mapped.length === 0) return DEFAULT_AFFILIATE_CATALOG
+    // Merge DB-managed offers with the built-in default catalog so new providers
+    // (AliExpress, Mercado Livre) AUGMENT the Amazon catalog instead of replacing it.
+    // DB entries win on id conflict.
+    const byId = new Map<string, AffiliateProduct>()
+    for (const item of DEFAULT_AFFILIATE_CATALOG) byId.set(item.id, item)
+    for (const item of mapped) byId.set(item.id, item)
+    return Array.from(byId.values())
   } catch {
     return DEFAULT_AFFILIATE_CATALOG
   }
