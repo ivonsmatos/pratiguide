@@ -10,3 +10,6 @@ __pycache__
 *.pyc
 *.log
 tsconfig.tsbuildinfo
+
+# Server-only secret token store (AliExpress OAuth tokens)
+.secrets/

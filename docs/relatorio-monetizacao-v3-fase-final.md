@@ -12,11 +12,30 @@ Data: 01/01/2027
 - Convenção gravada no código (corrigida): **MD5** de `secret + sorted(keyvalue...) + secret`, uppercase; system params `format=json, v=2.0, sign_method=md5, partner_id=taobao-sdk-python-20200924, timestamp(ms)`; gateway `api-sg.aliexpress.com`.
 - Teste contra a API real, com a assinatura **comprovadamente idêntica ao SDK** + transporte exato do SDK: ainda retorna `IncompleteSignature` em `category.get`, `product.query` e `/auth/token/create`.
 
-**Conclusão (por eliminação, não presunção):** a fórmula de assinatura está correta (idêntica ao SDK, verificada offline). Como o servidor ainda rejeita, a causa é **externa ao código** — a aplicação em status **"Test"** não tem a Affiliates API liberada para chamadas reais neste gateway, ou a credencial precisa de ativação no painel. O App Secret foi verificado íntegro (36 chars, sem corrupção).
+**Conclusão (baseada em evidência, sem afirmar causa não confirmada):** a fórmula de assinatura está correta (idêntica ao SDK, verificada offline com vetor de valor-conhecido) e o transporte em produção foi reconciliado com o testado. Como o servidor ainda retorna `IncompleteSignature` com assinatura comprovadamente idêntica ao SDK, a causa **não é a fórmula de assinatura**. As hipóteses externas restantes (status "Test" da aplicação, ativação de permissão da Standard API, região/gateway da credencial) **não foram confirmadas oficialmente** — não declaro o status Test como causa definitiva. Requer verificação no painel do Open Platform. App Secret verificado íntegro (36 chars). API mantida desabilitada até validação oficial.
 
 **Estado:** `ALIEXPRESS_API_ENABLED=false` mantido. App Key `570616` e App Secret gravados server-side (`.env` 600, nunca em log/commit). Fallback por links oficiais preservado.
 
 **Pendência do usuário:** promover a aplicação de Test → Produção (ou habilitar a Standard API for Publishers para chamadas reais) no AliExpress Open Platform. Assim que liberada, a integração funciona sem mudança estrutural.
+
+## 1b. Correções da auditoria de revisão (commit posterior a `6b3f5ce`)
+
+**AliExpress:**
+
+- Transporte de produção **reconciliado** com o testado: `callAliexpressMethod` usa sys params na query + app params no body + gateway `/sync` + assinatura md5 sobre todos os params.
+- OAuth e API comercial têm **esquemas de assinatura distintos** e separados: `/sync` = md5 secret-wrapped; OAuth `/rest` = HMAC-SHA256 com o path no base (`signOAuthRequest`).
+- **Erro validado no corpo mesmo em HTTP 200** (`detectAliexpressApiError`) — `IncompleteSignature` e afins são tratados como falha.
+- **Persistência segura de tokens** (`/var/www/pratiguide/.secrets/`, modo 600, gitignored) + **renovação/expiração** (`refreshAliexpressToken`, `isAccessTokenExpired`).
+- Operações sensíveis (authorize) restritas a admin/editor. API desabilitada.
+
+**Financeiro:**
+
+- Conversão estrangeira exige `fxRate>0` + `fxSource` + `fxDate` (`isConvertible`).
+- Agrupamento por **provedor × mercado × moeda** (`byGroup`); nunca soma moedas diferentes.
+- Comissões por status convertidas **individualmente** (`statusBRL`).
+- **EPC por coorte compatível**: receita BRL / cliques das linhas convertíveis (`convertibleClicks`), não cliques totais.
+- Importador CSV reescrito: parser com aspas/separadores/decimais pt-BR, novos campos de status/pagamento, ausente = null, dedup por `...:transactionId` (transações diferentes no mesmo dia preservadas), linhas inválidas reportadas.
+- 19 testes novos cobrindo cada correção.
 
 ## 2. Módulo financeiro multimoeda — concluído
 

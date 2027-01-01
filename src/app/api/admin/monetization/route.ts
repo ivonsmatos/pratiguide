@@ -5,92 +5,12 @@ import { loadAffiliateCatalog } from '@/lib/affiliateCatalog'
 import { affiliateProviderRegistry } from '@/lib/affiliateProviders'
 import { isValidAllowedAmazonUrl } from '@/lib/affiliates'
 import { consolidateFinance } from '@/lib/financeConsolidation'
+import { parseFinanceCsv } from '@/lib/financeCsv'
 
 function isAuthorizedAdminOrEditor(user: unknown): boolean {
   if (!user || typeof user !== 'object') return false
   const role = (user as { role?: string }).role
   return role === 'admin' || role === 'editor'
-}
-
-function parseOfficialFinanceCsv(rawCsv: string): Array<{
-  dedupeKey: string
-  reportDate: string
-  partner: string
-  marketplace: string
-  currency: string
-  trackingId: string
-  clicks: number
-  orders: number
-  itemsShipped: number
-  itemsReturned: number
-  commissions: number
-  adjustments: number
-  fxRate: number | null
-  fxSource: string | null
-  fxDate: string | null
-  commissionsBRL: number | null
-}> {
-  const lines = rawCsv
-    .split(/\r?\n/)
-    .map((l) => l.trim())
-    .filter(Boolean)
-  if (lines.length < 2) return []
-
-  const headers = lines[0].split(',').map((h) => h.trim().toLowerCase())
-  const idx = (name: string) => headers.indexOf(name)
-
-  const seen = new Set<string>()
-  const rows = []
-
-  for (let i = 1; i < lines.length; i += 1) {
-    const cols = lines[i].split(',').map((c) => c.trim())
-    const reportDate = cols[idx('date')] || cols[idx('report_date')] || ''
-    const partner = (cols[idx('partner')] || 'amazon').toLowerCase()
-    const marketplace = (cols[idx('marketplace')] || 'BR').toUpperCase()
-    const trackingId = cols[idx('tracking_id')] || ''
-    const currency = (cols[idx('currency')] || (marketplace === 'BR' ? 'BRL' : 'USD')).toUpperCase()
-
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(reportDate) || !trackingId) continue
-
-    const dedupeKey = `${partner}:${marketplace}:${trackingId}:${reportDate}`
-    if (seen.has(dedupeKey)) continue
-    seen.add(dedupeKey)
-
-    const num = (colName: string) => {
-      const pos = idx(colName)
-      if (pos < 0) return 0
-      const parsed = Number(cols[pos])
-      return Number.isFinite(parsed) ? parsed : 0
-    }
-
-    const commissions = num('commissions')
-    const rawFx = idx('fx_rate') >= 0 ? Number(cols[idx('fx_rate')]) : NaN
-    const fxRate = Number.isFinite(rawFx) && rawFx > 0 ? rawFx : currency === 'BRL' ? 1 : null
-    const fxSource = idx('fx_source') >= 0 ? cols[idx('fx_source')] || null : currency === 'BRL' ? 'native_brl' : null
-    const fxDate = idx('fx_date') >= 0 ? cols[idx('fx_date')] || null : currency === 'BRL' ? reportDate : null
-    const commissionsBRL = fxRate !== null ? Number((commissions * fxRate).toFixed(2)) : null
-
-    rows.push({
-      dedupeKey,
-      reportDate,
-      partner,
-      marketplace,
-      currency,
-      trackingId,
-      clicks: num('clicks'),
-      orders: num('orders'),
-      itemsShipped: num('items_shipped'),
-      itemsReturned: num('items_returned'),
-      commissions,
-      adjustments: num('adjustments'),
-      fxRate,
-      fxSource,
-      fxDate,
-      commissionsBRL,
-    })
-  }
-
-  return rows
 }
 
 export async function GET(request: Request) {
@@ -204,15 +124,21 @@ export async function GET(request: Request) {
   // Indisponível (null) is distinct from 0.
   const financeDocs = (financeRes.docs ?? []) as Array<Record<string, unknown>>
   const hasRealFinanceData = financeDocs.length > 0
-  const num = (v: unknown) => (typeof v === 'number' ? v : Number(v))
-  const sumField = (field: string) =>
-    hasRealFinanceData ? Number(financeDocs.reduce((s, d) => s + (Number.isFinite(num(d[field])) ? num(d[field]) : 0), 0).toFixed(2)) : null
 
   const consolidation = consolidateFinance(
     financeDocs.map((d) => ({
+      provider: d.partner as string | undefined,
+      marketplace: d.marketplace as string | undefined,
       currency: d.currency as string | undefined,
       commissions: d.commissions as number | null | undefined,
       commissionsBRL: d.commissionsBRL as number | null | undefined,
+      commissionsEstimated: d.commissionsEstimated as number | null | undefined,
+      commissionsApproved: d.commissionsApproved as number | null | undefined,
+      commissionsCancelled: d.commissionsCancelled as number | null | undefined,
+      commissionsPaid: d.commissionsPaid as number | null | undefined,
+      fxRate: d.fxRate as number | null | undefined,
+      fxSource: d.fxSource as string | null | undefined,
+      fxDate: d.fxDate as string | null | undefined,
       clicks: d.clicks as number | null | undefined,
       orders: d.orders as number | null | undefined,
     })),
@@ -221,21 +147,10 @@ export async function GET(request: Request) {
   const totalOrders = consolidation.totalOrders
   const consolidatedBRL = consolidation.consolidatedBRL
   const unconvertibleRows = consolidation.unconvertibleRows
-
-  const commissionsByStatus = hasRealFinanceData
-    ? { estimated: sumField('commissionsEstimated'), approved: sumField('commissionsApproved'), cancelled: sumField('commissionsCancelled'), paid: sumField('commissionsPaid') }
-    : { estimated: null, approved: null, cancelled: null, paid: null }
-
-  // Per-marketplace breakdown (original currency preserved; no cross-currency sum).
-  const financeByMarketplace: Record<string, { currency: string; clicks: number; orders: number; commissions: number }> = {}
-  for (const d of financeDocs) {
-    const mk = String(d.marketplace ?? 'BR').toUpperCase()
-    const cur = String(d.currency ?? 'BRL').toUpperCase()
-    const row = (financeByMarketplace[mk] ??= { currency: cur, clicks: 0, orders: 0, commissions: 0 })
-    row.clicks += Number(d.clicks || 0)
-    row.orders += Number(d.orders || 0)
-    row.commissions += Number(d.commissions || 0)
-  }
+  // Status commissions converted INDIVIDUALLY to BRL (only documented-FX rows contribute).
+  const commissionsByStatus = consolidation.statusBRL
+  // Grouped by provider + market + currency (no cross-currency sum).
+  const financeByGroup = consolidation.byGroup
 
   const epc = consolidation.epc
   const conversionRate = consolidation.conversionRate
@@ -301,13 +216,14 @@ export async function GET(request: Request) {
       confirmedCommissionsBRL: totalCommissionsBRL,
       consolidatedBRL,
       unconvertibleRows,
+      convertibleClicks: consolidation.convertibleClicks,
       conversionRate,
       epc,
       rpm: null,
       hasRealFinanceData,
       commissionsByStatus,
     },
-    financeByMarketplace,
+    financeByGroup,
     providers: affiliateProviderRegistry.listAll(),
     offersByProvider,
     relationsByProvider,
@@ -361,14 +277,14 @@ export async function POST(request: Request) {
   if (action === 'import_finance_csv') {
     const csvText = typeof body?.csv === 'string' ? body.csv : ''
     const sourceFile = typeof body?.sourceFile === 'string' ? body.sourceFile : 'manual-import.csv'
-    const rows = parseOfficialFinanceCsv(csvText)
-    if (!rows.length) {
-      return NextResponse.json({ error: 'No valid rows found in CSV' }, { status: 400 })
+    const parsed = parseFinanceCsv(csvText)
+    if (!parsed.rows.length) {
+      return NextResponse.json({ error: 'No valid rows found in CSV', errors: parsed.errors }, { status: 400 })
     }
 
     let created = 0
     let updated = 0
-    for (const row of rows) {
+    for (const row of parsed.rows) {
       const existing = await payload.find({
         collection: 'affiliate-performance-reports' as never,
         where: { dedupeKey: { equals: row.dedupeKey } },
@@ -391,7 +307,7 @@ export async function POST(request: Request) {
         created += 1
       }
     }
-    return NextResponse.json({ ok: true, created, updated, totalProcessed: rows.length })
+    return NextResponse.json({ ok: true, created, updated, totalProcessed: parsed.rows.length, skippedDuplicates: parsed.skippedDuplicates, errors: parsed.errors })
   }
 
   return NextResponse.json({ error: 'Unsupported action' }, { status: 400 })

@@ -8,6 +8,7 @@ import * as migration_20270101_140000_add_multiaffiliate_and_finance_tables from
 import * as migration_20270101_153502_add_provider_to_affiliate_products from './20270101_153502_add_provider_to_affiliate_products';
 import * as migration_20270101_170000_add_product_key_to_affiliate_products from './20270101_170000_add_product_key_to_affiliate_products';
 import * as migration_20270101_180000_add_finance_status_fields from './20270101_180000_add_finance_status_fields';
+import * as migration_20270101_190000_add_transaction_id_to_finance from './20270101_190000_add_transaction_id_to_finance';
 
 export const migrations = [
   {
@@ -59,5 +60,10 @@ export const migrations = [
     up: migration_20270101_180000_add_finance_status_fields.up,
     down: migration_20270101_180000_add_finance_status_fields.down,
     name: '20270101_180000_add_finance_status_fields'
+  },
+  {
+    up: migration_20270101_190000_add_transaction_id_to_finance.up,
+    down: migration_20270101_190000_add_transaction_id_to_finance.down,
+    name: '20270101_190000_add_transaction_id_to_finance'
   },
 ];

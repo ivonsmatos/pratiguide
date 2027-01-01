@@ -106,6 +106,42 @@ test('Standard API methods map to the official affiliate method names', async ()
   assert.equal(ALIEXPRESS_STANDARD_METHODS.categoryGet, 'aliexpress.affiliate.category.get')
 })
 
+test('API error envelope is detected even on HTTP 200 (IncompleteSignature etc.)', async () => {
+  const { detectAliexpressApiError } = await import('../src/lib/aliexpressApi.ts')
+  assert.equal(detectAliexpressApiError({ error_response: { code: 'IncompleteSignature', msg: 'x' } }), 'IncompleteSignature')
+  assert.equal(detectAliexpressApiError({ aliexpress_affiliate_category_get_response: { resp_result: { resp_code: 200 } } }), null)
+  assert.equal(detectAliexpressApiError({ code: '15', sub_code: 'isv.x' }), '15')
+  assert.equal(detectAliexpressApiError({ code: '0' }), null)
+})
+
+test('OAuth signature includes the API path (distinct from commercial /sync scheme)', async () => {
+  const { signOAuthRequest, signRequest } = await import('../src/lib/aliexpressApi.ts')
+  const p = { app_key: '1', timestamp: '2', code: 'c' }
+  const oauth = signOAuthRequest('/auth/token/create', p, 'SECRET')
+  const commercial = signRequest('/sync', p, 'SECRET')
+  assert.match(oauth, /^[0-9A-F]+$/)
+  assert.notEqual(oauth, commercial) // path-prefixed HMAC-SHA256 vs md5-wrapped differ
+})
+
+test('Token expiry helper flags missing/near-expiry tokens', async () => {
+  const { isAccessTokenExpired } = await import('../src/lib/aliexpressApi.ts')
+  assert.equal(isAccessTokenExpired(null), true)
+  assert.equal(isAccessTokenExpired({ accessToken: '' }), true)
+  assert.equal(isAccessTokenExpired({ accessToken: 'x' }), false) // no expiry known
+  assert.equal(isAccessTokenExpired({ accessToken: 'x', expiresAt: Date.now() + 5_000 }), true) // within skew
+  assert.equal(isAccessTokenExpired({ accessToken: 'x', expiresAt: Date.now() + 3_600_000 }), false)
+})
+
+test('refresh guarded: no network unless enabled + credentials + refresh token', async () => {
+  const { refreshAliexpressToken } = await import('../src/lib/aliexpressApi.ts')
+  const r1 = await refreshAliexpressToken({ affiliateEnabled: true, apiEnabled: false, trackingId: 'default', callbackUrl: 'https://pratiguide.com/api/affiliates/aliexpress/callback' })
+  assert.equal(r1.ok, false)
+  assert.equal(r1.error, 'api_disabled')
+  const r2 = await refreshAliexpressToken({ affiliateEnabled: true, apiEnabled: true, trackingId: 'default', appKey: '570616', appSecret: 's', callbackUrl: 'https://pratiguide.com/api/affiliates/aliexpress/callback' })
+  assert.equal(r2.ok, false)
+  assert.equal(r2.error, 'missing_refresh_token')
+})
+
 test('Standard API calls are guarded: no network unless enabled + credentials present', async () => {
   const { callAliexpressMethod, aliexpressProductQuery } = await import('../src/lib/aliexpressApi.ts')
   const disabledCfg = { affiliateEnabled: true, apiEnabled: false, trackingId: 'default', callbackUrl: 'https://pratiguide.com/api/affiliates/aliexpress/callback' }

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { getAliexpressServerConfig, exchangeCodeForToken } from '@/lib/aliexpressApi'
+import { getAliexpressServerConfig, exchangeCodeForToken, persistAliexpressTokens } from '@/lib/aliexpressApi'
 import { ALIEXPRESS_STATE_COOKIE, verifyOauthState } from '@/lib/aliexpressOauthState'
 
 /**
@@ -65,7 +65,15 @@ export async function GET(request: Request) {
     return redirectToAdmin(request, 'token_exchange_failed')
   }
 
-  // NOTE: Persisting the returned tokens belongs to a secure server-side secret store
-  // (e.g., environment/secret manager), not the public response. We surface success only.
+  // Persist tokens in the restricted server-only store (never logged or returned).
+  try {
+    await persistAliexpressTokens({
+      accessToken: result.accessToken,
+      refreshToken: result.refreshToken,
+      expiresAt: result.expiresIn ? Date.now() + result.expiresIn * 1000 : undefined,
+    })
+  } catch {
+    return redirectToAdmin(request, 'token_store_failed')
+  }
   return redirectToAdmin(request, 'authorized')
 }

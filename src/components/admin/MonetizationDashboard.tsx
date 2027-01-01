@@ -25,7 +25,7 @@ type MonetizationData = {
     hasRealFinanceData: boolean
     commissionsByStatus: { estimated: number | null; approved: number | null; cancelled: number | null; paid: number | null }
   }
-  financeByMarketplace?: Record<string, { currency: string; clicks: number; orders: number; commissions: number }>
+  financeByGroup?: Array<{ provider: string; marketplace: string; currency: string; clicks: number; orders: number; commissions: number; convertible: boolean; commissionsBRL: number | null }>
   opportunitiesQueue?: Array<{ category: string; providersPresent: string[]; providersMissing: string[] }>
   providers: Array<{ id: string; name: string; status: string }>
   offersByProvider?: Record<string, number>
@@ -208,7 +208,7 @@ export function MonetizationDashboard() {
         </section>
       ) : null}
 
-      <FinancePanel kpis={kpis} byMarketplace={data.financeByMarketplace} />
+      <FinancePanel kpis={kpis} byGroup={data.financeByGroup} />
 
       <AliexpressConfigPanel />
 
@@ -279,14 +279,14 @@ export function MonetizationDashboard() {
 
 function FinancePanel({
   kpis,
-  byMarketplace,
+  byGroup,
 }: {
   kpis: MonetizationData['kpis']
-  byMarketplace?: Record<string, { currency: string; clicks: number; orders: number; commissions: number }>
+  byGroup?: Array<{ provider: string; marketplace: string; currency: string; clicks: number; orders: number; commissions: number; convertible: boolean; commissionsBRL: number | null }>
 }) {
   const un = (v: number | null, prefix = '') => (v === null ? 'Indisponível' : `${prefix}${v}`)
   const money = (v: number | null) => (v === null ? 'Indisponível' : `R$ ${v.toFixed(2)}`)
-  const mkEntries = Object.entries(byMarketplace ?? {})
+  const groups = byGroup ?? []
 
   return (
     <section style={{ marginTop: 18, padding: 16, border: '1px solid var(--theme-elevation-150)', borderRadius: 8 }}>
@@ -319,19 +319,19 @@ function FinancePanel({
           {kpis.unconvertibleRows} linha(s) em moeda estrangeira sem taxa de câmbio documentada foram excluídas do total em BRL (não convertidas artificialmente).
         </p>
       ) : null}
-      {mkEntries.length ? (
+      {groups.length ? (
         <div style={{ marginTop: 12 }}>
-          <div style={{ fontSize: 12, opacity: 0.75, marginBottom: 4 }}>Por marketplace (moeda original preservada):</div>
+          <div style={{ fontSize: 12, opacity: 0.75, marginBottom: 4 }}>Por provedor × mercado × moeda (moeda original preservada; BRL só quando há câmbio documentado):</div>
           <table style={{ width: '100%', fontSize: 12, borderCollapse: 'collapse' }}>
             <thead>
               <tr style={{ textAlign: 'left', opacity: 0.7 }}>
-                <th style={{ padding: 4 }}>Marketplace</th><th style={{ padding: 4 }}>Moeda</th><th style={{ padding: 4 }}>Cliques</th><th style={{ padding: 4 }}>Pedidos</th><th style={{ padding: 4 }}>Comissões</th>
+                <th style={{ padding: 4 }}>Provedor</th><th style={{ padding: 4 }}>Mercado</th><th style={{ padding: 4 }}>Moeda</th><th style={{ padding: 4 }}>Cliques</th><th style={{ padding: 4 }}>Pedidos</th><th style={{ padding: 4 }}>Comissões (orig.)</th><th style={{ padding: 4 }}>Em BRL</th>
               </tr>
             </thead>
             <tbody>
-              {mkEntries.map(([mk, r]) => (
-                <tr key={mk} style={{ borderTop: '1px solid var(--theme-elevation-150)' }}>
-                  <td style={{ padding: 4 }}>{mk}</td><td style={{ padding: 4 }}>{r.currency}</td><td style={{ padding: 4 }}>{r.clicks}</td><td style={{ padding: 4 }}>{r.orders}</td><td style={{ padding: 4 }}>{r.commissions.toFixed(2)}</td>
+              {groups.map((g) => (
+                <tr key={`${g.provider}-${g.marketplace}-${g.currency}`} style={{ borderTop: '1px solid var(--theme-elevation-150)' }}>
+                  <td style={{ padding: 4 }}>{g.provider}</td><td style={{ padding: 4 }}>{g.marketplace}</td><td style={{ padding: 4 }}>{g.currency}</td><td style={{ padding: 4 }}>{g.clicks}</td><td style={{ padding: 4 }}>{g.orders}</td><td style={{ padding: 4 }}>{g.commissions.toFixed(2)}</td><td style={{ padding: 4 }}>{g.commissionsBRL == null ? '—' : g.commissionsBRL.toFixed(2)}</td>
                 </tr>
               ))}
             </tbody>

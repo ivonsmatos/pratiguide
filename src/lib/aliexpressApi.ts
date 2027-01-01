@@ -122,6 +122,16 @@ export function signRequest(_apiPath: string, params: Record<string, string>, ap
 }
 
 /**
+ * OAuth/System REST gateway signature: the API path IS part of the base.
+ * base = apiPath + sorted(keyvalue...); HMAC-SHA256 with App Secret, uppercase hex.
+ * (Distinct from the commercial /sync gateway which uses the md5 secret-wrapped scheme.)
+ */
+export function signOAuthRequest(apiPath: string, params: Record<string, string>, appSecret: string): string {
+  const concat = Object.keys(params).sort().map((k) => `${k}${params[k]}`).join('')
+  return crypto.createHmac('sha256', appSecret).update(apiPath + concat, 'utf8').digest('hex').toUpperCase()
+}
+
+/**
  * Common system params per the official SDK: format=json, v=2.0, sign_method=md5,
  * partner_id, millisecond timestamp, app_key. All are included in the signature base.
  */
@@ -153,8 +163,16 @@ export async function exchangeCodeForToken(
   if (!cfg.apiEnabled) return { ok: false, error: 'api_disabled' }
   if (!cfg.appKey || !cfg.appSecret) return { ok: false, error: 'missing_credentials' }
 
-  const params = buildSystemParams(cfg.appKey, { code, uuid: crypto.randomUUID() })
-  const sign = signRequest(ALIEXPRESS_TOKEN_CREATE_PATH, params, cfg.appSecret)
+  // OAuth token protocol (distinct from the commercial /sync gateway): the API path
+  // IS part of the signature base, and `method` carries the path. Sign over path + params.
+  const params: Record<string, string> = {
+    app_key: cfg.appKey,
+    sign_method: 'md5',
+    timestamp: String(Date.now()),
+    code,
+    uuid: crypto.randomUUID(),
+  }
+  const sign = signOAuthRequest(ALIEXPRESS_TOKEN_CREATE_PATH, params, cfg.appSecret)
   const body = new URLSearchParams({ ...params, sign })
 
   try {
@@ -165,7 +183,9 @@ export async function exchangeCodeForToken(
       signal: AbortSignal.timeout(15000),
     })
     const json = (await res.json().catch(() => ({}))) as Record<string, unknown>
+    const apiError = detectAliexpressApiError(json)
     const accessToken = typeof json.access_token === 'string' ? json.access_token : undefined
+    if (apiError) return { ok: false, error: 'token_exchange_failed', status: res.status }
     if (!res.ok || !accessToken) {
       return { ok: false, error: 'token_exchange_failed', status: res.status }
     }
@@ -201,12 +221,30 @@ export const ALIEXPRESS_STANDARD_METHODS = {
 
 export type AliexpressCallResult =
   | { ok: true; data: unknown }
-  | { ok: false; error: string; status?: number }
+  | { ok: false; error: string; status?: number; apiErrorCode?: string }
 
 /**
- * Generic signed System-gateway call. Guarded: never hits the network unless the API is
- * enabled AND App Key + App Secret are present. Timeout + error handling included.
- * Returns a structured result; callers keep the official-link fallback on failure.
+ * Detects the AliExpress error envelope, which is returned even on HTTP 200.
+ * Returns an error code string if the body represents an error, else null.
+ */
+export function detectAliexpressApiError(json: unknown): string | null {
+  if (!json || typeof json !== 'object') return null
+  const obj = json as Record<string, unknown>
+  if (obj.error_response && typeof obj.error_response === 'object') {
+    const er = obj.error_response as Record<string, unknown>
+    return String(er.code ?? er.sub_code ?? 'api_error')
+  }
+  // Some responses nest a code/sub_code at the top level
+  if (typeof obj.code === 'string' && obj.code && obj.code !== '0') return obj.code
+  return null
+}
+
+/**
+ * Generic signed System-gateway call, using the VERIFIED official transport:
+ * system params (incl. method) in the query string, application params in the urlencoded
+ * body, gateway POST /sync, MD5 signature over ALL params (matches taobao-sdk, proven by
+ * offline parity test). Validates the error envelope in the body even on HTTP 200 (#AX3).
+ * Guarded: no network unless API enabled AND App Key + App Secret present.
  */
 export async function callAliexpressMethod(
   method: string,
@@ -216,24 +254,112 @@ export async function callAliexpressMethod(
   if (!cfg.apiEnabled) return { ok: false, error: 'api_disabled' }
   if (!cfg.appKey || !cfg.appSecret) return { ok: false, error: 'missing_credentials' }
 
-  // System gateway: method is a business param; path for signing is '/sync'.
-  const params: Record<string, string> = {
-    ...buildSystemParams(cfg.appKey, { method, ...businessParams }),
+  const sys: Record<string, string> = {
+    ...buildSystemParams(cfg.appKey, { method }),
     ...(cfg.accessToken ? { session: cfg.accessToken } : {}),
   }
-  const sign = signRequest('/sync', params, cfg.appSecret)
-  const body = new URLSearchParams({ ...params, sign })
+  // Signature is computed over system + application params together.
+  const allForSign = { ...sys, ...businessParams }
+  const sign = signRequest('/sync', allForSign, cfg.appSecret)
+
+  const qs = new URLSearchParams({ ...sys, sign }).toString()
+  const body = new URLSearchParams(businessParams).toString()
 
   try {
-    const res = await fetch(`https://api-sg.aliexpress.com/sync`, {
+    const res = await fetch(`https://api-sg.aliexpress.com/sync?${qs}`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      headers: { 'Content-type': 'application/x-www-form-urlencoded;charset=UTF-8' },
       body,
       signal: AbortSignal.timeout(15000),
     })
     const json = await res.json().catch(() => ({}))
+    const apiError = detectAliexpressApiError(json)
+    if (apiError) return { ok: false, error: 'api_error', status: res.status, apiErrorCode: apiError }
     if (!res.ok) return { ok: false, error: 'request_failed', status: res.status }
     return { ok: true, data: json }
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : 'network_error' }
+  }
+}
+
+/**
+ * Secure server-only token persistence (AX #4/#5). Tokens live in a file under a
+ * restricted, gitignored path (NEVER in the repo, client, or logs). Expiry is tracked so
+ * callers can refresh before use. This is a contract ready for when OAuth tokens are needed;
+ * it performs no network I/O by itself.
+ */
+export type StoredAliexpressTokens = {
+  accessToken: string
+  refreshToken?: string
+  /** Absolute epoch ms when the access token expires. */
+  expiresAt?: number
+  updatedAt: number
+}
+
+const TOKEN_STORE_PATH = process.env.ALIEXPRESS_TOKEN_STORE_PATH?.trim() || '/var/www/pratiguide/.secrets/aliexpress-tokens.json'
+
+export async function persistAliexpressTokens(tokens: Omit<StoredAliexpressTokens, 'updatedAt'>): Promise<void> {
+  const fs = await import('node:fs/promises')
+  const path = await import('node:path')
+  const dir = path.dirname(TOKEN_STORE_PATH)
+  await fs.mkdir(dir, { recursive: true, mode: 0o700 })
+  const payload: StoredAliexpressTokens = { ...tokens, updatedAt: Date.now() }
+  await fs.writeFile(TOKEN_STORE_PATH, JSON.stringify(payload), { mode: 0o600 })
+}
+
+export async function readAliexpressTokens(): Promise<StoredAliexpressTokens | null> {
+  try {
+    const fs = await import('node:fs/promises')
+    const raw = await fs.readFile(TOKEN_STORE_PATH, 'utf8')
+    return JSON.parse(raw) as StoredAliexpressTokens
+  } catch {
+    return null
+  }
+}
+
+/** True when a stored access token is missing or within `skewMs` of expiry. */
+export function isAccessTokenExpired(tokens: StoredAliexpressTokens | null, skewMs = 60_000): boolean {
+  if (!tokens?.accessToken) return true
+  if (!tokens.expiresAt) return false // no expiry known -> assume valid until a call fails
+  return Date.now() >= tokens.expiresAt - skewMs
+}
+
+/**
+ * Refreshes the access token using the refresh token via the official OAuth refresh path.
+ * Guarded; real network call only with enabled API + credentials + a refresh token.
+ */
+export async function refreshAliexpressToken(cfg = getAliexpressServerConfig()): Promise<TokenExchangeResult> {
+  if (!cfg.apiEnabled) return { ok: false, error: 'api_disabled' }
+  if (!cfg.appKey || !cfg.appSecret) return { ok: false, error: 'missing_credentials' }
+  const stored = await readAliexpressTokens()
+  const refreshToken = stored?.refreshToken ?? cfg.refreshToken
+  if (!refreshToken) return { ok: false, error: 'missing_refresh_token' }
+
+  const params: Record<string, string> = {
+    app_key: cfg.appKey,
+    sign_method: 'md5',
+    timestamp: String(Date.now()),
+    refresh_token: refreshToken,
+  }
+  const sign = signOAuthRequest(ALIEXPRESS_TOKEN_REFRESH_PATH, params, cfg.appSecret)
+  try {
+    const res = await fetch(`${ALIEXPRESS_REST_GATEWAY}${ALIEXPRESS_TOKEN_REFRESH_PATH}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ ...params, sign }),
+      signal: AbortSignal.timeout(15000),
+    })
+    const json = (await res.json().catch(() => ({}))) as Record<string, unknown>
+    if (detectAliexpressApiError(json) || !res.ok) return { ok: false, error: 'refresh_failed', status: res.status }
+    const accessToken = typeof json.access_token === 'string' ? json.access_token : undefined
+    if (!accessToken) return { ok: false, error: 'refresh_failed', status: res.status }
+    const expiresIn = typeof json.expires_in === 'number' ? json.expires_in : undefined
+    await persistAliexpressTokens({
+      accessToken,
+      refreshToken: typeof json.refresh_token === 'string' ? json.refresh_token : refreshToken,
+      expiresAt: expiresIn ? Date.now() + expiresIn * 1000 : undefined,
+    })
+    return { ok: true, accessToken, refreshToken: typeof json.refresh_token === 'string' ? json.refresh_token : refreshToken, expiresIn, raw: json }
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : 'network_error' }
   }

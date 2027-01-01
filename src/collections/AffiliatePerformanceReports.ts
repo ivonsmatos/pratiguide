@@ -42,10 +42,11 @@ export const AffiliatePerformanceReports: CollectionConfig = {
     {
       type: 'row',
       fields: [
-        { name: 'reportDate', label: 'Data do relatório', type: 'date', required: true, index: true, admin: { width: '25%' } },
-        { name: 'partner', label: 'Parceiro', type: 'text', required: true, defaultValue: 'amazon', index: true, admin: { width: '25%' } },
-        { name: 'marketplace', label: 'Marketplace', type: 'text', required: true, index: true, admin: { width: '25%' } },
-        { name: 'trackingId', label: 'Tracking ID', type: 'text', required: true, index: true, admin: { width: '25%' } },
+        { name: 'reportDate', label: 'Data do relatório', type: 'date', required: true, index: true, admin: { width: '20%' } },
+        { name: 'partner', label: 'Parceiro', type: 'text', required: true, defaultValue: 'amazon', index: true, admin: { width: '20%' } },
+        { name: 'marketplace', label: 'Marketplace', type: 'text', required: true, index: true, admin: { width: '20%' } },
+        { name: 'trackingId', label: 'Tracking ID', type: 'text', required: true, index: true, admin: { width: '20%' } },
+        { name: 'transactionId', label: 'ID da transação', type: 'text', index: true, admin: { width: '20%', description: 'Opcional. Distingue transações diferentes no mesmo dia.' } },
       ],
     },
     {
