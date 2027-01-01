@@ -18,6 +18,7 @@ import { PassphraseGeneratorClient } from '@/components/tools/PassphraseGenerato
 import { PercentageRule3Client } from '@/components/tools/PercentageRule3Client'
 import { ScamSimulatorClient } from '@/components/tools/ScamSimulatorClient'
 import { SurnameVariantsClient } from '@/components/tools/SurnameVariantsClient'
+import { ToolAnalyticsBoundary } from '@/components/tools/ToolAnalyticsBoundary'
 import { UpsSizingCalculatorClient } from '@/components/tools/UpsSizingCalculatorClient'
 import { ZigbeeMeshPlannerClient } from '@/components/tools/ZigbeeMeshPlannerClient'
 import { getSiteUrl, type Locale, uiCopy } from '@/lib/site'
@@ -509,27 +510,33 @@ export function GenericToolView({
           </div>
         ) : null}
 
-        {component === 'paint' ? <PaintCalculatorClient locale={locale} /> : null}
-        {component === 'bee-hive' ? <BeeHiveCalculatorClient locale={locale} /> : null}
-        {component === 'genealogy' ? <GenealogyToolClient locale={locale} /> : null}
-        {component === 'homelab-power' ? <HomelabPowerCalculatorClient locale={locale} /> : null}
-        {component === 'breach-24h' ? <Breach24hPlanClient locale={locale} /> : null}
-        {component === 'flooring' ? <FlooringCalculatorClient locale={locale} /> : null}
-        {component === 'backup-321' ? <Backup321PlannerClient locale={locale} /> : null}
-        {component === 'zigbee-mesh' ? <ZigbeeMeshPlannerClient locale={locale} /> : null}
-        {component === 'home-maintenance' ? <HomeMaintenanceCalendarClient locale={locale} /> : null}
-        {component === 'scam-simulator' ? <ScamSimulatorClient locale={locale} /> : null}
-        {component === 'surname-variants' ? <SurnameVariantsClient locale={locale} /> : null}
-        {component === 'bee-calendar' ? <BeeCalendarClient locale={locale} /> : null}
-        {component === 'ac-btu' ? <AcBtuCalculatorClient locale={locale} /> : null}
-        {component === 'passphrase' ? <PassphraseGeneratorClient locale={locale} /> : null}
-        {component === 'ups-sizing' ? <UpsSizingCalculatorClient locale={locale} /> : null}
-        {component === 'hourly-rate' ? <HourlyRateCalculatorClient locale={locale} /> : null}
-        {component === 'compound-interest' ? <CompoundInterestCalculatorClient locale={locale} /> : null}
-        {component === 'fuel-trip' ? <FuelTripCalculatorClient locale={locale} /> : null}
-        {component === 'loan-sac-price' ? <LoanSacPriceClient locale={locale} /> : null}
-        {component === 'percentage-rule3' ? <PercentageRule3Client locale={locale} /> : null}
-        {component === 'bbq-party' ? <BbqPartyCalculatorClient locale={locale} /> : null}
+        <ToolAnalyticsBoundary
+          toolId={component}
+          locale={locale}
+          category={meta?.kicker.en?.toLowerCase().replace(/[^a-z0-9]+/g, '_') ?? 'tools'}
+        >
+          {component === 'paint' ? <PaintCalculatorClient locale={locale} /> : null}
+          {component === 'bee-hive' ? <BeeHiveCalculatorClient locale={locale} /> : null}
+          {component === 'genealogy' ? <GenealogyToolClient locale={locale} /> : null}
+          {component === 'homelab-power' ? <HomelabPowerCalculatorClient locale={locale} /> : null}
+          {component === 'breach-24h' ? <Breach24hPlanClient locale={locale} /> : null}
+          {component === 'flooring' ? <FlooringCalculatorClient locale={locale} /> : null}
+          {component === 'backup-321' ? <Backup321PlannerClient locale={locale} /> : null}
+          {component === 'zigbee-mesh' ? <ZigbeeMeshPlannerClient locale={locale} /> : null}
+          {component === 'home-maintenance' ? <HomeMaintenanceCalendarClient locale={locale} /> : null}
+          {component === 'scam-simulator' ? <ScamSimulatorClient locale={locale} /> : null}
+          {component === 'surname-variants' ? <SurnameVariantsClient locale={locale} /> : null}
+          {component === 'bee-calendar' ? <BeeCalendarClient locale={locale} /> : null}
+          {component === 'ac-btu' ? <AcBtuCalculatorClient locale={locale} /> : null}
+          {component === 'passphrase' ? <PassphraseGeneratorClient locale={locale} /> : null}
+          {component === 'ups-sizing' ? <UpsSizingCalculatorClient locale={locale} /> : null}
+          {component === 'hourly-rate' ? <HourlyRateCalculatorClient locale={locale} /> : null}
+          {component === 'compound-interest' ? <CompoundInterestCalculatorClient locale={locale} /> : null}
+          {component === 'fuel-trip' ? <FuelTripCalculatorClient locale={locale} /> : null}
+          {component === 'loan-sac-price' ? <LoanSacPriceClient locale={locale} /> : null}
+          {component === 'percentage-rule3' ? <PercentageRule3Client locale={locale} /> : null}
+          {component === 'bbq-party' ? <BbqPartyCalculatorClient locale={locale} /> : null}
+        </ToolAnalyticsBoundary>
 
         {faqs.length > 0 ? (
           <section className="raid-section raid-faq-section" style={{ marginTop: 28 }}>

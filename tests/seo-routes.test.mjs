@@ -59,6 +59,7 @@ test('Legacy NAS route redirects directly to canonical locale and preserves repe
     '@payload-config': {}, payload: {}, '@/lib/localizedPath': {},
     'next/navigation': { permanentRedirect: (url) => { throw new Error(`REDIRECT:${url}`) }, notFound() { throw new Error('404') } },
     '@/components/tools/InteractiveToolClient': {},
+    '@/components/tools/ToolAnalyticsBoundary': { ToolAnalyticsBoundary: () => null },
     '@/lib/toolsCatalog': { TOOLS_CATALOG }, '@/lib/site': site,
   })
   for (const locale of ['pt', 'en', 'es']) {

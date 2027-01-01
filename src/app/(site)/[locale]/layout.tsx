@@ -1,6 +1,4 @@
 import configPromise from '@payload-config'
-import { Analytics } from '@vercel/analytics/next'
-import { SpeedInsights } from '@vercel/speed-insights/next'
 import type { Metadata } from 'next'
 import { getPayload } from 'payload'
 import type { ReactNode } from 'react'
@@ -383,15 +381,43 @@ export default async function LocaleLayout({
               <h2>{copy.popular}</h2>
               <ul className="nxp-footer-mini-posts">
                 <li>
-                  <a href={`/${safeLocale}/o-que-e-homelab-e-como-comecar-do-zero-com-o-que-voce-ja-tem`}>
-                    <img src="/images/covers/homelab-server.jpg" alt="Homelab do zero" width={72} height={54} />
-                    <span>O que é homelab e como começar do zero</span>
+                  <a
+                    href={
+                      safeLocale === 'en'
+                        ? '/en/what-is-homelab-and-how-to-start-using-your-current-computer'
+                        : safeLocale === 'es'
+                          ? '/es/que-es-homelab-y-como-empezar-usando-su-computadora-actual'
+                          : '/pt/o-que-e-homelab-e-como-comecar-do-zero-com-o-que-voce-ja-tem'
+                    }
+                  >
+                    <img src="/images/covers/homelab-server.jpg" alt="Homelab" width={72} height={54} />
+                    <span>
+                      {safeLocale === 'en'
+                        ? 'What is a homelab and how to start from scratch'
+                        : safeLocale === 'es'
+                          ? 'Qué es un homelab y cómo empezar desde cero'
+                          : 'O que é homelab e como começar do zero'}
+                    </span>
                   </a>
                 </li>
                 <li>
-                  <a href={`/${safeLocale}/automacao-sem-nuvem-por-que-sua-casa-nao-precisa-depender-da-internet`}>
-                    <img src="/images/covers/smarthome-zigbee-sensors.jpg" alt="Automação sem nuvem" width={72} height={54} />
-                    <span>Automação sem nuvem: casa local sem internet</span>
+                  <a
+                    href={
+                      safeLocale === 'en'
+                        ? '/en/cloudless-automation-why-your-home-does-not-need-to-depend-on-the-internet'
+                        : safeLocale === 'es'
+                          ? '/es/automacion-sin-nube-por-que-su-casa-no-necesita-depender-de-internet'
+                          : '/pt/automacao-sem-nuvem-por-que-sua-casa-nao-precisa-depender-da-internet'
+                    }
+                  >
+                    <img src="/images/covers/smarthome-zigbee-sensors.jpg" alt="Smart Home" width={72} height={54} />
+                    <span>
+                      {safeLocale === 'en'
+                        ? 'Cloud-free smart home without internet'
+                        : safeLocale === 'es'
+                          ? 'Automatización local sin depender de internet'
+                          : 'Automação sem nuvem: casa local sem internet'}
+                    </span>
                   </a>
                 </li>
               </ul>
@@ -412,8 +438,6 @@ export default async function LocaleLayout({
           </div>
         </footer>
         <VLibrasWidget />
-        <Analytics />
-        <SpeedInsights />
       </body>
     </html>
   )

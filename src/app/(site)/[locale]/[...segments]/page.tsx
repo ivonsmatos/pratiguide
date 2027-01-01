@@ -246,6 +246,14 @@ const resolveRouteCached = cache(async (localeParam: string, segmentsKey: string
       '/en/basement-sump-pump-backup-battery-sizing-before-snowmelt-season',
     '/pt/energia-solar-residencial-vale-a-pena-em-2026-custo-payback-e-como-dimensionar':
       '/pt/energia-solar-residencial-quantos-paineis-sua-conta-de-luz-realmente-pede',
+    '/en/water-close-the-right-record-hydraulic-map-of-your-home-in-1-hour':
+      '/en/water-close-the-right-record-by-building-the-hydraulic-map-of-the-house-in-1-hour',
+    '/en/propolis-production-of-mandacaia-rational-collection-without-damaging-the':
+      '/en/propolis-production-of-mandacaia-rational-collection-without-damaging-bee-colony',
+    '/en/family-password-manager-start-without-locking-anyone':
+      '/en/password-manager-for-family-start-without-locking-anyone',
+    '/en/automacao-sem-nuvem-por-que-sua-casa-nao-precisa-depender-da-internet':
+      '/en/cloudless-automation-why-your-home-does-not-need-to-depend-on-the-internet',
   }
   if (STATIC_301_REDIRECTS[fullPath]) {
     return {

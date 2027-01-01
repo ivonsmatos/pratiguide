@@ -4,6 +4,7 @@ import { getPayload } from 'payload'
 import { getLocalizedContentPath } from '@/lib/localizedPath'
 import { notFound, permanentRedirect } from 'next/navigation'
 import { InteractiveToolClient } from '@/components/tools/InteractiveToolClient'
+import { ToolAnalyticsBoundary } from '@/components/tools/ToolAnalyticsBoundary'
 import { TOOLS_CATALOG } from '@/lib/toolsCatalog'
 import { formatSeoTitle, getSiteUrl, isLocale, uiCopy } from '@/lib/site'
 
@@ -107,7 +108,13 @@ export default async function ToolDetailPage({ params, searchParams }: Args) {
           <p className="pg-tool-hero-sub">{tool.directAnswer[locale]}</p>
         </header>
 
-        <InteractiveToolClient type={tool.type} locale={locale} />
+        <ToolAnalyticsBoundary
+          toolId={tool.slug}
+          locale={locale}
+          category={tool.type === 'comparator' ? 'automation' : 'security'}
+        >
+          <InteractiveToolClient type={tool.type} locale={locale} />
+        </ToolAnalyticsBoundary>
 
         {relatedPath !== `/${locale}` ? <section
           className="pg-tool-card"
