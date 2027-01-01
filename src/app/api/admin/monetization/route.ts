@@ -4,6 +4,7 @@ import { getPayload } from 'payload'
 import { loadAffiliateCatalog } from '@/lib/affiliateCatalog'
 import { affiliateProviderRegistry } from '@/lib/affiliateProviders'
 import { isValidAllowedAmazonUrl } from '@/lib/affiliates'
+import { consolidateFinance } from '@/lib/financeConsolidation'
 
 function isAuthorizedAdminOrEditor(user: unknown): boolean {
   if (!user || typeof user !== 'object') return false
@@ -165,11 +166,32 @@ export async function GET(request: Request) {
   // (mapped via product_internal_id prefix / catalog lookup).
   const offersByProvider: Record<string, number> = {}
   const providerByProductId = new Map<string, string>()
+  const categoryProviderCoverage = new Map<string, Set<string>>()
   for (const p of catalog) {
     const prov = (p as { provider?: string }).provider ?? 'amazon'
     offersByProvider[prov] = (offersByProvider[prov] || 0) + 1
     providerByProductId.set(p.id, prov)
+    for (const cat of p.relatedCategories ?? []) {
+      if (!categoryProviderCoverage.has(cat)) categoryProviderCoverage.set(cat, new Set())
+      categoryProviderCoverage.get(cat)!.add(prov)
+    }
   }
+
+  // Opportunities queue: per editorial category, which ACTIVE providers still lack an offer.
+  // This never invents links — it only flags where an official link should be generated manually.
+  const ACTIVE_PROVIDERS = ['amazon', 'aliexpress', 'mercadolivre']
+  const EDITORIAL_CATEGORIES = [
+    'reparo-domestico-manutencao-da-casa', 'seguranca-digital-pratica', 'genealogia-historia-da-familia',
+    'automacao-residencial-local-sem-nuvem', 'homelab-self-hosting-nas', 'meliponicultura-abelhas-sem-ferrao',
+    'energia-em-casa', 'mobilidade-eletrica', 'organizacao-da-vida-adulta', 'pets-pratico', 'ia-pratica',
+    'bicicleta-e-ar-livre', 'foto-e-video-com-celular', 'horta-produtiva', 'audio-em-casa-e-vinil',
+    'impressao-3d', 'marcenaria',
+  ]
+  const opportunitiesQueue = EDITORIAL_CATEGORIES.map((cat) => {
+    const present = categoryProviderCoverage.get(cat) ?? new Set<string>()
+    const missing = ACTIVE_PROVIDERS.filter((p) => !present.has(p))
+    return { category: cat, providersPresent: [...present], providersMissing: missing }
+  }).filter((o) => o.providersMissing.length > 0)
   const relationsByProvider: Record<string, number> = {}
   for (const r of allRelations) {
     if (r.status !== 'auto_published' && r.status !== 'manual_approved') continue
@@ -178,17 +200,62 @@ export async function GET(request: Request) {
     relationsByProvider[prov] = (relationsByProvider[prov] || 0) + 1
   }
 
-  // Real financial metrics strictly from official imported reports (never fabricated)
+  // Real financial metrics strictly from official imported reports (never fabricated).
+  // Indisponível (null) is distinct from 0.
   const financeDocs = (financeRes.docs ?? []) as Array<Record<string, unknown>>
   const hasRealFinanceData = financeDocs.length > 0
-  const totalClicks = hasRealFinanceData ? financeDocs.reduce((s, d) => s + Number(d.clicks || 0), 0) : null
-  const totalOrders = hasRealFinanceData ? financeDocs.reduce((s, d) => s + Number(d.orders || 0), 0) : null
-  const totalCommissionsBRL = hasRealFinanceData
-    ? Number(financeDocs.reduce((s, d) => s + Number(d.commissionsBRL ?? d.commissions ?? 0), 0).toFixed(2))
-    : null
-  const epc = totalClicks && totalClicks > 0 && totalCommissionsBRL !== null
-    ? Number((totalCommissionsBRL / totalClicks).toFixed(4))
-    : null
+  const num = (v: unknown) => (typeof v === 'number' ? v : Number(v))
+  const sumField = (field: string) =>
+    hasRealFinanceData ? Number(financeDocs.reduce((s, d) => s + (Number.isFinite(num(d[field])) ? num(d[field]) : 0), 0).toFixed(2)) : null
+
+  const consolidation = consolidateFinance(
+    financeDocs.map((d) => ({
+      currency: d.currency as string | undefined,
+      commissions: d.commissions as number | null | undefined,
+      commissionsBRL: d.commissionsBRL as number | null | undefined,
+      clicks: d.clicks as number | null | undefined,
+      orders: d.orders as number | null | undefined,
+    })),
+  )
+  const totalClicks = consolidation.totalClicks
+  const totalOrders = consolidation.totalOrders
+  const consolidatedBRL = consolidation.consolidatedBRL
+  const unconvertibleRows = consolidation.unconvertibleRows
+
+  const commissionsByStatus = hasRealFinanceData
+    ? { estimated: sumField('commissionsEstimated'), approved: sumField('commissionsApproved'), cancelled: sumField('commissionsCancelled'), paid: sumField('commissionsPaid') }
+    : { estimated: null, approved: null, cancelled: null, paid: null }
+
+  // Per-marketplace breakdown (original currency preserved; no cross-currency sum).
+  const financeByMarketplace: Record<string, { currency: string; clicks: number; orders: number; commissions: number }> = {}
+  for (const d of financeDocs) {
+    const mk = String(d.marketplace ?? 'BR').toUpperCase()
+    const cur = String(d.currency ?? 'BRL').toUpperCase()
+    const row = (financeByMarketplace[mk] ??= { currency: cur, clicks: 0, orders: 0, commissions: 0 })
+    row.clicks += Number(d.clicks || 0)
+    row.orders += Number(d.orders || 0)
+    row.commissions += Number(d.commissions || 0)
+  }
+
+  const epc = consolidation.epc
+  const conversionRate = consolidation.conversionRate
+  const totalCommissionsBRL = consolidatedBRL
+
+  if (url.searchParams.get('export') === 'opportunities') {
+    const header = 'category,providersPresent,providersMissing'
+    const rows = opportunitiesQueue.map((o) =>
+      [o.category, o.providersPresent.join('|'), o.providersMissing.join('|')]
+        .map((v) => `"${String(v).replace(/"/g, '""')}"`)
+        .join(','),
+    )
+    return new NextResponse([header, ...rows].join('\n'), {
+      status: 200,
+      headers: {
+        'Content-Type': 'text/csv; charset=utf-8',
+        'Content-Disposition': 'attachment; filename="pratiguide-affiliate-opportunities.csv"',
+      },
+    })
+  }
 
   if (format === 'csv') {
     const header = 'relationKey,contentType,contentId,contentSlug,productInternalId,recommendationType,relevanceScore,status,placement'
@@ -232,13 +299,19 @@ export async function GET(request: Request) {
       ctr: null,
       confirmedOrders: totalOrders,
       confirmedCommissionsBRL: totalCommissionsBRL,
+      consolidatedBRL,
+      unconvertibleRows,
+      conversionRate,
       epc,
       rpm: null,
       hasRealFinanceData,
+      commissionsByStatus,
     },
+    financeByMarketplace,
     providers: affiliateProviderRegistry.listAll(),
     offersByProvider,
     relationsByProvider,
+    opportunitiesQueue,
     activeProviders: affiliateProviderRegistry.listActive().map((p) => ({ id: p.id, name: p.name })),
     pendingReviewItems: filteredRelations
       .filter((r) => r.status === 'pending_review')

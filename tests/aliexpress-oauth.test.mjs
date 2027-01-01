@@ -22,20 +22,28 @@ test('Authorize URL uses the official endpoint with client_id, redirect_uri and 
   assert.equal(u.searchParams.get('state'), 'abc')
 })
 
-test('HMAC-SHA256 signature is deterministic, sorted, and uppercase hex', () => {
-  const secret = 'SECRET'
+test('Official signature matches taobao-sdk: md5(secret+sorted(kv)+secret), uppercase hex, order-independent', () => {
+  const secret = 'TESTSECRET123456'
   const s1 = signRequest(ALIEXPRESS_TOKEN_CREATE_PATH, { b: '2', a: '1' }, secret)
   const s2 = signRequest(ALIEXPRESS_TOKEN_CREATE_PATH, { a: '1', b: '2' }, secret)
   assert.equal(s1, s2) // order-independent (sorted)
-  assert.match(s1, /^[0-9A-F]+$/)
-  // different secret -> different signature
+  assert.match(s1, /^[0-9A-F]{32}$/) // md5 = 32 hex chars, uppercase
   assert.notEqual(s1, signRequest(ALIEXPRESS_TOKEN_CREATE_PATH, { a: '1', b: '2' }, 'OTHER'))
+  // Known-answer vector verified byte-for-byte against the official SDK sign()
+  const known = signRequest('/rest', {
+    app_key: '000000', format: 'json', method: 'aliexpress.affiliate.category.get',
+    partner_id: 'taobao-sdk-python-20200924', sign_method: 'md5', timestamp: '1700000000000', v: '2.0',
+  }, 'TESTSECRET123456')
+  assert.equal(known, '0E24DAEEED692DBAB2C83C690370AE27')
 })
 
-test('System params include app_key, sha256 sign_method and a timestamp', () => {
+test('System params match the official SDK set (md5, partner_id, v, format, timestamp)', () => {
   const p = buildSystemParams('AK123', { code: 'xyz' })
   assert.equal(p.app_key, 'AK123')
-  assert.equal(p.sign_method, 'sha256')
+  assert.equal(p.sign_method, 'md5')
+  assert.equal(p.format, 'json')
+  assert.equal(p.v, '2.0')
+  assert.equal(p.partner_id, 'taobao-sdk-python-20200924')
   assert.equal(p.code, 'xyz')
   assert.ok(Number(p.timestamp) > 0)
 })

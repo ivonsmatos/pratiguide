@@ -104,23 +104,35 @@ export function buildAuthorizationUrl(params: {
   return u.toString()
 }
 
+/** System param identifying the SDK convention (required by the gateway's signature check). */
+export const ALIEXPRESS_PARTNER_ID = 'taobao-sdk-python-20200924'
+
 /**
- * HMAC-SHA256 signature per the REST gateway spec: sort params by key, concatenate
- * `<apiPath><key1><value1>...`, HMAC-SHA256 with the App Secret, hex uppercase.
+ * Official AliExpress (taobao-sdk) signature: sort ALL params by key, concatenate
+ * `<key1><value1><key2><value2>...`, wrap with the App Secret on both ends, MD5, uppercase hex.
+ * Reference: official taobao-sdk-python `sign()`. The `apiPath` argument is accepted for
+ * backward compatibility but is NOT part of this gateway's signature base.
  */
-export function signRequest(apiPath: string, params: Record<string, string>, appSecret: string): string {
-  const sortedKeys = Object.keys(params).sort()
-  let base = apiPath
-  for (const k of sortedKeys) base += k + params[k]
-  return crypto.createHmac('sha256', appSecret).update(base, 'utf8').digest('hex').toUpperCase()
+export function signRequest(_apiPath: string, params: Record<string, string>, appSecret: string): string {
+  const concat = Object.keys(params)
+    .sort()
+    .map((k) => `${k}${params[k]}`)
+    .join('')
+  return crypto.createHash('md5').update(appSecret + concat + appSecret, 'utf8').digest('hex').toUpperCase()
 }
 
-/** Common system params for a signed REST call (timestamp, sign_method, app_key). */
+/**
+ * Common system params per the official SDK: format=json, v=2.0, sign_method=md5,
+ * partner_id, millisecond timestamp, app_key. All are included in the signature base.
+ */
 export function buildSystemParams(appKey: string, extra: Record<string, string> = {}): Record<string, string> {
   return {
     app_key: appKey,
-    sign_method: 'sha256',
+    format: 'json',
+    partner_id: ALIEXPRESS_PARTNER_ID,
+    sign_method: 'md5',
     timestamp: String(Date.now()),
+    v: '2.0',
     ...extra,
   }
 }

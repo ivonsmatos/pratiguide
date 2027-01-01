@@ -17,10 +17,16 @@ type MonetizationData = {
     ctr: number | null
     confirmedOrders: number | null
     confirmedCommissionsBRL: number | null
+    consolidatedBRL: number | null
+    unconvertibleRows: number
+    conversionRate: number | null
     epc: number | null
     rpm: number | null
     hasRealFinanceData: boolean
+    commissionsByStatus: { estimated: number | null; approved: number | null; cancelled: number | null; paid: number | null }
   }
+  financeByMarketplace?: Record<string, { currency: string; clicks: number; orders: number; commissions: number }>
+  opportunitiesQueue?: Array<{ category: string; providersPresent: string[]; providersMissing: string[] }>
   providers: Array<{ id: string; name: string; status: string }>
   offersByProvider?: Record<string, number>
   relationsByProvider?: Record<string, number>
@@ -180,6 +186,30 @@ export function MonetizationDashboard() {
         </p>
       ) : null}
 
+      {data.opportunitiesQueue?.length ? (
+        <section style={{ marginTop: 18, padding: 16, border: '1px solid var(--theme-elevation-150)', borderRadius: 8 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+            <h3 style={{ margin: 0, fontSize: '0.98rem' }}>Fila de oportunidades (links a gerar)</h3>
+            <a href="/api/admin/monetization?export=opportunities" style={{ padding: '6px 12px', borderRadius: 6, border: '1px solid var(--theme-elevation-250)', textDecoration: 'none', fontSize: 13 }}>
+              Exportar CSV
+            </a>
+          </div>
+          <p style={{ fontSize: 11.5, opacity: 0.75, margin: '0 0 8px' }}>
+            Categorias onde um provedor ativo ainda não tem oferta. Gere o link oficial no painel do marketplace e cadastre — nenhum link é inventado aqui.
+          </p>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12.5 }}>
+            {data.opportunitiesQueue.slice(0, 20).map((o) => (
+              <div key={o.category} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, padding: '6px 8px', borderRadius: 6, border: '1px solid var(--theme-elevation-150)' }}>
+                <span>{o.category}</span>
+                <span style={{ opacity: 0.8 }}>faltam: <strong>{o.providersMissing.join(', ')}</strong></span>
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      <FinancePanel kpis={kpis} byMarketplace={data.financeByMarketplace} />
+
       <AliexpressConfigPanel />
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16 }}>
@@ -243,6 +273,71 @@ export function MonetizationDashboard() {
           </button>
         </div>
       </div>
+    </section>
+  )
+}
+
+function FinancePanel({
+  kpis,
+  byMarketplace,
+}: {
+  kpis: MonetizationData['kpis']
+  byMarketplace?: Record<string, { currency: string; clicks: number; orders: number; commissions: number }>
+}) {
+  const un = (v: number | null, prefix = '') => (v === null ? 'Indisponível' : `${prefix}${v}`)
+  const money = (v: number | null) => (v === null ? 'Indisponível' : `R$ ${v.toFixed(2)}`)
+  const mkEntries = Object.entries(byMarketplace ?? {})
+
+  return (
+    <section style={{ marginTop: 18, padding: 16, border: '1px solid var(--theme-elevation-150)', borderRadius: 8 }}>
+      <h3 style={{ margin: '0 0 10px', fontSize: '0.98rem' }}>Financeiro (relatórios oficiais)</h3>
+      {!kpis.hasRealFinanceData ? (
+        <p style={{ fontSize: 12.5, opacity: 0.8 }}>
+          Sem relatório oficial importado. Todos os valores financeiros aparecem como &ldquo;Indisponível&rdquo; (nunca zero fictício).
+        </p>
+      ) : null}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 8, fontSize: 12.5 }}>
+        {[
+          ['Receita consolidada (BRL)', money(kpis.consolidatedBRL)],
+          ['Comissões estimadas', money(kpis.commissionsByStatus.estimated)],
+          ['Comissões aprovadas', money(kpis.commissionsByStatus.approved)],
+          ['Comissões canceladas', money(kpis.commissionsByStatus.cancelled)],
+          ['Comissões pagas', money(kpis.commissionsByStatus.paid)],
+          ['Cliques', un(kpis.clicks)],
+          ['Pedidos', un(kpis.confirmedOrders)],
+          ['Taxa de conversão', un(kpis.conversionRate, '') === 'Indisponível' ? 'Indisponível' : `${kpis.conversionRate}%`],
+          ['EPC (BRL/clique)', un(kpis.epc)],
+        ].map(([label, value]) => (
+          <div key={label} style={{ padding: 8, borderRadius: 6, border: '1px solid var(--theme-elevation-150)' }}>
+            <div style={{ opacity: 0.7, fontSize: 11 }}>{label}</div>
+            <div style={{ fontWeight: 600, marginTop: 2 }}>{value}</div>
+          </div>
+        ))}
+      </div>
+      {kpis.unconvertibleRows > 0 ? (
+        <p style={{ fontSize: 11.5, opacity: 0.75, marginTop: 8 }}>
+          {kpis.unconvertibleRows} linha(s) em moeda estrangeira sem taxa de câmbio documentada foram excluídas do total em BRL (não convertidas artificialmente).
+        </p>
+      ) : null}
+      {mkEntries.length ? (
+        <div style={{ marginTop: 12 }}>
+          <div style={{ fontSize: 12, opacity: 0.75, marginBottom: 4 }}>Por marketplace (moeda original preservada):</div>
+          <table style={{ width: '100%', fontSize: 12, borderCollapse: 'collapse' }}>
+            <thead>
+              <tr style={{ textAlign: 'left', opacity: 0.7 }}>
+                <th style={{ padding: 4 }}>Marketplace</th><th style={{ padding: 4 }}>Moeda</th><th style={{ padding: 4 }}>Cliques</th><th style={{ padding: 4 }}>Pedidos</th><th style={{ padding: 4 }}>Comissões</th>
+              </tr>
+            </thead>
+            <tbody>
+              {mkEntries.map(([mk, r]) => (
+                <tr key={mk} style={{ borderTop: '1px solid var(--theme-elevation-150)' }}>
+                  <td style={{ padding: 4 }}>{mk}</td><td style={{ padding: 4 }}>{r.currency}</td><td style={{ padding: 4 }}>{r.clicks}</td><td style={{ padding: 4 }}>{r.orders}</td><td style={{ padding: 4 }}>{r.commissions.toFixed(2)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : null}
     </section>
   )
 }

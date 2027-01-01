@@ -70,6 +70,27 @@ export const AffiliatePerformanceReports: CollectionConfig = {
     {
       type: 'row',
       fields: [
+        { name: 'commissionsEstimated', label: 'Comissões estimadas', type: 'number', admin: { width: '25%', description: 'Deixe vazio se indisponível (não usar 0 como indisponível).' } },
+        { name: 'commissionsApproved', label: 'Comissões aprovadas', type: 'number', admin: { width: '25%' } },
+        { name: 'commissionsCancelled', label: 'Comissões canceladas', type: 'number', admin: { width: '25%' } },
+        { name: 'commissionsPaid', label: 'Comissões pagas', type: 'number', admin: { width: '25%' } },
+      ],
+    },
+    {
+      type: 'row',
+      fields: [
+        { name: 'paymentDate', label: 'Data de pagamento', type: 'date', admin: { width: '50%' } },
+        { name: 'paymentStatus', label: 'Status de pagamento', type: 'select', admin: { width: '50%' }, options: [
+          { label: 'Estimado', value: 'estimated' },
+          { label: 'Aprovado', value: 'approved' },
+          { label: 'Cancelado', value: 'cancelled' },
+          { label: 'Pago', value: 'paid' },
+        ] },
+      ],
+    },
+    {
+      type: 'row',
+      fields: [
         { name: 'fxSource', label: 'Fonte da taxa de câmbio', type: 'text', admin: { width: '34%' } },
         { name: 'fxDate', label: 'Data da taxa de câmbio', type: 'date', admin: { width: '33%' } },
         { name: 'sourceFile', label: 'Arquivo oficial importado', type: 'text', admin: { width: '33%' } },
