@@ -180,6 +180,8 @@ export function MonetizationDashboard() {
         </p>
       ) : null}
 
+      <AliexpressConfigPanel />
+
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16 }}>
         <div>
           <h3 style={{ margin: '0 0 8px', fontSize: '0.98rem' }}>
@@ -241,6 +243,89 @@ export function MonetizationDashboard() {
           </button>
         </div>
       </div>
+    </section>
+  )
+}
+
+type AliexpressStatus = {
+  affiliateEnabled: boolean
+  apiEnabled: boolean
+  trackingId: string
+  hasAppKey: boolean
+  hasAppSecret: boolean
+  hasAccessToken: boolean
+  hasRefreshToken: boolean
+  callbackUrl: string
+  authorizationState: 'api_disabled' | 'missing_credentials' | 'authorized' | 'not_authorized'
+}
+
+const AUTH_STATE_LABELS: Record<AliexpressStatus['authorizationState'], string> = {
+  api_disabled: 'API desativada (ALIEXPRESS_API_ENABLED=false)',
+  missing_credentials: 'Credenciais ausentes (App Key/Secret)',
+  authorized: 'Autorizado',
+  not_authorized: 'Não autorizado',
+}
+
+function AliexpressConfigPanel() {
+  const [st, setSt] = useState<AliexpressStatus | null>(null)
+  const [msg, setMsg] = useState('')
+
+  const load = useCallback(async () => {
+    const res = await fetch('/api/affiliates/aliexpress/status', { credentials: 'include' })
+    if (res.ok) setSt(await res.json())
+  }, [])
+
+  useEffect(() => {
+    void load()
+  }, [load])
+
+  if (!st) return null
+
+  const yn = (b: boolean) => (b ? 'Sim' : 'Não')
+
+  const authorize = async () => {
+    if (!st.apiEnabled) {
+      setMsg('Ative a API (ALIEXPRESS_API_ENABLED=true) e configure App Key/Secret antes de autorizar.')
+      return
+    }
+    window.location.href = '/api/affiliates/aliexpress/authorize'
+  }
+
+  return (
+    <section style={{ marginTop: 18, padding: 16, border: '1px solid var(--theme-elevation-150)', borderRadius: 8 }}>
+      <h3 style={{ margin: '0 0 10px', fontSize: '0.98rem' }}>Integração AliExpress Affiliates</h3>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 8, fontSize: 12.5 }}>
+        {[
+          ['Afiliado habilitado', yn(st.affiliateEnabled)],
+          ['API habilitada', yn(st.apiEnabled)],
+          ['Tracking ID', st.trackingId],
+          ['Estado da autorização', AUTH_STATE_LABELS[st.authorizationState]],
+          ['App Key configurada', yn(st.hasAppKey)],
+          ['App Secret configurada', yn(st.hasAppSecret)],
+          ['Access Token', yn(st.hasAccessToken)],
+          ['Refresh Token', yn(st.hasRefreshToken)],
+        ].map(([label, value]) => (
+          <div key={label} style={{ padding: 8, borderRadius: 6, border: '1px solid var(--theme-elevation-150)' }}>
+            <div style={{ opacity: 0.7, fontSize: 11 }}>{label}</div>
+            <div style={{ fontWeight: 600, marginTop: 2 }}>{value}</div>
+          </div>
+        ))}
+      </div>
+      <p style={{ fontSize: 11.5, opacity: 0.75, margin: '8px 0' }}>Callback: {st.callbackUrl}</p>
+      {msg ? <p style={{ fontSize: 12.5, padding: '6px 10px', background: 'var(--theme-elevation-100)', borderRadius: 6 }}>{msg}</p> : null}
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <button type="button" onClick={() => void authorize()} disabled={!st.apiEnabled} style={{ padding: '6px 12px', borderRadius: 6, cursor: st.apiEnabled ? 'pointer' : 'not-allowed', fontSize: 13 }}>
+          Autorizar (OAuth oficial)
+        </button>
+        <button type="button" onClick={() => void load()} style={{ padding: '6px 12px', borderRadius: 6, cursor: 'pointer', fontSize: 13 }}>
+          Testar conexão / Atualizar status
+        </button>
+      </div>
+      {!st.apiEnabled ? (
+        <p style={{ fontSize: 11.5, opacity: 0.75, marginTop: 8 }}>
+          A API permanece desativada até a aprovação da aplicação e configuração das credenciais. Os links oficiais pré-gerados continuam monetizando normalmente.
+        </p>
+      ) : null}
     </section>
   )
 }

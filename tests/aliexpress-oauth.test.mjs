@@ -1,0 +1,91 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import {
+  ALIEXPRESS_OAUTH_AUTHORIZE_URL,
+  ALIEXPRESS_REST_GATEWAY,
+  ALIEXPRESS_TOKEN_CREATE_PATH,
+  buildAuthorizationUrl,
+  buildSystemParams,
+  exchangeCodeForToken,
+  getAliexpressPublicStatus,
+  signRequest,
+} from '../src/lib/aliexpressApi.ts'
+import { createOauthState, verifyOauthState } from '../src/lib/aliexpressOauthState.ts'
+
+test('Authorize URL uses the official endpoint with client_id, redirect_uri and state', () => {
+  const url = buildAuthorizationUrl({ appKey: 'AK123', callbackUrl: 'https://pratiguide.com/api/affiliates/aliexpress/callback', state: 'abc' })
+  assert.ok(url.startsWith(ALIEXPRESS_OAUTH_AUTHORIZE_URL))
+  const u = new URL(url)
+  assert.equal(u.searchParams.get('response_type'), 'code')
+  assert.equal(u.searchParams.get('client_id'), 'AK123')
+  assert.equal(u.searchParams.get('redirect_uri'), 'https://pratiguide.com/api/affiliates/aliexpress/callback')
+  assert.equal(u.searchParams.get('state'), 'abc')
+})
+
+test('HMAC-SHA256 signature is deterministic, sorted, and uppercase hex', () => {
+  const secret = 'SECRET'
+  const s1 = signRequest(ALIEXPRESS_TOKEN_CREATE_PATH, { b: '2', a: '1' }, secret)
+  const s2 = signRequest(ALIEXPRESS_TOKEN_CREATE_PATH, { a: '1', b: '2' }, secret)
+  assert.equal(s1, s2) // order-independent (sorted)
+  assert.match(s1, /^[0-9A-F]+$/)
+  // different secret -> different signature
+  assert.notEqual(s1, signRequest(ALIEXPRESS_TOKEN_CREATE_PATH, { a: '1', b: '2' }, 'OTHER'))
+})
+
+test('System params include app_key, sha256 sign_method and a timestamp', () => {
+  const p = buildSystemParams('AK123', { code: 'xyz' })
+  assert.equal(p.app_key, 'AK123')
+  assert.equal(p.sign_method, 'sha256')
+  assert.equal(p.code, 'xyz')
+  assert.ok(Number(p.timestamp) > 0)
+})
+
+test('CSRF state: valid round-trip verifies; tampering or mismatch fails', () => {
+  const state = createOauthState()
+  // valid: query state == cookie state, signature ok, not expired
+  assert.equal(verifyOauthState(state, state), true)
+  // cookie missing
+  assert.equal(verifyOauthState(state, null), false)
+  // mismatch between query and cookie (CSRF)
+  const other = createOauthState()
+  assert.equal(verifyOauthState(state, other), false)
+  // tampered payload
+  const [p, sig] = state.split('.')
+  const tampered = `${p}x.${sig}`
+  assert.equal(verifyOauthState(tampered, tampered), false)
+})
+
+test('Token exchange is guarded: no network call when API disabled or credentials missing', async () => {
+  const disabled = await exchangeCodeForToken('CODE', {
+    affiliateEnabled: true, apiEnabled: false, trackingId: 'default',
+    callbackUrl: 'https://pratiguide.com/api/affiliates/aliexpress/callback',
+  })
+  assert.equal(disabled.ok, false)
+  assert.equal(disabled.error, 'api_disabled')
+
+  const noCreds = await exchangeCodeForToken('CODE', {
+    affiliateEnabled: true, apiEnabled: true, trackingId: 'default',
+    callbackUrl: 'https://pratiguide.com/api/affiliates/aliexpress/callback',
+  })
+  assert.equal(noCreds.ok, false)
+  assert.equal(noCreds.error, 'missing_credentials')
+})
+
+test('Public status never leaks secrets and reflects disabled state', () => {
+  const status = getAliexpressPublicStatus({
+    affiliateEnabled: true, apiEnabled: false, trackingId: 'default',
+    appKey: 'AK', appSecret: 'SECRET', accessToken: 'TOKEN',
+    callbackUrl: 'https://pratiguide.com/api/affiliates/aliexpress/callback',
+  })
+  // only booleans, no secret values
+  assert.equal(status.hasAppKey, true)
+  assert.equal(status.hasAppSecret, true)
+  assert.equal(status.hasAccessToken, true)
+  assert.equal(status.authorizationState, 'api_disabled')
+  assert.equal(JSON.stringify(status).includes('SECRET'), false)
+  assert.equal(JSON.stringify(status).includes('TOKEN'), false)
+})
+
+test('Token gateway constant points to the official REST gateway', () => {
+  assert.equal(ALIEXPRESS_REST_GATEWAY, 'https://api-sg.aliexpress.com/rest')
+})
