@@ -9,16 +9,16 @@ import { ALIEXPRESS_STATE_COOKIE, createOauthState } from '@/lib/aliexpressOauth
  * Sets a signed, httpOnly, single-use `state` cookie and redirects to the official
  * authorize endpoint. Refuses unless API is enabled with an App Key present.
  */
-function isAuthorizedAdmin(user: unknown): boolean {
+function isAdminOnly(user: unknown): boolean {
   if (!user || typeof user !== 'object') return false
-  const role = (user as { role?: string }).role
-  return role === 'admin' || role === 'editor'
+  // OAuth authorization is an admin-only sensitive operation (editors are NOT allowed).
+  return (user as { role?: string }).role === 'admin'
 }
 
 export async function GET(request: Request) {
   const payload = await getPayload({ config: configPromise })
   const { user } = await payload.auth({ headers: request.headers })
-  if (!isAuthorizedAdmin(user)) {
+  if (!isAdminOnly(user)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 

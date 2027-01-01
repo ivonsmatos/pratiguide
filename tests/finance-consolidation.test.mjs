@@ -88,6 +88,34 @@ test('parseDecimal: blank => null; pt-BR and plain both parse', () => {
   assert.equal(parseDecimal('48,50'), 48.5)
 })
 
+// --- REGRESSION #1: both decimal formats, rightmost separator is decimal ---
+test('parseDecimal handles US 1,234.56 and pt-BR 1.234,56 correctly', () => {
+  assert.equal(parseDecimal('1,234.56'), 1234.56) // US: comma thousands, dot decimal
+  assert.equal(parseDecimal('1.234,56'), 1234.56) // pt-BR: dot thousands, comma decimal
+  assert.equal(parseDecimal('1,234,567.89'), 1234567.89) // US multi thousands
+  assert.equal(parseDecimal('1.234.567,89'), 1234567.89) // pt-BR multi thousands
+  assert.equal(parseDecimal('999'), 999)
+  assert.equal(parseDecimal('12.50'), 12.5) // plain dot decimal
+})
+
+// --- REGRESSION #2/#3: no convertible commission => consolidatedBRL null, EPC null ---
+test('all-unconvertible rows => consolidatedBRL null (not 0), EPC null', () => {
+  const r = consolidateFinance([
+    { currency: 'USD', commissions: 15, clicks: 80, orders: 2 }, // no fx
+    { currency: 'EUR', commissions: 9, clicks: 40, orders: 1 },  // no fx
+  ])
+  assert.equal(r.consolidatedBRL, null) // Indisponível, never 0
+  assert.equal(r.epc, null)
+  assert.equal(r.unconvertibleRows, 2)
+})
+
+test('conversionRate null when no orders figure present; 0 when orders present and zero', () => {
+  const noOrders = consolidateFinance([{ currency: 'BRL', commissions: 10, clicks: 100 }]) // orders absent
+  assert.equal(noOrders.conversionRate, null)
+  const zeroOrders = consolidateFinance([{ currency: 'BRL', commissions: 10, clicks: 100, orders: 0 }])
+  assert.equal(zeroOrders.conversionRate, 0) // real 0%
+})
+
 // --- Dedup keeps different transactions same day (#9) ---
 test('dedup keeps different transaction_id on same day; drops exact repeats', () => {
   const csv = [

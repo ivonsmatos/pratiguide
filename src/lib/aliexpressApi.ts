@@ -167,7 +167,7 @@ export async function exchangeCodeForToken(
   // IS part of the signature base, and `method` carries the path. Sign over path + params.
   const params: Record<string, string> = {
     app_key: cfg.appKey,
-    sign_method: 'md5',
+    sign_method: 'sha256', // matches signOAuthRequest (HMAC-SHA256) per OAuth/REST gateway docs
     timestamp: String(Date.now()),
     code,
     uuid: crypto.randomUUID(),
@@ -223,6 +223,15 @@ export type AliexpressCallResult =
   | { ok: true; data: unknown }
   | { ok: false; error: string; status?: number; apiErrorCode?: string }
 
+/** A valid AliExpress success body is a non-empty object carrying a response envelope. */
+export function isValidCommercialResponse(json: unknown): boolean {
+  if (!json || typeof json !== 'object') return false
+  const keys = Object.keys(json as Record<string, unknown>)
+  if (keys.length === 0) return false
+  // Success responses nest a `<method>_response` key, or a `resp_result` object.
+  return keys.some((k) => k.endsWith('_response')) || 'resp_result' in (json as Record<string, unknown>)
+}
+
 /**
  * Detects the AliExpress error envelope, which is returned even on HTTP 200.
  * Returns an error code string if the body represents an error, else null.
@@ -254,9 +263,12 @@ export async function callAliexpressMethod(
   if (!cfg.apiEnabled) return { ok: false, error: 'api_disabled' }
   if (!cfg.appKey || !cfg.appSecret) return { ok: false, error: 'missing_credentials' }
 
+  // Resolve effective access token: prefer the persisted store; refresh if expired; fall back to env.
+  const effectiveToken = await resolveEffectiveAccessToken(cfg)
+
   const sys: Record<string, string> = {
     ...buildSystemParams(cfg.appKey, { method }),
-    ...(cfg.accessToken ? { session: cfg.accessToken } : {}),
+    ...(effectiveToken ? { session: effectiveToken } : {}),
   }
   // Signature is computed over system + application params together.
   const allForSign = { ...sys, ...businessParams }
@@ -272,10 +284,15 @@ export async function callAliexpressMethod(
       body,
       signal: AbortSignal.timeout(15000),
     })
-    const json = await res.json().catch(() => ({}))
+    const json = await res.json().catch(() => null)
     const apiError = detectAliexpressApiError(json)
     if (apiError) return { ok: false, error: 'api_error', status: res.status, apiErrorCode: apiError }
     if (!res.ok) return { ok: false, error: 'request_failed', status: res.status }
+    // Reject empty/invalid commercial bodies even on HTTP 200: a valid success response is a
+    // non-empty object that carries a recognizable `*_response` (or `resp_result`) envelope.
+    if (!isValidCommercialResponse(json)) {
+      return { ok: false, error: 'empty_or_invalid_response', status: res.status }
+    }
     return { ok: true, data: json }
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : 'network_error' }
@@ -337,7 +354,7 @@ export async function refreshAliexpressToken(cfg = getAliexpressServerConfig()):
 
   const params: Record<string, string> = {
     app_key: cfg.appKey,
-    sign_method: 'md5',
+    sign_method: 'sha256', // matches signOAuthRequest (HMAC-SHA256) per OAuth/REST gateway docs
     timestamp: String(Date.now()),
     refresh_token: refreshToken,
   }
@@ -363,6 +380,23 @@ export async function refreshAliexpressToken(cfg = getAliexpressServerConfig()):
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : 'network_error' }
   }
+}
+
+/**
+ * Resolves the access token to use: the persisted store first (refreshing it if expired),
+ * then the env token. Returns undefined when none is available. Never throws.
+ */
+export async function resolveEffectiveAccessToken(cfg = getAliexpressServerConfig()): Promise<string | undefined> {
+  const stored = await readAliexpressTokens()
+  if (stored?.accessToken) {
+    if (isAccessTokenExpired(stored) && (stored.refreshToken || cfg.refreshToken)) {
+      const refreshed = await refreshAliexpressToken(cfg)
+      if (refreshed.ok) return refreshed.accessToken
+      // refresh failed: fall through to whatever we have
+    }
+    return stored.accessToken
+  }
+  return cfg.accessToken
 }
 
 /** Convenience wrappers (still fully guarded; no call unless enabled + credentials). */

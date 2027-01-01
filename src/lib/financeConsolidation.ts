@@ -99,6 +99,7 @@ export function consolidateFinance(rows: FinanceRow[]): FinanceConsolidation {
   let clicks = 0
   let orders = 0
   let convertibleClicks = 0
+  let anyConvertibleCommission = false // tracks whether a known BRL commission value exists
 
   // Status totals in BRL: null until at least one row contributes (distinguishes "0 real" from "indisponível").
   const status: Record<keyof StatusTotalsBRL, { sum: number; any: boolean }> = {
@@ -126,9 +127,12 @@ export function consolidateFinance(rows: FinanceRow[]): FinanceConsolidation {
     if (convertible) {
       const brlVal = toBRL(r.commissionsBRL != null ? undefined : rowCommission, r)
       // Prefer an explicitly documented commissionsBRL; otherwise convert via rate.
-      const contribution = r.commissionsBRL != null && Number.isFinite(Number(r.commissionsBRL))
-        ? Number(r.commissionsBRL)
-        : brlVal ?? 0
+      const documentedBRL = r.commissionsBRL != null && Number.isFinite(Number(r.commissionsBRL))
+      const contribution = documentedBRL ? Number(r.commissionsBRL) : brlVal ?? 0
+      // A commission value is "known" only if explicitly BRL-documented or a real commission figure exists.
+      if (documentedBRL || (r.commissions != null && Number.isFinite(Number(r.commissions)))) {
+        anyConvertibleCommission = true
+      }
       brl += contribution
       convertibleClicks += rowClicks
       g.commissionsBRL = (g.commissionsBRL ?? 0) + contribution
@@ -151,7 +155,8 @@ export function consolidateFinance(rows: FinanceRow[]): FinanceConsolidation {
 
   const round2 = (x: number) => Number(x.toFixed(2))
   const byGroup = [...groups.values()].map((g) => ({ ...g, commissions: round2(g.commissions), commissionsBRL: g.commissionsBRL == null ? null : round2(g.commissionsBRL) }))
-  const consolidatedBRL = round2(brl)
+  // If no convertible commission was known, consolidatedBRL is null (Indisponível), never 0.
+  const consolidatedBRL = anyConvertibleCommission ? round2(brl) : null
 
   return {
     hasData: true,
@@ -160,9 +165,14 @@ export function consolidateFinance(rows: FinanceRow[]): FinanceConsolidation {
     totalClicks: clicks,
     totalOrders: orders,
     convertibleClicks,
-    // EPC uses the convertible cohort: BRL revenue / clicks that produced that revenue.
-    epc: convertibleClicks > 0 ? Number((consolidatedBRL / convertibleClicks).toFixed(4)) : null,
-    conversionRate: clicks > 0 ? Number(((orders / clicks) * 100).toFixed(2)) : null,
+    // EPC only when there is a known BRL revenue AND clicks in its cohort.
+    epc: consolidatedBRL !== null && convertibleClicks > 0 ? Number((consolidatedBRL / convertibleClicks).toFixed(4)) : null,
+    // Conversion only when clicks>0 AND at least one row carries an orders figure
+    // (0% is a real value when orders are present; null when orders data is absent).
+    conversionRate:
+      clicks > 0 && rows.some((r) => r.orders != null)
+        ? Number(((orders / clicks) * 100).toFixed(2))
+        : null,
     byGroup,
     statusBRL: {
       estimated: status.estimated.any ? round2(status.estimated.sum) : null,

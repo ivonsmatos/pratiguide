@@ -71,10 +71,24 @@ export function parseDecimal(raw: string | undefined): number | null {
   if (raw == null) return null
   const s = raw.trim()
   if (s === '') return null
-  // If it has both '.' and ',', assume '.' thousands and ',' decimal (pt-BR).
+  const hasDot = s.includes('.')
+  const hasComma = s.includes(',')
   let normalized = s
-  if (s.includes('.') && s.includes(',')) normalized = s.replace(/\./g, '').replace(',', '.')
-  else if (s.includes(',') && !s.includes('.')) normalized = s.replace(',', '.')
+  if (hasDot && hasComma) {
+    // The RIGHTMOST of '.'/',' is the decimal separator; the other is the thousands sep.
+    // Handles both "1.234,56" (pt-BR) and "1,234.56" (US).
+    if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+      // comma is decimal -> remove dots (thousands), comma -> dot
+      normalized = s.replace(/\./g, '').replace(',', '.')
+    } else {
+      // dot is decimal -> remove commas (thousands)
+      normalized = s.replace(/,/g, '')
+    }
+  } else if (hasComma) {
+    // Only comma present: treat as decimal separator (pt-BR "48,50")
+    normalized = s.replace(',', '.')
+  }
+  // Only dot, or no separator: already JS-parseable.
   const n = Number(normalized)
   return Number.isFinite(n) ? n : null
 }

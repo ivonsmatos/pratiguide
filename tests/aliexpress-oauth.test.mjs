@@ -132,6 +132,36 @@ test('Token expiry helper flags missing/near-expiry tokens', async () => {
   assert.equal(isAccessTokenExpired({ accessToken: 'x', expiresAt: Date.now() + 3_600_000 }), false)
 })
 
+test('REGRESSION #7: empty or invalid commercial body is rejected even on HTTP 200', async () => {
+  const { isValidCommercialResponse } = await import('../src/lib/aliexpressApi.ts')
+  assert.equal(isValidCommercialResponse(null), false)
+  assert.equal(isValidCommercialResponse({}), false)
+  assert.equal(isValidCommercialResponse('x'), false)
+  assert.equal(isValidCommercialResponse({ aliexpress_affiliate_category_get_response: { resp_result: {} } }), true)
+  assert.equal(isValidCommercialResponse({ resp_result: { resp_code: 200 } }), true)
+  assert.equal(isValidCommercialResponse({ unexpected: 1 }), false)
+})
+
+test('REGRESSION #4: OAuth signature uses sha256 and differs from the md5 /sync scheme', async () => {
+  const { signOAuthRequest, signRequest } = await import('../src/lib/aliexpressApi.ts')
+  const p = { app_key: '570616', sign_method: 'sha256', timestamp: '1700000000000', code: 'abc' }
+  const oauth = signOAuthRequest('/auth/token/create', p, 'SECRET')
+  // HMAC-SHA256 hex is 64 chars; md5 wrapped is 32 chars -> confirms sha256 path
+  assert.equal(oauth.length, 64)
+  assert.notEqual(oauth, signRequest('/sync', p, 'SECRET'))
+})
+
+test('REGRESSION #5: resolveEffectiveAccessToken falls back to env when no store, guarded', async () => {
+  const { resolveEffectiveAccessToken } = await import('../src/lib/aliexpressApi.ts')
+  // No store file in CI -> returns the env token from cfg
+  const token = await resolveEffectiveAccessToken({
+    affiliateEnabled: true, apiEnabled: true, trackingId: 'default',
+    appKey: '570616', appSecret: 's', accessToken: 'ENVTOKEN',
+    callbackUrl: 'https://pratiguide.com/api/affiliates/aliexpress/callback',
+  })
+  assert.equal(token, 'ENVTOKEN')
+})
+
 test('refresh guarded: no network unless enabled + credentials + refresh token', async () => {
   const { refreshAliexpressToken } = await import('../src/lib/aliexpressApi.ts')
   const r1 = await refreshAliexpressToken({ affiliateEnabled: true, apiEnabled: false, trackingId: 'default', callbackUrl: 'https://pratiguide.com/api/affiliates/aliexpress/callback' })
