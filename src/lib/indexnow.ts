@@ -38,6 +38,7 @@ export async function notifyIndexNow(
     try {
       const res = await fetch(INDEXNOW_ENDPOINT, {
         method: 'POST',
+        signal: AbortSignal.timeout(10000),
         headers: { 'Content-Type': 'application/json; charset=utf-8' },
         body: JSON.stringify({
           host: INDEXNOW_HOST,
