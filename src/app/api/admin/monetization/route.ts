@@ -161,6 +161,23 @@ export async function GET(request: Request) {
 
   const unavailableProducts = catalog.filter((p) => !p.active || !p.availabilityConfirmed || p.validationStatus !== 'validated').length
 
+  // Offers by provider (from the catalog) and active relations by provider
+  // (mapped via product_internal_id prefix / catalog lookup).
+  const offersByProvider: Record<string, number> = {}
+  const providerByProductId = new Map<string, string>()
+  for (const p of catalog) {
+    const prov = (p as { provider?: string }).provider ?? 'amazon'
+    offersByProvider[prov] = (offersByProvider[prov] || 0) + 1
+    providerByProductId.set(p.id, prov)
+  }
+  const relationsByProvider: Record<string, number> = {}
+  for (const r of allRelations) {
+    if (r.status !== 'auto_published' && r.status !== 'manual_approved') continue
+    const pid = String(r.productInternalId ?? '')
+    const prov = pid.startsWith('fallback-') ? 'amazon' : providerByProductId.get(pid) ?? 'amazon'
+    relationsByProvider[prov] = (relationsByProvider[prov] || 0) + 1
+  }
+
   // Real financial metrics strictly from official imported reports (never fabricated)
   const financeDocs = (financeRes.docs ?? []) as Array<Record<string, unknown>>
   const hasRealFinanceData = financeDocs.length > 0
@@ -220,6 +237,9 @@ export async function GET(request: Request) {
       hasRealFinanceData,
     },
     providers: affiliateProviderRegistry.listAll(),
+    offersByProvider,
+    relationsByProvider,
+    activeProviders: affiliateProviderRegistry.listActive().map((p) => ({ id: p.id, name: p.name })),
     pendingReviewItems: filteredRelations
       .filter((r) => r.status === 'pending_review')
       .slice(0, 50),

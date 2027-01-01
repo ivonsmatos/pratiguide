@@ -22,6 +22,9 @@ type MonetizationData = {
     hasRealFinanceData: boolean
   }
   providers: Array<{ id: string; name: string; status: string }>
+  offersByProvider?: Record<string, number>
+  relationsByProvider?: Record<string, number>
+  activeProviders?: Array<{ id: string; name: string }>
   pendingReviewItems: Array<{
     id: string | number
     contentSlug?: string
@@ -167,6 +170,16 @@ export function MonetizationDashboard() {
         </p>
       ) : null}
 
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16, marginBottom: 18 }}>
+        <ProviderBreakdown title="Ofertas por provedor (catálogo)" data={data.offersByProvider} />
+        <ProviderBreakdown title="Recomendações ativas por provedor" data={data.relationsByProvider} />
+      </div>
+      {data.activeProviders?.length ? (
+        <p style={{ fontSize: 12.5, opacity: 0.85, marginBottom: 16 }}>
+          Provedores ativos: {data.activeProviders.map((p) => p.name).join(', ')}.
+        </p>
+      ) : null}
+
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16 }}>
         <div>
           <h3 style={{ margin: '0 0 8px', fontSize: '0.98rem' }}>
@@ -229,6 +242,49 @@ export function MonetizationDashboard() {
         </div>
       </div>
     </section>
+  )
+}
+
+const PROVIDER_LABELS: Record<string, string> = {
+  amazon: 'Amazon',
+  aliexpress: 'AliExpress',
+  mercadolivre: 'Mercado Livre',
+}
+const PROVIDER_COLORS: Record<string, string> = {
+  amazon: '#ff9900',
+  aliexpress: '#e62e04',
+  mercadolivre: '#ffe600',
+}
+
+function ProviderBreakdown({ title, data }: { title: string; data?: Record<string, number> }) {
+  const entries = Object.entries(data ?? {}).sort((a, b) => b[1] - a[1])
+  const total = entries.reduce((s, [, v]) => s + v, 0)
+  return (
+    <div>
+      <h3 style={{ margin: '0 0 8px', fontSize: '0.98rem' }}>{title}</h3>
+      {total === 0 ? (
+        <p style={{ fontSize: 13, opacity: 0.75 }}>Indisponível</p>
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          {entries.map(([provider, count]) => (
+            <div key={provider} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12.5 }}>
+              <span style={{ width: 92, flexShrink: 0 }}>{PROVIDER_LABELS[provider] ?? provider}</span>
+              <div style={{ flex: 1, background: 'var(--theme-elevation-100)', borderRadius: 4, overflow: 'hidden', height: 16 }}>
+                <div
+                  style={{
+                    width: `${Math.round((count / total) * 100)}%`,
+                    minWidth: 2,
+                    height: '100%',
+                    background: PROVIDER_COLORS[provider] ?? 'var(--theme-elevation-400)',
+                  }}
+                />
+              </div>
+              <span style={{ width: 36, textAlign: 'right', fontWeight: 700 }}>{count}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
   )
 }
 
