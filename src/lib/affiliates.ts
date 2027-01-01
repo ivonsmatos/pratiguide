@@ -59,8 +59,18 @@ export type AffiliateRecommendationCriteria = {
   purposes?: string[]
 }
 
+/** Provider that owns an offer. Defaults to 'amazon' when absent (backward compatible). */
+export type AffiliateOfferProvider = 'amazon' | 'aliexpress' | 'mercadolivre'
+
+/** Official affiliate link hostnames per non-Amazon provider (pre-generated links only). */
+export const OFFICIAL_LINK_ALLOWLIST: Readonly<Record<'aliexpress' | 'mercadolivre', ReadonlySet<string>>> = {
+  aliexpress: new Set(['www.aliexpress.com', 'pt.aliexpress.com', 's.click.aliexpress.com']),
+  mercadolivre: new Set(['www.mercadolivre.com.br', 'mercadolivre.com.br', 'mercadolivre.com', 'meli.la']),
+}
+
 export type AffiliateProduct = {
   id: string
+  provider?: AffiliateOfferProvider
   recommendationType: AffiliateRecommendationType
   searchTerm?: Partial<Record<Locale, string>>
   asinByMarket?: Partial<Record<AffiliateMarket, string>>
@@ -372,6 +382,28 @@ export function isValidAllowedAmazonUrl(
 }
 
 /**
+ * Provider-aware official-URL validation for the CMS. Amazon uses the strict Amazon
+ * allowlist; AliExpress/Mercado Livre accept their official pre-generated link hosts.
+ */
+export function isValidOfficialAffiliateUrl(
+  rawUrl: string | null | undefined,
+  market: AffiliateMarket,
+  provider: string,
+): boolean {
+  if (provider === 'aliexpress' || provider === 'mercadolivre') {
+    if (!rawUrl) return false
+    try {
+      const parsed = new URL(rawUrl.trim())
+      if (parsed.protocol !== 'https:' || parsed.username || parsed.password) return false
+      return OFFICIAL_LINK_ALLOWLIST[provider].has(parsed.hostname.toLowerCase())
+    } catch {
+      return false
+    }
+  }
+  return isValidAllowedAmazonUrl(rawUrl, market)
+}
+
+/**
  * Builds and validates an official Amazon affiliate link (no opaque redirects).
  * Only publishes recommendations that are active, availability-confirmed, and validated.
  */
@@ -401,6 +433,35 @@ export function buildAffiliateLink(params: {
 
   if (!product.markets.includes(market)) {
     return { valid: false, reason: 'market_not_supported' }
+  }
+
+  // Non-Amazon providers (AliExpress, Mercado Livre): serve the PRE-GENERATED official
+  // affiliate link as-is after allowlist validation. Never fabricate tracking params.
+  if (product.provider === 'aliexpress' || product.provider === 'mercadolivre') {
+    const officialUrl = product.officialUrls[market]?.trim()
+    if (!officialUrl) return { valid: false, reason: 'invalid_url' }
+    let host = ''
+    try {
+      const parsed = new URL(officialUrl)
+      if (parsed.protocol !== 'https:' || parsed.username || parsed.password) {
+        return { valid: false, reason: 'invalid_url' }
+      }
+      host = parsed.hostname.toLowerCase()
+    } catch {
+      return { valid: false, reason: 'invalid_url' }
+    }
+    if (!OFFICIAL_LINK_ALLOWLIST[product.provider].has(host)) {
+      return { valid: false, reason: 'invalid_url' }
+    }
+    return {
+      valid: true,
+      url: officialUrl,
+      associateTag: '',
+      market,
+      domain: host,
+      partner: 'amazon', // partner field kept for type compat; provider tracked separately
+      recommendationType: product.recommendationType,
+    }
   }
 
   const rawTag = tags[market]?.trim()

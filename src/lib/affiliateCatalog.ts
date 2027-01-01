@@ -720,8 +720,13 @@ export async function loadAffiliateCatalog(payload?: Payload): Promise<Affiliate
 
       const id = String(doc.internalId ?? doc.id ?? '')
 
+      const providerRaw = typeof doc.provider === 'string' ? doc.provider : 'amazon'
+      const provider =
+        providerRaw === 'aliexpress' || providerRaw === 'mercadolivre' ? providerRaw : 'amazon'
+
       return {
         id,
+        provider,
         recommendationType:
           (doc.recommendationType as AffiliateRecommendationType) || 'search',
         searchTerm: doc.searchTerm ? normalizeLocalizedField(doc.searchTerm, '') : undefined,

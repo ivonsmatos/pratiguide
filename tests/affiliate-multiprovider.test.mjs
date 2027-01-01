@@ -86,6 +86,36 @@ test('Official link provider: non-validated product yields no link', () => {
   assert.equal(res.reason, 'not_validated')
 })
 
+test('buildAffiliateLink: non-Amazon product returns its official link as-is (no tag fabrication)', async () => {
+  const { buildAffiliateLink } = await import('../src/lib/affiliates.ts')
+  const aliProduct = officialLinkProduct({ provider: 'aliexpress', officialUrls: { BR: 'https://s.click.aliexpress.com/e/_c3NKfxsY' } })
+  const res = buildAffiliateLink({ product: aliProduct, market: 'BR', tags: TAGS })
+  assert.equal(res.valid, true)
+  assert.equal(res.url, 'https://s.click.aliexpress.com/e/_c3NKfxsY') // unchanged, no ?tag appended
+  assert.equal(res.domain, 's.click.aliexpress.com')
+
+  const mlProduct = officialLinkProduct({ provider: 'mercadolivre', officialUrls: { BR: 'https://meli.la/1btMqNH' } })
+  const mlRes = buildAffiliateLink({ product: mlProduct, market: 'BR', tags: TAGS })
+  assert.equal(mlRes.valid, true)
+  assert.equal(mlRes.url, 'https://meli.la/1btMqNH')
+})
+
+test('buildAffiliateLink: non-Amazon product with off-allowlist URL is rejected', async () => {
+  const { buildAffiliateLink } = await import('../src/lib/affiliates.ts')
+  const bad = officialLinkProduct({ provider: 'aliexpress', officialUrls: { BR: 'https://evil.example.com/e/x' } })
+  const res = buildAffiliateLink({ product: bad, market: 'BR', tags: TAGS })
+  assert.equal(res.valid, false)
+  assert.equal(res.reason, 'invalid_url')
+})
+
+test('buildAffiliateLink: Amazon path unchanged — still appends tag (backward compat)', async () => {
+  const { buildAffiliateLink } = await import('../src/lib/affiliates.ts')
+  const amazon = officialLinkProduct({ provider: 'amazon', category: 'nas_hdd', officialUrls: { BR: 'https://www.amazon.com.br/s?k=nas' }, markets: ['BR', 'US'] })
+  const res = buildAffiliateLink({ product: amazon, market: 'BR', tags: TAGS })
+  assert.equal(res.valid, true)
+  assert.ok(res.url.includes('tag=pratiguidebr-20'))
+})
+
 test('Disabled future provider (shopee) never builds a link', () => {
   const shopee = affiliateProviderRegistry.get('shopee')
   assert.equal(shopee.isActive(), false)

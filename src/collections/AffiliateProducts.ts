@@ -1,6 +1,6 @@
 import { revalidatePath } from 'next/cache'
 import type { CollectionConfig } from 'payload'
-import { isValidAllowedAmazonUrl } from '../lib/affiliates'
+import { isValidOfficialAffiliateUrl } from '../lib/affiliates'
 
 function safeRevalidateAllLocales() {
   try {
@@ -49,6 +49,23 @@ export const AffiliateProducts: CollectionConfig = {
     ],
   },
   fields: [
+    {
+      name: 'provider',
+      label: 'Provedor / Marketplace',
+      type: 'select',
+      required: true,
+      defaultValue: 'amazon',
+      index: true,
+      options: [
+        { label: 'Amazon', value: 'amazon' },
+        { label: 'AliExpress', value: 'aliexpress' },
+        { label: 'Mercado Livre', value: 'mercadolivre' },
+      ],
+      admin: {
+        description:
+          'Amazon usa ASIN/URL com tag. AliExpress e Mercado Livre usam somente links oficiais pré-gerados (sem fabricar parâmetros).',
+      },
+    },
     {
       type: 'row',
       fields: [
@@ -242,27 +259,27 @@ export const AffiliateProducts: CollectionConfig = {
       fields: [
         {
           name: 'officialUrlBR',
-          label: 'URL oficial Amazon.com.br',
+          label: 'URL oficial (BR)',
           type: 'text',
           admin: { width: '50%' },
-          validate: (val: string | null | undefined) => {
+          validate: (val: string | null | undefined, { siblingData }: { siblingData?: Record<string, unknown> } = {}) => {
             if (!val) return true
             return (
-              isValidAllowedAmazonUrl(val, 'BR') ||
-              'Informe uma URL HTTPS oficial de www.amazon.com.br.'
+              isValidOfficialAffiliateUrl(val, 'BR', String(siblingData?.provider ?? 'amazon')) ||
+              'Informe uma URL HTTPS oficial do provedor selecionado (Amazon.com.br, AliExpress ou Mercado Livre).'
             )
           },
         },
         {
           name: 'officialUrlUS',
-          label: 'URL oficial Amazon.com',
+          label: 'URL oficial (US)',
           type: 'text',
           admin: { width: '50%' },
-          validate: (val: string | null | undefined) => {
+          validate: (val: string | null | undefined, { siblingData }: { siblingData?: Record<string, unknown> } = {}) => {
             if (!val) return true
             return (
-              isValidAllowedAmazonUrl(val, 'US') ||
-              'Informe uma URL HTTPS oficial de www.amazon.com.'
+              isValidOfficialAffiliateUrl(val, 'US', String(siblingData?.provider ?? 'amazon')) ||
+              'Informe uma URL HTTPS oficial do provedor selecionado.'
             )
           },
         },
