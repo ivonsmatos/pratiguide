@@ -1758,7 +1758,7 @@ export const uiCopy: Record<
     verifiedOn: 'Verificado em',
     authorTeam: 'Equipe PratiGuide',
     affiliateDisclosure:
-      'Aviso de transparência: este guia contém links de afiliados. Se você comprar por eles, podemos receber comissão sem custo extra para você. Isso não altera nossas recomendações.',
+      'Como associado da Amazon, eu ganho com compras qualificadas. Este guia pode conter links de afiliados; isso não altera nossas recomendações técnicas.',
     footerTagline: 'Guias práticos e testados para você resolver sozinho, com resposta direta, fontes e próximo passo claro.',
     footerLanguages: 'Conteúdo em PT, EN e ES',
     categoryKicker: 'Categoria',
@@ -1819,7 +1819,7 @@ export const uiCopy: Record<
     verifiedOn: 'Fact checked on',
     authorTeam: 'PratiGuide Team',
     affiliateDisclosure:
-      'Transparency notice: this guide includes affiliate links. If you purchase through them, we may earn a commission at no extra cost to you. Recommendations remain independent.',
+      'As an Amazon Associate I earn from qualifying purchases. This guide may include affiliate links; recommendations remain technically independent.',
     footerTagline: 'Practical, tested guides to solve tasks on your own hardware, with direct answers and verifiable sources.',
     footerLanguages: 'Available in PT, EN, and ES',
     categoryKicker: 'Category',
@@ -1880,7 +1880,7 @@ export const uiCopy: Record<
     verifiedOn: 'Verificado el',
     authorTeam: 'Equipo PratiGuide',
     affiliateDisclosure:
-      'Aviso de transparencia: esta guía incluye enlaces de afiliados. Si compras mediante ellos, podemos recibir una comisión sin costo adicional para ti. Las recomendaciones siguen siendo independientes.',
+      'Como afiliado de Amazon, obtengo ingresos por las compras que cumplen los requisitos aplicables. Esta guía puede incluir enlaces de afiliados; las recomendaciones siguen siendo independientes.',
     footerTagline: 'Guías prácticas y probadas para resolver en casa, con respuesta directa, fuentes verificables y próximo paso claro.',
     footerLanguages: 'Contenido en PT, EN y ES',
     categoryKicker: 'Categoría',

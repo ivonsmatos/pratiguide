@@ -5,9 +5,12 @@ import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { buildConfig } from 'payload'
 import sharp from 'sharp'
 import { Ads } from './collections/Ads.ts'
+import { AffiliateProcessingLogs } from './collections/AffiliateProcessingLogs.ts'
+import { AffiliateProducts } from './collections/AffiliateProducts.ts'
 import { Articles } from './collections/Articles.ts'
 import { Authors } from './collections/Authors.ts'
 import { Categories } from './collections/Categories.ts'
+import { ContentAffiliateRelations } from './collections/ContentAffiliateRelations.ts'
 import { Glossary } from './collections/Glossary.ts'
 import { LeadMagnets } from './collections/LeadMagnets.ts'
 import { Media } from './collections/Media.ts'
@@ -17,8 +20,10 @@ import { Subscribers } from './collections/Subscribers.ts'
 import { Tags } from './collections/Tags.ts'
 import { Tools } from './collections/Tools.ts'
 import { Users } from './collections/Users.ts'
+import { AffiliateSettings } from './globals/AffiliateSettings.ts'
 import { Navigation } from './globals/Navigation.ts'
 import { SiteSettings } from './globals/SiteSettings.ts'
+import { processArticleAffiliatesTask } from './jobs/processArticleAffiliates.ts'
 import { translateArticleTask } from './jobs/translateArticle.ts'
 import { migrations } from '../migrations/index.ts'
 
@@ -59,8 +64,11 @@ export default buildConfig({
     Subscribers,
     LeadMagnets,
     Ads,
+    AffiliateProducts,
+    ContentAffiliateRelations,
+    AffiliateProcessingLogs,
   ],
-  globals: [SiteSettings, Navigation],
+  globals: [SiteSettings, Navigation, AffiliateSettings],
   db: postgresAdapter({
     pool: {
       connectionString: dbConnectionString,
@@ -80,7 +88,7 @@ export default buildConfig({
     fallback: false,
   },
   jobs: {
-    tasks: [translateArticleTask],
+    tasks: [translateArticleTask, processArticleAffiliatesTask],
     autoRun: process.env.VERCEL ? [] : [{ cron: '*/2 * * * *', limit: 1 }],
     deleteJobOnComplete: true,
   },

@@ -1,5 +1,6 @@
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import { NasRaidCalculatorClient } from '@/components/tools/NasRaidCalculatorClient'
+import type { AffiliateProduct, AffiliateRuntimeConfig } from '@/lib/affiliates'
 import { parseRaidQueryParams } from '@/lib/raid'
 import { getSiteUrl, type Locale, uiCopy } from '@/lib/site'
 
@@ -32,6 +33,8 @@ type Props = {
   locale: Locale
   isDraftPreview: boolean
   searchParams?: Record<string, string | string[] | undefined>
+  affiliateProducts?: AffiliateProduct[]
+  affiliateConfig?: AffiliateRuntimeConfig
 }
 
 function safeJsonLd(value: unknown) {
@@ -266,7 +269,14 @@ const EDITORIAL_COPY: Record<
   },
 }
 
-export function NasRaidToolView({ tool, locale, isDraftPreview, searchParams }: Props) {
+export function NasRaidToolView({
+  tool,
+  locale,
+  isDraftPreview,
+  searchParams,
+  affiliateProducts,
+  affiliateConfig,
+}: Props) {
   const copy = uiCopy[locale]
   const ed = EDITORIAL_COPY[locale]
   const base = getSiteUrl()
@@ -357,6 +367,8 @@ export function NasRaidToolView({ tool, locale, isDraftPreview, searchParams }: 
           locale={locale}
           initialDrives={parsed.drives}
           initialSizeTB={parsed.sizeTB}
+          affiliateProducts={affiliateProducts}
+          affiliateConfig={affiliateConfig}
         />
 
         <div className="pg-tool-card" style={{ marginBottom: 24 }}>

@@ -6,8 +6,11 @@ import { getPayload } from 'payload'
 import { cache } from 'react'
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import { AdSlot } from '@/components/AdSlot'
+import { AffiliateRecommendations } from '@/components/AffiliateRecommendations'
 import { ArticleContent } from '@/components/ArticleContent'
 import { getActiveAdsForPositions } from '@/lib/ads'
+import { loadAffiliateCatalog } from '@/lib/affiliateCatalog'
+import { getAffiliateRuntimeConfig } from '@/lib/affiliateConfig'
 import { getContentAlternates } from '@/lib/contentAlternates'
 import { isArticleAvailable } from '@/lib/contentAvailability'
 import { ContactForm } from '@/components/ContactForm'
@@ -424,12 +427,17 @@ export default async function DynamicSegmentPage({ params, searchParams }: Args)
   if (route.kind === 'tool') {
     const query = searchParams ? await searchParams : {}
     if (route.tool.component === 'nas-raid') {
+      const payload = await getPayload({ config: configPromise })
+      const affiliateProducts = await loadAffiliateCatalog(payload)
+      const affiliateConfig = getAffiliateRuntimeConfig()
       return (
         <NasRaidToolView
           tool={route.tool}
           locale={route.locale}
           isDraftPreview={route.isDraftPreview}
           searchParams={query}
+          affiliateProducts={affiliateProducts}
+          affiliateConfig={affiliateConfig}
         />
       )
     }
@@ -1123,6 +1131,24 @@ export default async function DynamicSegmentPage({ params, searchParams }: Args)
               ) : null
             }
           />
+
+          {await (async () => {
+            const affiliateConfig = getAffiliateRuntimeConfig()
+            const affiliateProducts = await loadAffiliateCatalog(payload)
+            return (
+              <AffiliateRecommendations
+                locale={route.locale}
+                products={affiliateProducts}
+                tags={affiliateConfig.tags}
+                enabledGlobalMarkets={affiliateConfig.enabledGlobalMarkets}
+                mode="article"
+                placement="article_contextual"
+                articleSlug={route.slug}
+                categorySlug={categorySlug}
+                maxItems={3}
+              />
+            )
+          })()}
 
           {await (async () => {
             const rawLinks = Array.isArray(route.article.editorialLinks)

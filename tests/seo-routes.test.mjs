@@ -60,6 +60,9 @@ test('Legacy NAS route redirects directly to canonical locale and preserves repe
     'next/navigation': { permanentRedirect: (url) => { throw new Error(`REDIRECT:${url}`) }, notFound() { throw new Error('404') } },
     '@/components/tools/InteractiveToolClient': {},
     '@/components/tools/ToolAnalyticsBoundary': { ToolAnalyticsBoundary: () => null },
+    '@/components/AffiliateRecommendations': { AffiliateRecommendations: () => null },
+    '@/lib/affiliateCatalog': { loadAffiliateCatalog: async () => [] },
+    '@/lib/affiliateConfig': { getAffiliateRuntimeConfig: () => ({ enabled: false, tags: {}, enabledGlobalMarkets: ['US'] }) },
     '@/lib/toolsCatalog': { TOOLS_CATALOG }, '@/lib/site': site,
   })
   for (const locale of ['pt', 'en', 'es']) {

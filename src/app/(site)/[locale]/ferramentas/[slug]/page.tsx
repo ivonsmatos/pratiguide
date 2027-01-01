@@ -5,6 +5,9 @@ import { getLocalizedContentPath } from '@/lib/localizedPath'
 import { notFound, permanentRedirect } from 'next/navigation'
 import { InteractiveToolClient } from '@/components/tools/InteractiveToolClient'
 import { ToolAnalyticsBoundary } from '@/components/tools/ToolAnalyticsBoundary'
+import { AffiliateRecommendations } from '@/components/AffiliateRecommendations'
+import { loadAffiliateCatalog } from '@/lib/affiliateCatalog'
+import { getAffiliateRuntimeConfig } from '@/lib/affiliateConfig'
 import { TOOLS_CATALOG } from '@/lib/toolsCatalog'
 import { formatSeoTitle, getSiteUrl, isLocale, uiCopy } from '@/lib/site'
 
@@ -62,6 +65,15 @@ export default async function ToolDetailPage({ params, searchParams }: Args) {
   const canonicalUrl = `${base}/${locale}/ferramentas/${tool.slug}`
   const payload = await getPayload({ config: configPromise })
   const relatedPath = await getLocalizedContentPath(payload, 'pt', locale, [tool.relatedSlug])
+  const affiliateConfig = getAffiliateRuntimeConfig()
+  const affiliateProducts = await loadAffiliateCatalog(payload)
+  const affiliateToolIdMap: Record<string, string> = {
+    'consumo-homelab': 'homelab-power',
+    'backup-321': 'backup-321',
+    'dimensionamento-nobreak': 'ups-sizing',
+    'rede-zigbee': 'zigbee-mesh',
+  }
+  const affiliateToolId = affiliateToolIdMap[tool.slug]
   const nextLabel = locale === 'en' ? 'Next step:' : locale === 'es' ? 'Próximo paso:' : 'Próximo passo:'
   const jsonLd = [
     {
@@ -115,6 +127,20 @@ export default async function ToolDetailPage({ params, searchParams }: Args) {
         >
           <InteractiveToolClient type={tool.type} locale={locale} />
         </ToolAnalyticsBoundary>
+
+        {affiliateToolId ? (
+          <AffiliateRecommendations
+            locale={locale}
+            products={affiliateProducts}
+            tags={affiliateConfig.tags}
+            enabled={affiliateConfig.enabled}
+            enabledGlobalMarkets={affiliateConfig.enabledGlobalMarkets}
+            mode="tool-result"
+            placement={`tool_${affiliateToolId}_result`}
+            toolId={affiliateToolId}
+            maxItems={3}
+          />
+        ) : null}
 
         {relatedPath !== `/${locale}` ? <section
           className="pg-tool-card"

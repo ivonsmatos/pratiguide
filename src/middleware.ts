@@ -58,7 +58,24 @@ export function middleware(request: NextRequest) {
     pathname === '/favicon.ico' ||
     locales.some((locale) => pathname === `/${locale}` || pathname.startsWith(`/${locale}/`))
   ) {
-    return NextResponse.next()
+    const response = NextResponse.next()
+    const rawCountry =
+      request.headers.get('cf-ipcountry') ?? request.headers.get('x-vercel-ip-country')
+    const countryCode = rawCountry?.trim().toUpperCase()
+    if (
+      countryCode &&
+      /^[A-Z]{2}$/.test(countryCode) &&
+      countryCode !== 'XX' &&
+      countryCode !== 'T1' &&
+      request.cookies.get('pg_geo_country')?.value !== countryCode
+    ) {
+      response.cookies.set('pg_geo_country', countryCode, {
+        maxAge: 60 * 60 * 24,
+        sameSite: 'lax',
+        path: '/',
+      })
+    }
+    return response
   }
 
   // Bots are never geo-redirected by IP/country

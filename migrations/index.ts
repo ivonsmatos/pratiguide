@@ -3,6 +3,7 @@ import * as migration_20261206_200000_add_published_at from './20261206_200000_a
 import * as migration_20261221_123133_add_tools_calculator_fields from './20261221_123133_add_tools_calculator_fields';
 import * as migration_20261228_171500_add_series_and_local_fields from './20261228_171500_add_series_and_local_fields';
 import * as migration_20261228_180000_add_ads_collection from './20261228_180000_add_ads_collection';
+import * as migration_20270101_100000_add_affiliate_products from './20270101_100000_add_affiliate_products';
 
 export const migrations = [
   {
@@ -29,5 +30,10 @@ export const migrations = [
     up: migration_20261228_180000_add_ads_collection.up,
     down: migration_20261228_180000_add_ads_collection.down,
     name: '20261228_180000_add_ads_collection'
+  },
+  {
+    up: migration_20270101_100000_add_affiliate_products.up,
+    down: migration_20270101_100000_add_affiliate_products.down,
+    name: '20270101_100000_add_affiliate_products'
   },
 ];
