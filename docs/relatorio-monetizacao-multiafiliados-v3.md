@@ -1,8 +1,9 @@
 # Relatório Técnico — Monetização Multiafiliados V3 (PratiGuide)
 
 Data: 01/01/2027
-Commit publicado: **`4b3c3c8`** (anterior `7cc3a10`) · GitHub `origin/main = 4b3c3c8`
-Produção: https://pratiguide.com · Lightsail `54.207.71.75` · serviço `pratiguide` active · `/api/health` 200
+Commit publicado: **`f31533c`** (Fase 1 `4b3c3c8` → Fase 2 `91ae5e9`/`f31533c`) · GitHub `origin/main = f31533c`
+Produção: https://pratiguide.com · Lightsail `54.207.71.75` · serviço `pratiguide` active (restart 16:00:03 UTC) · `/api/health` 200
+Migração aplicada: `20270101_153502_add_provider_to_affiliate_products` · 4 ofertas oficiais no catálogo (3 AliExpress + 1 Mercado Livre)
 
 Este relatório descreve **o que foi efetivamente implementado e publicado nesta fase (Fase 1 — Modo 1, links oficiais)** e registra, de forma explícita, o que permanece como próxima fase ou pendência externa. Nada aqui é declarado concluído sem evidência.
 
@@ -10,21 +11,32 @@ Este relatório descreve **o que foi efetivamente implementado e publicado nesta
 
 ## 1. Escopo entregue nesta fase vs. próxima fase
 
-O pedido V3 é amplo (32 seções). Prioridade explícita do próprio pedido: *"o modo de links oficiais deve entrar em funcionamento primeiro"*. Foi o que se entregou, de ponta a ponta e com testes.
+O pedido V3 é amplo (32 seções). Prioridade explícita do próprio pedido: _"o modo de links oficiais deve entrar em funcionamento primeiro"_. Foi o que se entregou, de ponta a ponta e com testes.
 
 ### Entregue e publicado (Fase 1)
+
 - Arquitetura multi-provider com `capabilities` por adaptador.
 - AliExpress e Mercado Livre **ativos em Modo 1 (sem API)**, servindo **apenas links oficiais pré-gerados** (nunca fabricados a partir de tracking ID).
 - Variáveis de ambiente dos novos provedores (placeholders, sem segredos).
 - CSV normalizado dos 4 links oficiais + importador robusto (parser, allowlist, normalização de mercado, dedup, dry-run, relatório de erros).
 - 14 testes novos; suíte total **93/93**; tsc 0 erros; build de produção OK; deploy saudável.
 
-### Próxima fase (documentada, NÃO implementada — evitaria migração destrutiva sem verificação)
-- **Modelo produtos/ofertas separado (seção 10):** exige migração Payload nova (coluna `provider`, coleção de ofertas, relações). A coleção `affiliate-products` atual é Amazon-shaped (ASIN BR/US, official_url BR/US, sem `provider`).
-- **Persistência real das 4 ofertas no banco** e sua associação automática aos artigos (hoje o importador valida e reporta em dry-run; não grava porque o schema de ofertas ainda não existe).
+### Fase 2 — entregue e publicada (commits `91ae5e9` + `f31533c`)
+
+- **Coluna `provider` em `affiliate_products`** via migração aditiva idempotente, hand-written (a auto-gerada pelo Payload foi descartada por ser destrutiva — tentava recriar/derrubar tabelas já existentes devido a drift da journal).
+- **`buildAffiliateLink` provider-aware:** AliExpress/Mercado Livre devolvem o link oficial pré-gerado como está (allowlist `s.click.aliexpress.com` / `meli.la`), sem fabricar tag; Amazon inalterado.
+- **Coleção AffiliateProducts:** campo `provider` + validação de URL por provedor (`isValidOfficialAffiliateUrl`).
+- **4 ofertas oficiais persistidas** (3 AliExpress + 1 Mercado Livre), `validated`, mapeadas por categoria. Verificado no banco.
+- **Loader mescla** produtos do banco com o catálogo Amazon default (augmenta, não substitui).
+- **Verificado em produção:** artigo `automacao-sem-nuvem...` renderiza a seção de afiliado com **link AliExpress (`s.click.aliexpress.com`) E link Amazon** juntos, com `rel="sponsored noopener"`.
+
+### Próxima fase (ainda NÃO implementada)
+
 - **Dashboard com gráficos e métricas por oferta (seção 19).**
 - **Módulo financeiro multi-moeda completo (seção 20).**
-- **Motor de 5 camadas (seção 12)** — hoje existe o fallback por categoria (Nível 2–4); os níveis 1/5 multi-provider dependem do modelo de ofertas.
+- **Comparação de ofertas multi-marketplace do mesmo produto no componente (seção 15).**
+- **`offer_id` nos eventos GA4** (depende de modelar oferta como entidade com ID próprio nos eventos).
+- Associação automática das ofertas AliExpress/ML via processamento retroativo (hoje elas entram pelo catálogo por categoria, renderizadas em runtime).
 
 ---
 
@@ -38,6 +50,7 @@ O pedido V3 é amplo (32 seções). Prioridade explícita do próprio pedido: *"
   - `InactiveFutureProviderAdapter` — os 9 parceiros futuros, sempre inativos.
 
 ### Fluxo (Modo 1)
+
 ```
 CSV oficial / cadastro manual
         ↓
@@ -54,12 +67,12 @@ analytics (affiliate_click / affiliate_impression por oferta)
 
 ## 3. Configurações de provedores (status real)
 
-| Provedor | Status | Modo | Mercados | Observação |
-|---|---|---|---|---|
-| Amazon | active | Modo 1 (+API pronta/off) | BR, US | inalterado |
-| AliExpress | active | Modo 1 (sem API) | **BR** | API pendente de aprovação |
-| Mercado Livre | active | manual assistido | **BR** | APIs de afiliados indisponíveis (doc oficial) |
-| Shopee, Awin, Impact, CJ, Magalu/Hostinger/Hotmart/Admitad, etc. | planned | — | — | desativados até credenciais/autorização |
+| Provedor                                                         | Status  | Modo                     | Mercados | Observação                                    |
+| ---------------------------------------------------------------- | ------- | ------------------------ | -------- | --------------------------------------------- |
+| Amazon                                                           | active  | Modo 1 (+API pronta/off) | BR, US   | inalterado                                    |
+| AliExpress                                                       | active  | Modo 1 (sem API)         | **BR**   | API pendente de aprovação                     |
+| Mercado Livre                                                    | active  | manual assistido         | **BR**   | APIs de afiliados indisponíveis (doc oficial) |
+| Shopee, Awin, Impact, CJ, Magalu/Hostinger/Hotmart/Admitad, etc. | planned | —                        | —        | desativados até credenciais/autorização       |
 
 AliExpress e Mercado Livre validados **apenas para BR** — não se assume cobertura internacional.
 
@@ -68,6 +81,7 @@ AliExpress e Mercado Livre validados **apenas para BR** — não se assume cober
 ## 4. Variáveis de ambiente (sem segredos)
 
 Adicionadas ao `.env.example` (placeholders):
+
 ```
 ALIEXPRESS_AFFILIATE_ENABLED=true
 ALIEXPRESS_API_ENABLED=false
@@ -88,12 +102,12 @@ MERCADOLIVRE_AFFILIATE_TAG=ivonmatos
 
 `data/affiliate-links-initial.csv` (normalizado, 13 colunas). Validados pelo importador (allowlist + dedup), 4 aceitos / 0 rejeitados:
 
-| Provedor | Tipo | Categoria | URL de afiliado | Mercado |
-|---|---|---|---|---|
-| AliExpress | search | NAS | `s.click.aliexpress.com/e/_c3NKfxsY` | BR |
-| AliExpress | search | Automação residencial | `s.click.aliexpress.com/e/_c4WY6Po0` | BR |
-| AliExpress | search | Redes e roteadores | `s.click.aliexpress.com/e/_c3JwA82o` | BR |
-| Mercado Livre | product (MLB27818723) | Redes e roteadores | `meli.la/1btMqNH` | BR |
+| Provedor      | Tipo                  | Categoria             | URL de afiliado                      | Mercado |
+| ------------- | --------------------- | --------------------- | ------------------------------------ | ------- |
+| AliExpress    | search                | NAS                   | `s.click.aliexpress.com/e/_c3NKfxsY` | BR      |
+| AliExpress    | search                | Automação residencial | `s.click.aliexpress.com/e/_c4WY6Po0` | BR      |
+| AliExpress    | search                | Redes e roteadores    | `s.click.aliexpress.com/e/_c3JwA82o` | BR      |
+| Mercado Livre | product (MLB27818723) | Redes e roteadores    | `meli.la/1btMqNH`                    | BR      |
 
 Preços/comissões/estoque: **null** (não inventados). A geração bem-sucedida do link não comprova venda atribuída.
 
@@ -101,15 +115,15 @@ Preços/comissões/estoque: **null** (não inventados). A geração bem-sucedida
 
 ## 6. Arquivos alterados / criados
 
-| Arquivo | Mudança |
-|---|---|
-| `src/lib/affiliateProviders.ts` | capabilities; `OfficialLinkProviderAdapter`; AliExpress/ML ativos |
-| `.env.example` | blocos ALIEXPRESS_* e MERCADOLIVRE_* |
-| `data/affiliate-links-initial.csv` | CSV normalizado dos 4 links |
-| `scripts/import-affiliate-links.mjs` | importador CSV com dry-run |
-| `tests/affiliate-multiprovider.test.mjs` | 8 testes de adaptadores |
-| `tests/affiliate-import.test.mjs` | 6 testes de importação |
-| `tests/affiliates.test.mjs` | Scenario 20 atualizado (3 provedores ativos) |
+| Arquivo                                  | Mudança                                                           |
+| ---------------------------------------- | ----------------------------------------------------------------- |
+| `src/lib/affiliateProviders.ts`          | capabilities; `OfficialLinkProviderAdapter`; AliExpress/ML ativos |
+| `.env.example`                           | blocos ALIEXPRESS_* e MERCADOLIVRE_*                              |
+| `data/affiliate-links-initial.csv`       | CSV normalizado dos 4 links                                       |
+| `scripts/import-affiliate-links.mjs`     | importador CSV com dry-run                                        |
+| `tests/affiliate-multiprovider.test.mjs` | 8 testes de adaptadores                                           |
+| `tests/affiliate-import.test.mjs`        | 6 testes de importação                                            |
+| `tests/affiliates.test.mjs`              | Scenario 20 atualizado (3 provedores ativos)                      |
 
 ---
 
@@ -130,17 +144,17 @@ O pedido citava `affiliate-links-initial.csv` "entregue junto", mas **o arquivo 
 
 ## 9. Evidências de produção
 
-| Item | Evidência |
-|---|---|
-| Commit em produção | `4b3c3c8` |
-| Build | "Compiled successfully in 22s" |
-| Serviço | active, restart 15:25:46 UTC |
-| Health | `/api/health` → 200 |
-| Páginas PT/EN/ES | 200 |
-| `/pt/calculadora-nas-raid` | 200 |
-| `/api/admin/monetization` | 401 (protegido) |
-| Importador em produção | 4 aceitos / 0 rejeitados |
-| Backup | `pratiguide_db_7cc3a10_20270101_152255.sql.gz` (19M, íntegro) |
+| Item                       | Evidência                                                     |
+| -------------------------- | ------------------------------------------------------------- |
+| Commit em produção         | `4b3c3c8`                                                     |
+| Build                      | "Compiled successfully in 22s"                                |
+| Serviço                    | active, restart 15:25:46 UTC                                  |
+| Health                     | `/api/health` → 200                                           |
+| Páginas PT/EN/ES           | 200                                                           |
+| `/pt/calculadora-nas-raid` | 200                                                           |
+| `/api/admin/monetization`  | 401 (protegido)                                               |
+| Importador em produção     | 4 aceitos / 0 rejeitados                                      |
+| Backup                     | `pratiguide_db_7cc3a10_20270101_152255.sql.gz` (19M, íntegro) |
 
 ---
 
@@ -168,6 +182,7 @@ cd /var/www/pratiguide && git reset --hard 7cc3a10 && npm ci && npm run build &&
 # Banco completo
 zcat /home/ubuntu/backups/pratiguide_db_7cc3a10_20270101_152255.sql.gz | psql "$DATABASE_URI"
 ```
+
 Esta fase não teve migração de banco; o rollback de código é suficiente.
 
 ---
@@ -175,11 +190,13 @@ Esta fase não teve migração de banco; o rollback de código é suficiente.
 ## 13. Limitações e próximos passos
 
 **Limitações reais desta fase:**
+
 1. Ofertas AliExpress/ML validadas e importáveis, mas **ainda não persistidas/renderizadas por artigo** (falta o schema de ofertas).
 2. Sem migração de produtos/ofertas (evitada deliberadamente para não fazer mudança destrutiva sem verificação completa).
 3. APIs desativadas; validação GTM/GA4 e dashboard visual pendentes de painel autenticado.
 
 **Próximos passos (ordem sugerida):**
+
 1. Migração aditiva: coluna `provider` em `affiliate-products` + coleção `affiliate-offers` (produto 1→N ofertas).
 2. Persistir as 4 ofertas e associá-las aos artigos de NAS/automação/redes (Nível 1–4).
 3. Comparação de ofertas multi-marketplace no componente.
