@@ -14,7 +14,7 @@ import {
   type AffiliateProduct,
   type AffiliateTagsConfig,
 } from '@/lib/affiliates'
-import { trackAffiliateClick, trackAffiliateImpression } from '@/lib/analytics'
+import { trackAffiliateClick, trackAffiliateImpressionSingle } from '@/lib/analytics'
 import { uiCopy, type Locale } from '@/lib/site'
 
 const MARKET_STORAGE_KEY = 'pg_affiliate_market'
@@ -111,7 +111,7 @@ export function AffiliateRecommendations({
   const [manualMarket, setManualMarket] = useState<AffiliateMarket | null>(null)
   const [cookieGeoCountry, setCookieGeoCountry] = useState<string | null>(initialGeoCountry)
   const containerRef = useRef<HTMLElement | null>(null)
-  const impressedKeyRef = useRef<string | null>(null)
+  const itemRefs = useRef<Map<string, HTMLElement>>(new Map())
 
   useEffect(() => {
     const saved = readManualMarketPreference()
@@ -169,62 +169,71 @@ export function AffiliateRecommendations({
     ],
   )
 
-  const impressionKey = useMemo(() => {
-    if (!recommendations.length) return ''
-    return `${resolvedMarket.market}|${placement}|${recommendations.map((r) => r.product.id).join(',')}`
-  }, [recommendations, resolvedMarket.market, placement])
+  const contentIdForEvents = toolId ?? articleSlug ?? categorySlug ?? 'portal'
+  const contentTypeForEvents: 'article' | 'tool' = toolId ? 'tool' : 'article'
 
+  // Fire ONE affiliate_impression per individual recommendation, only when that specific
+  // card is actually visible. Each payload is self-contained (no parameter leaks between
+  // events) and deduplicated per recommendation by trackAffiliateImpressionSingle.
   useEffect(() => {
-    if (!impressionKey || impressedKeyRef.current === impressionKey) return
-    const el = containerRef.current
-    if (!el) return
+    if (!recommendations.length) return
 
-    const fireImpression = () => {
-      if (impressedKeyRef.current === impressionKey) return
-      impressedKeyRef.current = impressionKey
-      const firstRec = recommendations[0]
-      const firstTag = firstRec?.link.associateTag ?? ''
-      trackAffiliateImpression({
+    const fireFor = (rec: (typeof recommendations)[number]) => {
+      trackAffiliateImpressionSingle({
         affiliate_partner: 'amazon',
         affiliate_provider: 'amazon',
-        affiliate_tag: firstTag,
-        recommendation_id: firstRec?.product.id ?? '',
-        recommendation_type: firstRec?.recommendationType ?? 'search',
-        product_ids: recommendations.map((r) => r.product.id),
-        product_name: firstRec?.title ?? '',
-        product_category: firstRec?.product.category ?? '',
-        content_id: toolId ?? articleSlug ?? categorySlug ?? 'portal',
-        content_type: toolId ? 'tool' : 'article',
-        content_slug: articleSlug ?? toolId ?? categorySlug ?? 'portal',
+        affiliate_tag: rec.link.associateTag,
+        recommendation_id: rec.product.id,
+        recommendation_type: rec.recommendationType,
+        product_id: rec.product.id,
+        product_name: rec.title,
+        product_category: rec.product.category,
+        content_id: contentIdForEvents,
+        content_type: contentTypeForEvents,
+        content_slug: articleSlug ?? toolId ?? categorySlug ?? contentIdForEvents,
         tool_id: toolId ?? '',
         language: locale,
         locale,
         market: resolvedMarket.market,
         marketplace: resolvedMarket.market,
-        relevance_score: 95,
-        destination_domain: firstRec?.link.domain ?? resolvedMarket.domain,
+        destination_domain: rec.link.domain,
+        link_url: rec.link.url,
         placement,
       })
     }
 
     if (typeof IntersectionObserver === 'undefined') {
-      fireImpression()
+      recommendations.forEach(fireFor)
       return
+    }
+
+    const idByEl = new Map<Element, (typeof recommendations)[number]>()
+    for (const rec of recommendations) {
+      const el = itemRefs.current.get(rec.product.id)
+      if (el) idByEl.set(el, rec)
     }
 
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          fireImpression()
-          observer.disconnect()
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const rec = idByEl.get(entry.target)
+            if (rec) fireFor(rec)
+            observer.unobserve(entry.target)
+          }
         }
       },
-      { threshold: 0.15 },
+      { threshold: 0.5 },
     )
 
-    observer.observe(el)
+    for (const el of idByEl.keys()) observer.observe(el)
     return () => observer.disconnect()
-  }, [impressionKey, locale, placement, recommendations, resolvedMarket.market, toolId])
+  }, [recommendations, locale, placement, resolvedMarket.market, resolvedMarket.domain, toolId, articleSlug, categorySlug, contentIdForEvents, contentTypeForEvents])
+
+  const setItemRef = (productId: string) => (el: HTMLElement | null) => {
+    if (el) itemRefs.current.set(productId, el)
+    else itemRefs.current.delete(productId)
+  }
 
   if (!enabled || recommendations.length === 0) {
     return null
@@ -243,8 +252,8 @@ export function AffiliateRecommendations({
     })
   const transparencyHref = `/${locale}/${siteCopy.pages.transparency}`
   const isSingle = mode === 'single' || recommendations.length === 1
-  const contentType: 'article' | 'tool' = toolId ? 'tool' : 'article'
-  const contentId = toolId ?? articleSlug ?? categorySlug ?? 'portal'
+  const contentType = contentTypeForEvents
+  const contentId = contentIdForEvents
 
   const handleMarketChange = (nextMarket: AffiliateMarket) => {
     setManualMarket(nextMarket)
@@ -303,7 +312,7 @@ export function AffiliateRecommendations({
       {mode === 'suggested-searches' ? (
         <ul className="pg-aff-suggested-list">
           {recommendations.map((rec) => (
-            <li key={rec.product.id} className="pg-aff-suggested-item">
+            <li key={rec.product.id} ref={setItemRef(rec.product.id)} className="pg-aff-suggested-item">
               <div className="pg-aff-suggested-text">
                 <strong>{rec.product.searchTerm?.[locale] || rec.title}</strong>
                 <span>{rec.technicalJustification}</span>
@@ -331,7 +340,6 @@ export function AffiliateRecommendations({
                     locale,
                     market: rec.link.market,
                     marketplace: rec.link.market,
-                    relevance_score: 95,
                     destination_domain: rec.link.domain,
                     link_url: rec.link.url,
                     placement,
@@ -347,7 +355,7 @@ export function AffiliateRecommendations({
       ) : (
         <div className={isSingle ? 'pg-aff-grid pg-aff-grid-single' : 'pg-aff-grid'}>
           {recommendations.map((rec) => (
-            <article key={rec.product.id} className="pg-aff-card">
+            <article key={rec.product.id} ref={setItemRef(rec.product.id)} className="pg-aff-card">
               {rec.product.imageUrl ? (
                 <div className="pg-aff-card-media">
                   <img
@@ -394,8 +402,7 @@ export function AffiliateRecommendations({
                       locale,
                       market: rec.link.market,
                       marketplace: rec.link.market,
-                      relevance_score: 95,
-                      destination_domain: rec.link.domain,
+                        destination_domain: rec.link.domain,
                       link_url: rec.link.url,
                       placement,
                     })

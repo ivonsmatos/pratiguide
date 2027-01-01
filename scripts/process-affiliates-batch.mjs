@@ -17,6 +17,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DEFAULT_AFFILIATE_CATALOG } from '../src/lib/affiliateCatalog.ts'
+import { CATEGORY_FALLBACK_SEARCHES } from '../src/lib/affiliates.ts'
 import { analyzeArticleForAffiliates } from '../src/lib/affiliateRelevanceEngine.ts'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -61,7 +62,10 @@ const BUILTIN_CORPUS_SAMPLE = [
   { id: '15', slug: 'como-elegir-coordinador-zigbee-para-home-assistant-local', title: 'Cómo elegir coordinador Zigbee USB para Home Assistant local', categorySlug: 'automacao-residencial-local-sem-nuvem', locale: 'es' },
 ]
 
-export function runAffiliateBatchSimulation({ articles = BUILTIN_CORPUS_SAMPLE, sample = 0 } = {}) {
+export function runAffiliateBatchSimulation({ articles = BUILTIN_CORPUS_SAMPLE, sample = 0, enableFallback = false } = {}) {
+  const fallback = enableFallback
+    ? { enabled: true, searches: CATEGORY_FALLBACK_SEARCHES }
+    : undefined
   const batchId = `batch-${new Date().toISOString().replace(/[:.]/g, '-')}`
   const subset = sample > 0 ? articles.slice(0, sample) : articles
   const dedupeKeys = new Set()
@@ -88,6 +92,7 @@ export function runAffiliateBatchSimulation({ articles = BUILTIN_CORPUS_SAMPLE, 
     const result = analyzeArticleForAffiliates({
       article,
       catalog: DEFAULT_AFFILIATE_CATALOG,
+      fallback,
     })
 
     const uniqueAuto = []
@@ -257,7 +262,7 @@ async function runAgainstPostgres(args) {
       locale: r.primary_locale,
     }))
 
-    const report = runAffiliateBatchSimulation({ articles, sample: args.sample })
+    const report = runAffiliateBatchSimulation({ articles, sample: args.sample, enableFallback: true })
     const localizedCounts = Object.fromEntries(localeBreakdown.rows.map((r) => [r.locale, r.total]))
 
     if (!args.dryRun) {

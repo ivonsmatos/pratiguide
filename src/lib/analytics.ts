@@ -185,7 +185,7 @@ export function trackAffiliateClick(payload: AffiliateClickPayload): boolean {
     locale: payload.locale ?? payload.language,
     market: payload.market,
     marketplace: payload.marketplace ?? payload.market,
-    relevance_score: typeof payload.relevance_score === 'number' ? payload.relevance_score : 100,
+    relevance_score: typeof payload.relevance_score === 'number' ? payload.relevance_score : 0,
     destination_domain: derivedDomain ?? '',
     link_url: payload.link_url,
     placement: payload.placement,
@@ -230,8 +230,96 @@ export function trackAffiliateClick(payload: AffiliateClickPayload): boolean {
   return true
 }
 
+export type AffiliateSingleImpressionPayload = {
+  affiliate_partner: AffiliatePartner
+  affiliate_provider?: AffiliatePartner
+  affiliate_tag: string
+  recommendation_id: string
+  recommendation_type: AffiliateRecommendationType
+  product_id: string
+  product_name?: string
+  product_category?: string
+  content_id?: string
+  content_type?: 'article' | 'tool'
+  content_slug?: string
+  tool_id: string
+  language: 'pt' | 'en' | 'es'
+  locale?: 'pt' | 'en' | 'es'
+  market: AffiliateMarket
+  marketplace?: AffiliateMarket
+  relevance_score?: number
+  destination_domain?: string
+  link_url: string
+  placement: string
+}
+
+const impressedKeys = new Set<string>()
+
+/**
+ * Dispatches ONE `affiliate_impression` per individual recommendation when it becomes
+ * visible, enabling accurate per-recommendation CTR (clicks share the same recommendation_id).
+ * Deduplicates by recommendation_id + placement + market so a card is counted at most once.
+ * Builds a self-contained payload so no parameter (including link_url) leaks between events.
+ */
+export function trackAffiliateImpressionSingle(payload: AffiliateSingleImpressionPayload): boolean {
+  if (typeof window === 'undefined') return false
+  if (!isAnalyticsConsentGranted()) return false
+
+  const dedupeKey = `${payload.recommendation_id}|${payload.placement}|${payload.market}`
+  if (impressedKeys.has(dedupeKey)) return false
+  impressedKeys.add(dedupeKey)
+
+  let derivedDomain = payload.destination_domain
+  if (!derivedDomain && payload.link_url) {
+    try {
+      derivedDomain = new URL(payload.link_url).hostname.toLowerCase()
+    } catch {
+      derivedDomain = ''
+    }
+  }
+
+  const eventPayload = {
+    event: 'affiliate_impression',
+    affiliate_partner: payload.affiliate_partner,
+    affiliate_provider: payload.affiliate_provider ?? payload.affiliate_partner,
+    affiliate_tag: payload.affiliate_tag,
+    recommendation_id: payload.recommendation_id,
+    recommendation_type: payload.recommendation_type,
+    product_id: payload.product_id,
+    product_name: payload.product_name ?? payload.product_id,
+    product_category: payload.product_category ?? '',
+    content_id: payload.content_id ?? payload.tool_id,
+    content_type: payload.content_type ?? (payload.tool_id ? 'tool' : 'article'),
+    content_slug: payload.content_slug ?? payload.content_id ?? payload.tool_id,
+    tool_id: payload.tool_id,
+    language: payload.language,
+    locale: payload.locale ?? payload.language,
+    market: payload.market,
+    marketplace: payload.marketplace ?? payload.market,
+    relevance_score: typeof payload.relevance_score === 'number' ? payload.relevance_score : 0,
+    destination_domain: derivedDomain ?? '',
+    link_url: payload.link_url,
+    placement: payload.placement,
+  }
+
+  try {
+    window.dataLayer = window.dataLayer || []
+    window.dataLayer.push(eventPayload)
+  } catch {
+    // Never affect rendering
+  }
+
+  return true
+}
+
+/** Test helper to reset impression dedupe state between isolated runs. */
+export function __resetAffiliateImpressionDedupeForTests(): void {
+  impressedKeys.clear()
+}
+
 /**
  * Dispatches `affiliate_impression` when a recommendation block becomes visible.
+ * Retained for backward compatibility (block-level). Prefer trackAffiliateImpressionSingle.
  */
 export function trackAffiliateImpression(payload: AffiliateImpressionPayload): boolean {
   if (typeof window === 'undefined') return false

@@ -1,5 +1,22 @@
-import type { AffiliateProduct, AffiliateRecommendationType } from './affiliates'
+import type { AffiliateProduct, AffiliateRecommendationType, CategoryFallbackSearch } from './affiliates'
 import type { Locale } from './site'
+
+/**
+ * Optional category fallback. When enabled, any article that would otherwise receive no
+ * recommendation gets exactly one contextual `search` recommendation for its category.
+ * Disabled by default so existing behavior (and tests) are unchanged.
+ */
+export type FallbackOptions = {
+  enabled: boolean
+  searches: Record<string, CategoryFallbackSearch>
+}
+
+const HIGH_AFFINITY_FALLBACK_CATEGORIES = new Set([
+  'homelab-self-hosting-nas',
+  'automacao-residencial-local-sem-nuvem',
+  'seguranca-digital-pratica',
+  'energia-em-casa',
+])
 
 export type RelevanceDecision = 'auto_published' | 'pending_review' | 'discarded'
 
@@ -89,6 +106,7 @@ export function analyzeArticleForAffiliates(params: {
   article: ArticleAnalysisInput
   catalog: AffiliateProduct[]
   thresholds?: Partial<RelevanceThresholds>
+  fallback?: FallbackOptions
 }): ArticleCommercialAnalysis {
   const { article, catalog } = params
   const thresholds: RelevanceThresholds = {
@@ -227,6 +245,28 @@ export function analyzeArticleForAffiliates(params: {
     )
   }
 
+  // Level 2/4 category fallback: only when enabled and nothing else matched.
+  // Guarantees every article can have one safe contextual search recommendation.
+  const fallbackOpts = params.fallback
+  if (
+    fallbackOpts?.enabled &&
+    autoPublished.length === 0 &&
+    pendingReview.length === 0 &&
+    article.categorySlug &&
+    fallbackOpts.searches[article.categorySlug]
+  ) {
+    const fb = fallbackOpts.searches[article.categorySlug]
+    autoPublished.push({
+      productId: `fallback-${fb.categorySlug}`,
+      recommendationType: 'search',
+      score: computeFallbackScore(fb.categorySlug, searchIntent),
+      decision: 'auto_published',
+      placement: 'suggested-searches',
+      matchedSignals: [`category_fallback:${fb.categorySlug}`],
+      requiresLinkValidation: false,
+    })
+  }
+
   return {
     articleId: article.id,
     slug: article.slug,
@@ -240,4 +280,23 @@ export function analyzeArticleForAffiliates(params: {
     pendingReview,
     pendingProposals,
   }
+}
+
+/**
+ * Honest relevance score for a category fallback (never inflated to cross the
+ * auto-publish threshold): base category-commercial strength + search-intent adjustment,
+ * clamped to 84 so it never masquerades as a high-confidence product match.
+ */
+function computeFallbackScore(
+  categorySlug: string,
+  searchIntent: ArticleCommercialAnalysis['searchIntent'],
+): number {
+  const base = LOW_COMMERCIAL_CATEGORIES.has(categorySlug)
+    ? 60
+    : HIGH_AFFINITY_FALLBACK_CATEGORIES.has(categorySlug)
+      ? 72
+      : 68
+  const intentAdj =
+    searchIntent === 'transactional_setup' ? 8 : searchIntent === 'how_to_practical' ? 4 : 0
+  return Math.max(0, Math.min(84, base + intentAdj))
 }

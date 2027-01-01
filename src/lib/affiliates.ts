@@ -542,6 +542,180 @@ export function getContextualAffiliateRecommendations(params: {
   return resolved
 }
 
+/**
+ * Level 2/4 fallback: contextual Amazon SEARCH link per editorial category.
+ *
+ * Compliance: these are Amazon search-result links (/s?k=<term>&tag=<tag>), which the
+ * Associates program allows. We never invent ASINs, prices, ratings, or availability.
+ * Terms are localized and topically related; nothing dangerous, medical, or off-topic.
+ */
+export type CategoryFallbackSearch = {
+  categorySlug: string
+  searchTerm: Record<Locale, string>
+  productCategory: AffiliateProductCategory
+  priority: number
+}
+
+export const CATEGORY_FALLBACK_SEARCHES: Readonly<Record<string, CategoryFallbackSearch>> = {
+  'reparo-domestico-manutencao-da-casa': {
+    categorySlug: 'reparo-domestico-manutencao-da-casa',
+    searchTerm: { pt: 'kit ferramentas manutenção casa', en: 'home repair tool kit', es: 'kit herramientas reparación hogar' },
+    productCategory: 'hardware_general',
+    priority: 50,
+  },
+  'seguranca-digital-pratica': {
+    categorySlug: 'seguranca-digital-pratica',
+    searchTerm: { pt: 'chave de segurança FIDO2', en: 'FIDO2 security key', es: 'llave de seguridad FIDO2' },
+    productCategory: 'security_key',
+    priority: 50,
+  },
+  'genealogia-historia-da-familia': {
+    categorySlug: 'genealogia-historia-da-familia',
+    searchTerm: { pt: 'álbum de fotos arquivo', en: 'photo album archival', es: 'álbum de fotos archivo' },
+    productCategory: 'hardware_general',
+    priority: 50,
+  },
+  'automacao-residencial-local-sem-nuvem': {
+    categorySlug: 'automacao-residencial-local-sem-nuvem',
+    searchTerm: { pt: 'sensor zigbee casa inteligente', en: 'zigbee smart home sensor', es: 'sensor zigbee casa inteligente' },
+    productCategory: 'smart_home',
+    priority: 50,
+  },
+  'homelab-self-hosting-nas': {
+    categorySlug: 'homelab-self-hosting-nas',
+    searchTerm: { pt: 'servidor NAS armazenamento', en: 'NAS home server storage', es: 'servidor NAS almacenamiento' },
+    productCategory: 'nas_enclosure',
+    priority: 50,
+  },
+  'meliponicultura-abelhas-sem-ferrao': {
+    categorySlug: 'meliponicultura-abelhas-sem-ferrao',
+    searchTerm: { pt: 'equipamento apicultura', en: 'beekeeping equipment', es: 'equipo apicultura' },
+    productCategory: 'hardware_general',
+    priority: 50,
+  },
+  'energia-em-casa': {
+    categorySlug: 'energia-em-casa',
+    searchTerm: { pt: 'medidor de consumo de energia', en: 'plug-in energy monitor', es: 'medidor de consumo eléctrico' },
+    productCategory: 'power_energy',
+    priority: 50,
+  },
+  'mobilidade-eletrica': {
+    categorySlug: 'mobilidade-eletrica',
+    searchTerm: { pt: 'carregador bicicleta elétrica', en: 'electric bike charger', es: 'cargador bicicleta eléctrica' },
+    productCategory: 'power_energy',
+    priority: 50,
+  },
+  'organizacao-da-vida-adulta': {
+    categorySlug: 'organizacao-da-vida-adulta',
+    searchTerm: { pt: 'organizador de documentos arquivo', en: 'document organizer file box', es: 'organizador de documentos archivo' },
+    productCategory: 'hardware_general',
+    priority: 50,
+  },
+  'pets-pratico': {
+    categorySlug: 'pets-pratico',
+    searchTerm: { pt: 'comedouro automático pet', en: 'automatic pet feeder', es: 'comedero automático mascotas' },
+    productCategory: 'hardware_general',
+    priority: 50,
+  },
+  'ia-pratica': {
+    categorySlug: 'ia-pratica',
+    searchTerm: { pt: 'webcam microfone home office', en: 'webcam microphone home office', es: 'webcam micrófono home office' },
+    productCategory: 'dev_accessories',
+    priority: 50,
+  },
+  'bicicleta-e-ar-livre': {
+    categorySlug: 'bicicleta-e-ar-livre',
+    searchTerm: { pt: 'kit manutenção bicicleta', en: 'bike maintenance kit', es: 'kit mantenimiento bicicleta' },
+    productCategory: 'hardware_general',
+    priority: 50,
+  },
+  'foto-e-video-com-celular': {
+    categorySlug: 'foto-e-video-com-celular',
+    searchTerm: { pt: 'tripé estabilizador celular', en: 'phone tripod gimbal', es: 'trípode estabilizador móvil' },
+    productCategory: 'dev_accessories',
+    priority: 50,
+  },
+  'horta-produtiva': {
+    categorySlug: 'horta-produtiva',
+    searchTerm: { pt: 'kit jardinagem horta vaso', en: 'gardening kit planter', es: 'kit jardinería huerto maceta' },
+    productCategory: 'hardware_general',
+    priority: 50,
+  },
+  'audio-em-casa-e-vinil': {
+    categorySlug: 'audio-em-casa-e-vinil',
+    searchTerm: { pt: 'toca-discos vinil', en: 'vinyl record player turntable', es: 'tocadiscos vinilo' },
+    productCategory: 'dev_accessories',
+    priority: 50,
+  },
+  'impressao-3d': {
+    categorySlug: 'impressao-3d',
+    searchTerm: { pt: 'filamento impressora 3D PLA', en: '3D printer filament PLA', es: 'filamento impresora 3D PLA' },
+    productCategory: 'hardware_general',
+    priority: 50,
+  },
+  'marcenaria': {
+    categorySlug: 'marcenaria',
+    searchTerm: { pt: 'grampo sargento marcenaria', en: 'woodworking clamp set', es: 'sargento carpintería' },
+    productCategory: 'hardware_general',
+    priority: 50,
+  },
+}
+
+/**
+ * Builds an official Amazon search URL on an allowlisted domain (tag is injected later
+ * by buildAffiliateLink). Safe by construction: always an ALLOWED_AMAZON_DOMAINS host.
+ */
+export function buildFallbackSearchUrl(term: string, market: AffiliateMarket): string {
+  const domain = ALLOWED_AMAZON_DOMAINS[market]
+  const u = new URL(`https://${domain}/s`)
+  u.searchParams.set('k', term)
+  return u.toString()
+}
+
+/**
+ * Materializes a category fallback as a synthetic `search` AffiliateProduct so it flows
+ * through the exact same buildAffiliateLink validation path (allowlist + tag injection).
+ * Marked validated + availabilityConfirmed because a tagged search link does not depend
+ * on any single ASIN's stock; this is the condition Amazon permits for search links.
+ */
+export function fallbackToAffiliateProduct(fb: CategoryFallbackSearch): AffiliateProduct {
+  const now = new Date().toISOString()
+  return {
+    id: `fallback-${fb.categorySlug}`,
+    recommendationType: 'search',
+    searchTerm: fb.searchTerm,
+    name: {
+      pt: `Opções na Amazon para ${fb.searchTerm.pt}`,
+      en: `Amazon options for ${fb.searchTerm.en}`,
+      es: `Opciones en Amazon para ${fb.searchTerm.es}`,
+    },
+    category: fb.productCategory,
+    description: {
+      pt: 'Sugestão de pesquisa contextual relacionada ao tema deste conteúdo.',
+      en: 'Contextual search suggestion related to the topic of this content.',
+      es: 'Sugerencia de búsqueda contextual relacionada con el tema de este contenido.',
+    },
+    technicalJustification: {
+      pt: 'Pesquisa relacionada ao assunto do guia; resultados reais da Amazon.',
+      en: 'Search related to the guide topic; real Amazon results.',
+      es: 'Búsqueda relacionada con el tema de la guía; resultados reales de Amazon.',
+    },
+    markets: ['BR', 'US'],
+    officialUrls: {
+      BR: buildFallbackSearchUrl(fb.searchTerm.pt, 'BR'),
+      US: buildFallbackSearchUrl(fb.searchTerm.en, 'US'),
+    },
+    linkSource: 'official_catalog',
+    validationStatus: 'validated',
+    availabilityConfirmed: true,
+    relatedCategories: [fb.categorySlug],
+    keywords: Object.values(fb.searchTerm),
+    active: true,
+    priority: fb.priority,
+    updatedAt: now,
+  }
+}
+
 export function getContextualSectionTitle(params: {
   locale: Locale
   categorySlug?: string
