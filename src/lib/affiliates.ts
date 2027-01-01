@@ -71,6 +71,8 @@ export const OFFICIAL_LINK_ALLOWLIST: Readonly<Record<'aliexpress' | 'mercadoliv
 export type AffiliateProduct = {
   id: string
   provider?: AffiliateOfferProvider
+  /** Optional explicit key (GTIN/EAN or pg:<slug>) grouping offers of the SAME physical product across marketplaces. */
+  productKey?: string
   recommendationType: AffiliateRecommendationType
   searchTerm?: Partial<Record<Locale, string>>
   asinByMarket?: Partial<Record<AffiliateMarket, string>>
@@ -148,6 +150,64 @@ export type ResolvedAffiliateRecommendation = {
   technicalJustification: string
   ctaLabel: string
   recommendationType: AffiliateRecommendationType
+  /** Stable unique offer id: `${provider}:${product.id}:${market}`. */
+  offerId: string
+}
+
+/** A product that may have multiple marketplace offers grouped by productKey. */
+export type AffiliateRecommendationGroup = {
+  groupId: string
+  primary: ResolvedAffiliateRecommendation
+  offers: ResolvedAffiliateRecommendation[]
+}
+
+/** Derives a stable, unique offer id without persisting a column. */
+export function buildOfferId(
+  product: Pick<AffiliateProduct, 'id' | 'provider'>,
+  market: AffiliateMarket,
+): string {
+  return `${product.provider ?? 'amazon'}:${product.id}:${market}`
+}
+
+/** Per-marketplace CTA label (by provider, not by type). */
+export const PROVIDER_CTA_LABELS: Record<AffiliateOfferProvider, Record<Locale, string>> = {
+  amazon: { pt: 'Ver na Amazon', en: 'View on Amazon', es: 'Ver en Amazon' },
+  aliexpress: { pt: 'Ver na AliExpress', en: 'View on AliExpress', es: 'Ver en AliExpress' },
+  mercadolivre: { pt: 'Ver no Mercado Livre', en: 'View on Mercado Livre', es: 'Ver en Mercado Livre' },
+}
+
+const PROVIDER_ORDER: AffiliateOfferProvider[] = ['amazon', 'mercadolivre', 'aliexpress']
+
+/**
+ * Groups resolved recommendations by productKey. Offers sharing a non-empty productKey
+ * become one group (one card, multiple marketplace CTAs). Offers without a productKey
+ * stay as single-offer groups — identical to prior behavior (the common case).
+ */
+export function groupRecommendationsByProduct(
+  recs: ResolvedAffiliateRecommendation[],
+): AffiliateRecommendationGroup[] {
+  const groups = new Map<string, ResolvedAffiliateRecommendation[]>()
+  const order: string[] = []
+  for (const rec of recs) {
+    const key = rec.product.productKey?.trim() || rec.product.id
+    if (!groups.has(key)) {
+      groups.set(key, [])
+      order.push(key)
+    }
+    const bucket = groups.get(key)!
+    // At most one offer per provider within a group (keep lowest priority = first seen after sort)
+    const prov = rec.product.provider ?? 'amazon'
+    if (bucket.some((r) => (r.product.provider ?? 'amazon') === prov)) continue
+    bucket.push(rec)
+  }
+  return order.map((key) => {
+    const offers = groups.get(key)!.slice().sort((a, b) => {
+      const pa = PROVIDER_ORDER.indexOf(a.product.provider ?? 'amazon')
+      const pb = PROVIDER_ORDER.indexOf(b.product.provider ?? 'amazon')
+      return (pa < 0 ? 99 : pa) - (pb < 0 ? 99 : pb)
+    })
+    return { groupId: key, primary: offers[0], offers }
+  })
 }
 
 /**
@@ -596,6 +656,7 @@ export function getContextualAffiliateRecommendations(params: {
         product.technicalJustification[locale] || product.technicalJustification.pt,
       ctaLabel: AFFILIATE_CTA_BY_TYPE[product.recommendationType][locale],
       recommendationType: product.recommendationType,
+      offerId: buildOfferId(product, market),
     })
     if (resolved.length >= maxItems) break
   }

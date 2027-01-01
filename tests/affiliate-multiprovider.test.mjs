@@ -122,3 +122,60 @@ test('Disabled future provider (shopee) never builds a link', () => {
   const res = shopee.buildLink({ product: officialLinkProduct(), market: 'BR', tags: TAGS })
   assert.equal(res.valid, false)
 })
+
+test('offer_id: buildOfferId is stable and unique per provider+product+market', async () => {
+  const { buildOfferId } = await import('../src/lib/affiliates.ts')
+  assert.equal(buildOfferId({ id: 'p1', provider: 'amazon' }, 'BR'), 'amazon:p1:BR')
+  assert.equal(buildOfferId({ id: 'p1', provider: 'aliexpress' }, 'BR'), 'aliexpress:p1:BR')
+  assert.equal(buildOfferId({ id: 'p1' }, 'US'), 'amazon:p1:US') // default amazon
+})
+
+test('grouping: offers with the same productKey become one group with multiple marketplace offers', async () => {
+  const { groupRecommendationsByProduct } = await import('../src/lib/affiliates.ts')
+  const mk = (provider, id) => ({
+    product: { id, provider, productKey: 'gtin:123', recommendationType: 'product', name: { pt: '', en: '', es: '' } },
+    link: { valid: true, url: `https://x/${id}`, associateTag: '', market: 'BR', domain: 'x', partner: 'amazon', recommendationType: 'product' },
+    title: '', description: '', technicalJustification: '', ctaLabel: '', recommendationType: 'product', offerId: `${provider}:${id}:BR`,
+  })
+  const groups = groupRecommendationsByProduct([mk('aliexpress', 'a'), mk('amazon', 'b'), mk('mercadolivre', 'c')])
+  assert.equal(groups.length, 1)
+  assert.equal(groups[0].offers.length, 3)
+  // provider order: amazon, mercadolivre, aliexpress
+  assert.deepEqual(groups[0].offers.map((o) => o.product.provider), ['amazon', 'mercadolivre', 'aliexpress'])
+})
+
+test('grouping: offers without productKey stay as individual single-offer groups (common case)', async () => {
+  const { groupRecommendationsByProduct } = await import('../src/lib/affiliates.ts')
+  const mk = (id) => ({
+    product: { id, provider: 'amazon', recommendationType: 'search', name: { pt: '', en: '', es: '' } },
+    link: { valid: true, url: `https://x/${id}`, associateTag: '', market: 'BR', domain: 'x', partner: 'amazon', recommendationType: 'search' },
+    title: '', description: '', technicalJustification: '', ctaLabel: '', recommendationType: 'search', offerId: `amazon:${id}:BR`,
+  })
+  const groups = groupRecommendationsByProduct([mk('a'), mk('b')])
+  assert.equal(groups.length, 2)
+  assert.ok(groups.every((g) => g.offers.length === 1))
+})
+
+test('offer_id: click and impression events include offer_id without leaking between events', async () => {
+  const { trackAffiliateClick, __resetAffiliateClickDedupeForTests } = await import('../src/lib/analytics.ts')
+  __resetAffiliateClickDedupeForTests()
+  const prev = globalThis.window
+  globalThis.window = { dataLayer: [], __pgAnalyticsConsent: true }
+  try {
+    const base = {
+      affiliate_partner: 'amazon', affiliate_tag: 'pratiguidebr-20', recommendation_id: 'p1',
+      recommendation_type: 'product', product_id: 'p1', product_category: 'networking',
+      content_id: 'c', content_type: 'article', tool_id: '', language: 'pt', market: 'BR',
+      link_url: 'https://meli.la/1btMqNH', placement: 'article_contextual',
+    }
+    assert.equal(trackAffiliateClick({ ...base, offer_id: 'mercadolivre:p1:BR', product_key: 'gtin:123' }), true)
+    assert.equal(trackAffiliateClick({ ...base, offer_id: 'amazon:p2:BR', product_id: 'p2', link_url: 'https://www.amazon.com.br/dp/X?tag=pratiguidebr-20' }), true)
+    assert.equal(globalThis.window.dataLayer.length, 2)
+    assert.equal(globalThis.window.dataLayer[0].offer_id, 'mercadolivre:p1:BR')
+    assert.equal(globalThis.window.dataLayer[0].product_key, 'gtin:123')
+    assert.equal(globalThis.window.dataLayer[1].offer_id, 'amazon:p2:BR')
+    assert.equal(globalThis.window.dataLayer[1].product_key, '') // not leaked from event 0
+  } finally {
+    globalThis.window = prev
+  }
+})

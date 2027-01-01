@@ -331,6 +331,16 @@ export const AffiliateProducts: CollectionConfig = {
       ],
     },
     {
+      name: 'productKey',
+      label: 'Chave de produto (para agrupar ofertas do mesmo produto)',
+      type: 'text',
+      index: true,
+      admin: {
+        description:
+          'Opcional. Use GTIN/EAN (ex.: gtin:7891234567890) ou uma chave manual (ex.: pg:roteador-wifi6-ax1500). Ofertas com a MESMA chave aparecem juntas como "Ver na Amazon / Mercado Livre / AliExpress" para o mesmo produto. Deixe vazio para oferta individual.',
+      },
+    },
+    {
       name: 'criteria',
       label: 'Critérios técnicos de recomendação (JSON)',
       type: 'json',

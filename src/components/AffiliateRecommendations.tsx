@@ -199,6 +199,8 @@ export function AffiliateRecommendations({
         destination_domain: rec.link.domain,
         link_url: rec.link.url,
         placement,
+        offer_id: rec.offerId,
+        product_key: rec.product.productKey,
       })
     }
 
@@ -343,6 +345,8 @@ export function AffiliateRecommendations({
                     destination_domain: rec.link.domain,
                     link_url: rec.link.url,
                     placement,
+                    offer_id: rec.offerId,
+                    product_key: rec.product.productKey,
                   })
                 }}
               >

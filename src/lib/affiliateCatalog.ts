@@ -727,6 +727,7 @@ export async function loadAffiliateCatalog(payload?: Payload): Promise<Affiliate
       return {
         id,
         provider,
+        productKey: typeof doc.productKey === 'string' && doc.productKey.trim() ? doc.productKey.trim() : undefined,
         recommendationType:
           (doc.recommendationType as AffiliateRecommendationType) || 'search',
         searchTerm: doc.searchTerm ? normalizeLocalizedField(doc.searchTerm, '') : undefined,

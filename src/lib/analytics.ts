@@ -23,6 +23,8 @@ export type AffiliateClickPayload = {
   affiliate_partner: AffiliatePartner
   affiliate_provider?: AffiliatePartner
   affiliate_tag: string
+  offer_id?: string
+  product_key?: string
   recommendation_id: string
   recommendation_type: AffiliateRecommendationType
   product_id: string
@@ -150,7 +152,7 @@ export function trackAffiliateClick(payload: AffiliateClickPayload): boolean {
   if (typeof window === 'undefined') return false
   if (!isAnalyticsConsentGranted()) return false
 
-  const dedupeKey = `${payload.product_id}|${payload.placement}|${payload.market}`
+  const dedupeKey = `${payload.offer_id || payload.product_id}|${payload.placement}`
   const now = Date.now()
   const prev = lastClickTimestamp.get(dedupeKey)
   if (prev && now - prev < CLICK_DEDUPE_WINDOW_MS) {
@@ -172,6 +174,8 @@ export function trackAffiliateClick(payload: AffiliateClickPayload): boolean {
     affiliate_partner: payload.affiliate_partner,
     affiliate_provider: payload.affiliate_provider ?? payload.affiliate_partner,
     affiliate_tag: payload.affiliate_tag,
+    offer_id: payload.offer_id ?? '',
+    product_key: payload.product_key ?? '',
     recommendation_id: payload.recommendation_id,
     recommendation_type: payload.recommendation_type,
     product_id: payload.product_id,
@@ -234,6 +238,8 @@ export type AffiliateSingleImpressionPayload = {
   affiliate_partner: AffiliatePartner
   affiliate_provider?: AffiliatePartner
   affiliate_tag: string
+  offer_id?: string
+  product_key?: string
   recommendation_id: string
   recommendation_type: AffiliateRecommendationType
   product_id: string
@@ -265,7 +271,7 @@ export function trackAffiliateImpressionSingle(payload: AffiliateSingleImpressio
   if (typeof window === 'undefined') return false
   if (!isAnalyticsConsentGranted()) return false
 
-  const dedupeKey = `${payload.recommendation_id}|${payload.placement}|${payload.market}`
+  const dedupeKey = `${payload.offer_id || payload.recommendation_id}|${payload.placement}`
   if (impressedKeys.has(dedupeKey)) return false
   impressedKeys.add(dedupeKey)
 
@@ -283,6 +289,8 @@ export function trackAffiliateImpressionSingle(payload: AffiliateSingleImpressio
     affiliate_partner: payload.affiliate_partner,
     affiliate_provider: payload.affiliate_provider ?? payload.affiliate_partner,
     affiliate_tag: payload.affiliate_tag,
+    offer_id: payload.offer_id ?? '',
+    product_key: payload.product_key ?? '',
     recommendation_id: payload.recommendation_id,
     recommendation_type: payload.recommendation_type,
     product_id: payload.product_id,
