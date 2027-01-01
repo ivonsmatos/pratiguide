@@ -142,6 +142,21 @@ test('REGRESSION #7: empty or invalid commercial body is rejected even on HTTP 2
   assert.equal(isValidCommercialResponse({ unexpected: 1 }), false)
 })
 
+test('PARITY: signOAuthRequest reproduces the official doc-120692 HMAC-SHA256 algorithm (known-answer vector)', async () => {
+  const { signOAuthRequest } = await import('../src/lib/aliexpressApi.ts')
+  // Algorithm (Alibaba doc article 120692): base = apiName + sorted(key+value...),
+  // HMAC-SHA256 with App Secret, uppercase hex. Fictitious credentials.
+  const params = {
+    app_key: '570616',
+    method: 'aliexpress.affiliate.category.get',
+    sign_method: 'sha256',
+    timestamp: '1700000000000',
+  }
+  // Known-answer vector computed from the official algorithm (apiName = method for /sync).
+  const KNOWN = 'BC950FFF5A66535B80D444F59BFBD4E6F70376A16997F3BC2B5D430DCBA0F352'
+  assert.equal(signOAuthRequest('aliexpress.affiliate.category.get', params, 'TESTSECRET123456'), KNOWN)
+})
+
 test('REGRESSION #4: OAuth signature uses sha256 and differs from the md5 /sync scheme', async () => {
   const { signOAuthRequest, signRequest } = await import('../src/lib/aliexpressApi.ts')
   const p = { app_key: '570616', sign_method: 'sha256', timestamp: '1700000000000', code: 'abc' }
