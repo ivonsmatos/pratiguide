@@ -516,7 +516,7 @@ export const DEFAULT_AFFILIATE_CATALOG: AffiliateProduct[] = [
     validatedAt: '2027-01-01',
     availabilityConfirmed: true,
     relatedTools: ['homelab-power'],
-    relatedCategories: ['homelab-self-hosting-nas', 'energia-economia-domestica'],
+    relatedCategories: ['homelab-self-hosting-nas', 'energia-em-casa'],
     keywords: ['consumo', 'wattimetro', 'kwh', 'energia', 'tomada', 'potencia'],
     active: true,
     priority: 35,

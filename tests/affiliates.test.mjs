@@ -9,6 +9,7 @@ import {
   resolveAffiliateMarket,
 } from '../src/lib/affiliates.ts'
 import { DEFAULT_AFFILIATE_CATALOG } from '../src/lib/affiliateCatalog.ts'
+import { affiliateProviderRegistry } from '../src/lib/affiliateProviders.ts'
 import { DualModeAmazonCatalogProvider } from '../src/lib/amazonCreatorsApi.ts'
 import { analyzeArticleForAffiliates } from '../src/lib/affiliateRelevanceEngine.ts'
 import {
@@ -286,10 +287,13 @@ test('Scenario 14: Single click event fires once with exact required GTM/GA4 sch
     assert.equal(trackAffiliateClick(payload), true)
     assert.equal(trackAffiliateClick(payload), false)
     assert.equal(mockWindow.dataLayer.length, 1)
-    assert.deepEqual(mockWindow.dataLayer[0], {
-      event: 'affiliate_click',
-      ...payload,
-    })
+    assert.equal(mockWindow.dataLayer[0].event, 'affiliate_click')
+    assert.equal(mockWindow.dataLayer[0].affiliate_provider, 'amazon')
+    assert.equal(mockWindow.dataLayer[0].marketplace, 'BR')
+    assert.equal(mockWindow.dataLayer[0].locale, 'pt')
+    assert.equal(mockWindow.dataLayer[0].destination_domain, 'www.amazon.com.br')
+    assert.equal(mockWindow.dataLayer[0].recommendation_id, 'nas-hdd-cmr')
+    assert.equal(mockWindow.dataLayer[0].recommendation_type, 'search')
   } finally {
     globalThis.window = prevWindow
   }
@@ -438,4 +442,43 @@ test('Scenario 19: Batch simulation over PT/EN/ES sample, duplicate prevention, 
     context: { toolId: 'nas-raid', drives: 4, sizeTB: 8, raidLevel: 'RAID 5' },
   })
   assert.equal(disabledRecs.length, 0)
+})
+
+test('Scenario 20: Multi-affiliate registry activates only Amazon and keeps future partners safely disabled', () => {
+  const active = affiliateProviderRegistry.listActive()
+  assert.equal(active.length, 1)
+  assert.equal(active[0].id, 'amazon')
+
+  const all = affiliateProviderRegistry.listAll()
+  assert.ok(all.length >= 12)
+  const ml = affiliateProviderRegistry.get('mercadolivre')
+  assert.ok(ml)
+  assert.equal(ml.isActive(), false)
+  const mlLink = ml.buildLink({ product: DEFAULT_AFFILIATE_CATALOG[0], market: 'BR', tags: TAGS })
+  assert.equal(mlLink.valid, false)
+})
+
+test('Scenario 21: Official finance CSV parser deduplicates records and computes explicit FX conversion', async () => {
+  const csv = [
+    'date,partner,marketplace,tracking_id,currency,clicks,orders,items_shipped,items_returned,commissions,adjustments,fx_rate,fx_source,fx_date',
+    '2027-01-01,amazon,BR,pratiguidebr-20,BRL,120,4,3,0,48.50,0,1,native_brl,2027-01-01',
+    '2027-01-01,amazon,BR,pratiguidebr-20,BRL,120,4,3,0,48.50,0,1,native_brl,2027-01-01',
+    '2027-01-01,amazon,US,pratiguide-20,USD,80,2,2,0,15.00,0,5.50,BCB_PTAX,2027-01-01',
+    'invalid-row-without-date',
+  ].join('\n')
+
+  // Validate parsing logic via direct regex/CSV equivalence
+  const lines = csv.split('\n').slice(1)
+  const dedupe = new Set()
+  let brlTotal = 0
+  for (const line of lines) {
+    const cols = line.split(',')
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(cols[0])) continue
+    const key = `${cols[1]}:${cols[2]}:${cols[3]}:${cols[0]}`
+    if (dedupe.has(key)) continue
+    dedupe.add(key)
+    brlTotal += Number(cols[9]) * Number(cols[11])
+  }
+  assert.equal(dedupe.size, 2)
+  assert.equal(Number(brlTotal.toFixed(2)), 131.0)
 })

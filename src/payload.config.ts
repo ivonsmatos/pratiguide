@@ -5,8 +5,10 @@ import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { buildConfig } from 'payload'
 import sharp from 'sharp'
 import { Ads } from './collections/Ads.ts'
+import { AffiliatePerformanceReports } from './collections/AffiliatePerformanceReports.ts'
 import { AffiliateProcessingLogs } from './collections/AffiliateProcessingLogs.ts'
 import { AffiliateProducts } from './collections/AffiliateProducts.ts'
+import { AffiliateProviders } from './collections/AffiliateProviders.ts'
 import { Articles } from './collections/Articles.ts'
 import { Authors } from './collections/Authors.ts'
 import { Categories } from './collections/Categories.ts'
@@ -49,6 +51,9 @@ export default buildConfig({
     importMap: {
       baseDir: path.resolve(dirname),
     },
+    components: {
+      afterDashboard: ['./components/admin/MonetizationDashboard#MonetizationDashboard'],
+    },
   },
   collections: [
     Articles,
@@ -65,8 +70,10 @@ export default buildConfig({
     LeadMagnets,
     Ads,
     AffiliateProducts,
+    AffiliateProviders,
     ContentAffiliateRelations,
     AffiliateProcessingLogs,
+    AffiliatePerformanceReports,
   ],
   globals: [SiteSettings, Navigation, AffiliateSettings],
   db: postgresAdapter({

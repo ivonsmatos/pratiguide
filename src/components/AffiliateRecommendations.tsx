@@ -182,14 +182,27 @@ export function AffiliateRecommendations({
     const fireImpression = () => {
       if (impressedKeyRef.current === impressionKey) return
       impressedKeyRef.current = impressionKey
-      const firstTag = recommendations[0]?.link.associateTag ?? ''
+      const firstRec = recommendations[0]
+      const firstTag = firstRec?.link.associateTag ?? ''
       trackAffiliateImpression({
         affiliate_partner: 'amazon',
+        affiliate_provider: 'amazon',
         affiliate_tag: firstTag,
+        recommendation_id: firstRec?.product.id ?? '',
+        recommendation_type: firstRec?.recommendationType ?? 'search',
         product_ids: recommendations.map((r) => r.product.id),
+        product_name: firstRec?.title ?? '',
+        product_category: firstRec?.product.category ?? '',
+        content_id: toolId ?? articleSlug ?? categorySlug ?? 'portal',
+        content_type: toolId ? 'tool' : 'article',
+        content_slug: articleSlug ?? toolId ?? categorySlug ?? 'portal',
         tool_id: toolId ?? '',
         language: locale,
+        locale,
         market: resolvedMarket.market,
+        marketplace: resolvedMarket.market,
+        relevance_score: 95,
+        destination_domain: firstRec?.link.domain ?? resolvedMarket.domain,
         placement,
       })
     }
@@ -303,16 +316,23 @@ export function AffiliateRecommendations({
                 onClick={() => {
                   trackAffiliateClick({
                     affiliate_partner: rec.link.partner,
+                    affiliate_provider: rec.link.partner,
                     affiliate_tag: rec.link.associateTag,
                     recommendation_id: rec.product.id,
                     recommendation_type: rec.recommendationType,
                     product_id: rec.product.id,
+                    product_name: rec.title,
                     product_category: rec.product.category,
                     content_id: contentId,
                     content_type: contentType,
+                    content_slug: articleSlug ?? toolId ?? categorySlug ?? contentId,
                     tool_id: toolId ?? '',
                     language: locale,
+                    locale,
                     market: rec.link.market,
+                    marketplace: rec.link.market,
+                    relevance_score: 95,
+                    destination_domain: rec.link.domain,
                     link_url: rec.link.url,
                     placement,
                   })
@@ -359,16 +379,23 @@ export function AffiliateRecommendations({
                   onClick={() => {
                     trackAffiliateClick({
                       affiliate_partner: rec.link.partner,
+                      affiliate_provider: rec.link.partner,
                       affiliate_tag: rec.link.associateTag,
                       recommendation_id: rec.product.id,
                       recommendation_type: rec.recommendationType,
                       product_id: rec.product.id,
+                      product_name: rec.title,
                       product_category: rec.product.category,
                       content_id: contentId,
                       content_type: contentType,
+                      content_slug: articleSlug ?? toolId ?? categorySlug ?? contentId,
                       tool_id: toolId ?? '',
                       language: locale,
+                      locale,
                       market: rec.link.market,
+                      marketplace: rec.link.market,
+                      relevance_score: 95,
+                      destination_domain: rec.link.domain,
                       link_url: rec.link.url,
                       placement,
                     })

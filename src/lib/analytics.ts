@@ -21,27 +21,46 @@ export type ToolEvent =
 
 export type AffiliateClickPayload = {
   affiliate_partner: AffiliatePartner
+  affiliate_provider?: AffiliatePartner
   affiliate_tag: string
   recommendation_id: string
   recommendation_type: AffiliateRecommendationType
   product_id: string
+  product_name?: string
   product_category: string
   content_id: string
   content_type: 'article' | 'tool'
+  content_slug?: string
   tool_id: string
   language: 'pt' | 'en' | 'es'
+  locale?: 'pt' | 'en' | 'es'
   market: AffiliateMarket
+  marketplace?: AffiliateMarket
+  relevance_score?: number
+  destination_domain?: string
   link_url: string
   placement: string
 }
 
 export type AffiliateImpressionPayload = {
   affiliate_partner: AffiliatePartner
+  affiliate_provider?: AffiliatePartner
   affiliate_tag: string
+  recommendation_id?: string
+  recommendation_type?: AffiliateRecommendationType
   product_ids: string[]
+  product_name?: string
+  product_category?: string
+  content_id?: string
+  content_type?: 'article' | 'tool'
+  content_slug?: string
   tool_id: string
   language: 'pt' | 'en' | 'es'
+  locale?: 'pt' | 'en' | 'es'
   market: AffiliateMarket
+  marketplace?: AffiliateMarket
+  relevance_score?: number
+  destination_domain?: string
   placement: string
 }
 
@@ -139,19 +158,35 @@ export function trackAffiliateClick(payload: AffiliateClickPayload): boolean {
   }
   lastClickTimestamp.set(dedupeKey, now)
 
+  let derivedDomain = payload.destination_domain
+  if (!derivedDomain && payload.link_url) {
+    try {
+      derivedDomain = new URL(payload.link_url).hostname.toLowerCase()
+    } catch {
+      derivedDomain = ''
+    }
+  }
+
   const eventPayload = {
     event: 'affiliate_click',
     affiliate_partner: payload.affiliate_partner,
+    affiliate_provider: payload.affiliate_provider ?? payload.affiliate_partner,
     affiliate_tag: payload.affiliate_tag,
     recommendation_id: payload.recommendation_id,
     recommendation_type: payload.recommendation_type,
     product_id: payload.product_id,
+    product_name: payload.product_name ?? payload.product_id,
     product_category: payload.product_category,
     content_id: payload.content_id,
     content_type: payload.content_type,
+    content_slug: payload.content_slug ?? payload.content_id,
     tool_id: payload.tool_id,
     language: payload.language,
+    locale: payload.locale ?? payload.language,
     market: payload.market,
+    marketplace: payload.marketplace ?? payload.market,
+    relevance_score: typeof payload.relevance_score === 'number' ? payload.relevance_score : 100,
+    destination_domain: derivedDomain ?? '',
     link_url: payload.link_url,
     placement: payload.placement,
   }
@@ -206,12 +241,25 @@ export function trackAffiliateImpression(payload: AffiliateImpressionPayload): b
   const eventPayload = {
     event: 'affiliate_impression',
     affiliate_partner: payload.affiliate_partner,
+    affiliate_provider: payload.affiliate_provider ?? payload.affiliate_partner,
     affiliate_tag: payload.affiliate_tag,
+    recommendation_id: payload.recommendation_id ?? payload.product_ids[0] ?? '',
+    recommendation_type: payload.recommendation_type ?? 'search',
+    product_id: payload.product_ids[0] ?? '',
+    product_name: payload.product_name ?? '',
+    product_category: payload.product_category ?? '',
     product_count: payload.product_ids.length,
     product_ids: payload.product_ids.join(','),
+    content_id: payload.content_id ?? payload.tool_id,
+    content_type: payload.content_type ?? (payload.tool_id ? 'tool' : 'article'),
+    content_slug: payload.content_slug ?? payload.content_id ?? payload.tool_id,
     tool_id: payload.tool_id,
     language: payload.language,
+    locale: payload.locale ?? payload.language,
     market: payload.market,
+    marketplace: payload.marketplace ?? payload.market,
+    relevance_score: typeof payload.relevance_score === 'number' ? payload.relevance_score : 100,
+    destination_domain: payload.destination_domain ?? '',
     placement: payload.placement,
   }
 
