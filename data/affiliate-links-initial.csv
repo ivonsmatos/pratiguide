@@ -1,0 +1,5 @@
+provider,type,category,product_name,external_id,original_url,affiliate_url,tracking_id,market,currency,price,commission
+aliexpress,search,NAS,,,https://www.aliexpress.com/w/wholesale-nas.html,https://s.click.aliexpress.com/e/_c3NKfxsY,default,BR,,,
+aliexpress,search,Automação residencial,,,https://www.aliexpress.com/w/wholesale-home-automation.html,https://s.click.aliexpress.com/e/_c4WY6Po0,default,BR,,,
+aliexpress,search,Redes e roteadores,,,https://www.aliexpress.com/w/wholesale-network-router.html,https://s.click.aliexpress.com/e/_c3JwA82o,default,BR,,,
+mercadolivre,product,Redes e roteadores,TP-Link EX1500 Roteador Wi-Fi 6 AX1500 Dual Band,MLB27818723,,https://meli.la/1btMqNH,ivonmatos,BR,,,

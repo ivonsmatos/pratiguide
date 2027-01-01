@@ -444,18 +444,26 @@ test('Scenario 19: Batch simulation over PT/EN/ES sample, duplicate prevention, 
   assert.equal(disabledRecs.length, 0)
 })
 
-test('Scenario 20: Multi-affiliate registry activates only Amazon and keeps future partners safely disabled', () => {
+test('Scenario 20: Multi-affiliate registry activates Amazon + AliExpress + Mercado Livre and keeps future partners disabled', () => {
   const active = affiliateProviderRegistry.listActive()
-  assert.equal(active.length, 1)
-  assert.equal(active[0].id, 'amazon')
+  const activeIds = active.map((p) => p.id).sort()
+  assert.deepEqual(activeIds, ['aliexpress', 'amazon', 'mercadolivre'])
 
   const all = affiliateProviderRegistry.listAll()
   assert.ok(all.length >= 12)
+
+  // Future partners remain disabled and cannot build links
+  const shopee = affiliateProviderRegistry.get('shopee')
+  assert.ok(shopee)
+  assert.equal(shopee.isActive(), false)
+  assert.equal(shopee.buildLink({ product: DEFAULT_AFFILIATE_CATALOG[0], market: 'BR', tags: TAGS }).valid, false)
+
+  // Mercado Livre is active but only serves validated official links; an Amazon-only
+  // catalog product (no ML officialUrls) must NOT produce a link (never fabricated).
   const ml = affiliateProviderRegistry.get('mercadolivre')
   assert.ok(ml)
-  assert.equal(ml.isActive(), false)
-  const mlLink = ml.buildLink({ product: DEFAULT_AFFILIATE_CATALOG[0], market: 'BR', tags: TAGS })
-  assert.equal(mlLink.valid, false)
+  assert.equal(ml.isActive(), true)
+  assert.equal(ml.buildLink({ product: DEFAULT_AFFILIATE_CATALOG[0], market: 'BR', tags: TAGS }).valid, false)
 })
 
 test('Scenario 21: Official finance CSV parser deduplicates records and computes explicit FX conversion', async () => {

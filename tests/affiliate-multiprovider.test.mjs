@@ -1,0 +1,94 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import {
+  affiliateProviderRegistry,
+  OfficialLinkProviderAdapter,
+  AFFILIATE_PROVIDER_CATALOG,
+} from '../src/lib/affiliateProviders.ts'
+
+const TAGS = { BR: 'pratiguidebr-20', US: 'pratiguide-20' }
+
+function officialLinkProduct(overrides = {}) {
+  return {
+    id: 'ali-nas-search',
+    recommendationType: 'search',
+    name: { pt: 'NAS na AliExpress', en: 'NAS on AliExpress', es: 'NAS en AliExpress' },
+    category: 'nas_enclosure',
+    description: { pt: '', en: '', es: '' },
+    technicalJustification: { pt: '', en: '', es: '' },
+    markets: ['BR'],
+    officialUrls: { BR: 'https://s.click.aliexpress.com/e/_c3NKfxsY' },
+    linkSource: 'official_catalog',
+    validationStatus: 'validated',
+    availabilityConfirmed: true,
+    active: true,
+    priority: 10,
+    updatedAt: '2027-01-01T00:00:00.000Z',
+    ...overrides,
+  }
+}
+
+test('Multiprovider: three providers active (amazon, aliexpress, mercadolivre)', () => {
+  const ids = affiliateProviderRegistry.listActive().map((p) => p.id).sort()
+  assert.deepEqual(ids, ['aliexpress', 'amazon', 'mercadolivre'])
+})
+
+test('Multiprovider: every adapter declares a capabilities object', () => {
+  for (const def of AFFILIATE_PROVIDER_CATALOG) {
+    const a = affiliateProviderRegistry.get(def.id)
+    assert.ok(a, `missing adapter ${def.id}`)
+    assert.equal(typeof a.capabilities.manualLinkImport, 'boolean')
+    assert.equal(typeof a.capabilities.officialLinkGeneration, 'boolean')
+    assert.equal(typeof a.capabilities.financialReports, 'boolean')
+  }
+})
+
+test('AliExpress: returns a valid pre-generated official link as-is, without fabricating params', () => {
+  const ali = affiliateProviderRegistry.get('aliexpress')
+  const res = ali.buildLink({ product: officialLinkProduct(), market: 'BR', tags: TAGS })
+  assert.equal(res.valid, true)
+  assert.equal(res.url, 'https://s.click.aliexpress.com/e/_c3NKfxsY')
+  assert.equal(res.destinationDomain, 's.click.aliexpress.com')
+})
+
+test('Mercado Livre: returns the official meli.la product link for BR', () => {
+  const ml = affiliateProviderRegistry.get('mercadolivre')
+  const product = officialLinkProduct({
+    id: 'ml-tplink-ex1500',
+    recommendationType: 'product',
+    officialUrls: { BR: 'https://meli.la/1btMqNH' },
+  })
+  const res = ml.buildLink({ product, market: 'BR', tags: TAGS })
+  assert.equal(res.valid, true)
+  assert.equal(res.url, 'https://meli.la/1btMqNH')
+  assert.equal(res.destinationDomain, 'meli.la')
+})
+
+test('Official link provider: rejects off-allowlist and non-https destinations (SSRF/open-redirect safe)', () => {
+  const ali = new OfficialLinkProviderAdapter(AFFILIATE_PROVIDER_CATALOG.find((p) => p.id === 'aliexpress'))
+  assert.equal(ali.validateDestinationUrl('https://evil.example.com/e/_c3'), false)
+  assert.equal(ali.validateDestinationUrl('http://s.click.aliexpress.com/e/_c3'), false) // not https
+  assert.equal(ali.validateDestinationUrl('https://user:pass@s.click.aliexpress.com/e/_c3'), false) // credentials
+  assert.equal(ali.validateDestinationUrl('https://s.click.aliexpress.com/e/_c3NKfxsY'), true)
+})
+
+test('Official link provider: market not supported is rejected (AliExpress/ML validated for BR only)', () => {
+  const ali = affiliateProviderRegistry.get('aliexpress')
+  const res = ali.buildLink({ product: officialLinkProduct({ markets: ['BR'] }), market: 'US', tags: TAGS })
+  assert.equal(res.valid, false)
+  assert.equal(res.reason, 'market_not_supported')
+})
+
+test('Official link provider: non-validated product yields no link', () => {
+  const ali = affiliateProviderRegistry.get('aliexpress')
+  const res = ali.buildLink({ product: officialLinkProduct({ validationStatus: 'pending_validation' }), market: 'BR', tags: TAGS })
+  assert.equal(res.valid, false)
+  assert.equal(res.reason, 'not_validated')
+})
+
+test('Disabled future provider (shopee) never builds a link', () => {
+  const shopee = affiliateProviderRegistry.get('shopee')
+  assert.equal(shopee.isActive(), false)
+  const res = shopee.buildLink({ product: officialLinkProduct(), market: 'BR', tags: TAGS })
+  assert.equal(res.valid, false)
+})
