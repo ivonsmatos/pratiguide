@@ -874,6 +874,149 @@ export function NasRaidCalculatorClient({
         </div>
         <p className="raid-footnote">{ui.raid10Footnote}</p>
       </section>
+
+      {/* MON-02 Pilot: Contextual Technical Recommendations (clearly labeled affiliate/partner links) */}
+      <section className="pg-tool-card" style={{ marginBottom: 28 }} aria-label="Contextual hardware recommendations">
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 }}>
+          <h2 className="pg-tool-card-title" style={{ margin: 0 }}>
+            {locale === 'en'
+              ? `Compatible hardware for ${drives} × ${sizeStr} TB (${activeRow.level})`
+              : locale === 'es'
+                ? `Hardware compatible para ${drives} × ${sizeStr} TB (${activeRow.level})`
+                : `Hardware compatível para ${drives} × ${sizeStr} TB (${activeRow.level})`}
+          </h2>
+          <span
+            style={{
+              fontSize: 11,
+              fontWeight: 700,
+              letterSpacing: '0.06em',
+              textTransform: 'uppercase',
+              color: '#4b5b70',
+              background: '#eef4fb',
+              padding: '3px 8px',
+              borderRadius: 4,
+            }}
+          >
+            {locale === 'en' ? 'Affiliate links' : locale === 'es' ? 'Enlaces de afiliado' : 'Links de afiliado'}
+          </span>
+        </div>
+        <p style={{ margin: '0 0 16px', fontSize: 13.5, color: '#4b5b70' }}>
+          {locale === 'en'
+            ? 'Disclosure: links below may earn a small commission at no extra cost to you. The RAID calculation above is 100% independent of commercial links.'
+            : locale === 'es'
+              ? 'Divulgación: los enlaces siguientes pueden generar una pequeña comisión sin costo extra para ti. El cálculo RAID anterior es 100% independiente.'
+              : 'Divulgação comercial: os links abaixo podem gerar uma pequena comissão sem custo extra para você. O cálculo RAID acima é 100% independente.'}
+        </p>
+
+        {(() => {
+          const amazonDomain =
+            locale === 'en' ? 'www.amazon.com' : locale === 'es' ? 'www.amazon.es' : 'www.amazon.com.br'
+          const amazonTag =
+            locale === 'en'
+              ? process.env.NEXT_PUBLIC_AMAZON_TAG_US?.trim()
+              : locale === 'es'
+                ? process.env.NEXT_PUBLIC_AMAZON_TAG_ES?.trim()
+                : process.env.NEXT_PUBLIC_AMAZON_TAG_BR?.trim()
+          const buildAmazonSearch = (query: string) => {
+            const url = new URL(`https://${amazonDomain}/s`)
+            url.searchParams.set('k', query)
+            if (amazonTag) url.searchParams.set('tag', amazonTag)
+            return url.toString()
+          }
+          const bayLabel = drives >= 4 ? '4 bay' : '2 bay'
+          const items = [
+            {
+              category: 'nas_hdd',
+              title:
+                locale === 'en'
+                  ? `CMR NAS Drives (${sizeStr} TB)`
+                  : locale === 'es'
+                    ? `Discos NAS CMR (${sizeStr} TB)`
+                    : `HDs próprios para NAS CMR (${sizeStr} TB)`,
+              desc:
+                locale === 'en'
+                  ? 'Prefer CMR drives (WD Red Plus, Seagate IronWolf) designed for 24/7 vibration and RAID rebuilds.'
+                  : locale === 'es'
+                    ? 'Prefiere discos CMR (WD Red Plus, Seagate IronWolf) pensados para 24/7 y reconstrucción RAID.'
+                    : 'Prefira discos CMR (WD Red Plus ou Seagate IronWolf) feitos para operação 24/7 e reconstrução de RAID.',
+              cta:
+                locale === 'en' ? 'Compare NAS drives' : locale === 'es' ? 'Ver discos NAS' : 'Ver HDs NAS compatíveis',
+              href: buildAmazonSearch(`WD Red Plus IronWolf ${Math.round(sizeTB)}TB NAS CMR`),
+            },
+            {
+              category: 'nas_enclosure',
+              title:
+                locale === 'en'
+                  ? `${bayLabel.toUpperCase()} NAS Enclosure`
+                  : locale === 'es'
+                    ? `Gabinete NAS ${bayLabel}`
+                    : `Gabinete NAS (${drives >= 4 ? '4 baias' : '2 baias'})`,
+              desc:
+                locale === 'en'
+                  ? `Diskless ${bayLabel} chassis sized for your ${drives}-drive ${activeRow.level} array.`
+                  : locale === 'es'
+                    ? `Chasis NAS de ${drives >= 4 ? '4 bahías' : '2 bahías'} adecuado para tu arreglo ${activeRow.level}.`
+                    : `Equipamento de ${drives >= 4 ? '4 baias' : '2 baias'} compatível com seu arranjo de ${drives} discos em ${activeRow.level}.`,
+              cta:
+                locale === 'en' ? 'Check NAS models' : locale === 'es' ? 'Ver modelos NAS' : 'Ver modelos de NAS',
+              href: buildAmazonSearch(`NAS ${bayLabel} Synology UGREEN`),
+            },
+            {
+              category: 'ups',
+              title:
+                locale === 'en'
+                  ? 'UPS / Battery Backup for NAS'
+                  : locale === 'es'
+                    ? 'SAI / UPS para proteger el RAID'
+                    : 'Nobreak (UPS) para proteger o RAID',
+              desc:
+                locale === 'en'
+                  ? 'Prevents dirty shutdowns and parity corruption during sudden power outages.'
+                  : locale === 'es'
+                    ? 'Evita apagones bruscos y corrupción de paridad durante cortes de energía.'
+                    : 'Evita desligamento brusco e corrupção de paridade durante quedas de energia.',
+              cta:
+                locale === 'en' ? 'See UPS options' : locale === 'es' ? 'Ver opciones UPS' : 'Ver nobreaks para NAS',
+              href: buildAmazonSearch(locale === 'pt' ? 'nobreak senoidal 600VA 1200VA' : 'UPS battery backup NAS pure sine wave'),
+            },
+          ]
+
+          return (
+            <div className="pg-warning-grid">
+              {items.map((rec) => (
+                <div key={rec.category} className="pg-warning-subcard" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 10 }}>
+                  <div>
+                    <strong>{rec.title}</strong>
+                    <p style={{ margin: '6px 0 0' }}>{rec.desc}</p>
+                  </div>
+                  <a
+                    href={rec.href}
+                    target="_blank"
+                    rel="sponsored nofollow noopener noreferrer"
+                    onClick={() =>
+                      trackEvent('affiliate_click', {
+                        tool_id: 'nas-raid',
+                        locale,
+                        partner_id: 'amazon',
+                        product_category: rec.category,
+                      })
+                    }
+                    style={{
+                      display: 'inline-block',
+                      fontWeight: 700,
+                      fontSize: 13.5,
+                      color: '#097bed',
+                      textDecoration: 'none',
+                    }}
+                  >
+                    {rec.cta} →
+                  </a>
+                </div>
+              ))}
+            </div>
+          )
+        })()}
+      </section>
     </div>
   )
 }

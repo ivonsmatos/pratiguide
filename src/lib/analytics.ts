@@ -4,9 +4,17 @@ type EventData = {
   category?: string
   format?: 'clipboard'
   error_category?: 'clipboard'
+  partner_id?: string
+  product_category?: string
 }
 
-export type ToolEvent = 'tool_view' | 'tool_started' | 'tool_completed' | 'tool_result_exported' | 'tool_error'
+export type ToolEvent =
+  | 'tool_view'
+  | 'tool_started'
+  | 'tool_completed'
+  | 'tool_result_exported'
+  | 'tool_error'
+  | 'affiliate_click'
 
 declare global {
   interface Window {
@@ -32,6 +40,8 @@ export function trackEvent(
     ...(data.category ? { category: data.category } : {}),
     ...(data.format ? { format: data.format } : {}),
     ...(data.error_category ? { error_category: data.error_category } : {}),
+    ...(data.partner_id ? { partner_id: data.partner_id } : {}),
+    ...(data.product_category ? { product_category: data.product_category } : {}),
   }
   try {
     if (window.umami && typeof window.umami.track === 'function') {
