@@ -1135,7 +1135,39 @@ export default async function DynamicSegmentPage({ params, searchParams }: Args)
 
           {await (async () => {
             const affiliateConfig = getAffiliateRuntimeConfig()
-            const affiliateProducts = await loadAffiliateCatalog(payload)
+            const catalog = await loadAffiliateCatalog(payload)
+            // Respect persisted article decisions and prioritize explicitly approved offers.
+            const relations = await payload.find({
+              collection: 'content-affiliate-relations' as never,
+              where: {
+                contentType: { equals: 'article' },
+                contentId: { equals: String(route.article.id) },
+              },
+              limit: 100,
+              depth: 0,
+            }).catch(() => null)
+            const byProduct = new Map<string, { status: string; relevanceScore: number }>()
+            for (const raw of relations?.docs ?? []) {
+              const rel = raw as unknown as { productInternalId: string; status: string; relevanceScore: number }
+              byProduct.set(rel.productInternalId, rel)
+            }
+            const affiliateProducts = catalog.flatMap((product) => {
+              const relation = byProduct.get(product.id)
+              if (!relation) return [product]
+              // Respect an explicit admin disable for ANY provider (Amazon, AliExpress, Mercado Livre).
+              if (relation.status === 'disabled') return []
+              // Mercado Livre additionally stays hidden while pending review (not yet approved).
+              if (product.provider === 'mercadolivre' && relation.status === 'pending_review') return []
+              if (relation.status !== 'manual_approved' && relation.status !== 'auto_published') return [product]
+              // Only an explicitly reviewed association overrides editorial ranking.
+              return [{
+                ...product,
+                relevanceScore: relation.relevanceScore,
+                relatedArticleSlugs: relation.status === 'manual_approved' || product.provider === 'mercadolivre'
+                  ? [...new Set([...(product.relatedArticleSlugs ?? []), route.slug])]
+                  : product.relatedArticleSlugs,
+              }]
+            })
             // Guarantee visible coverage: if the catalog has no product for this
             // category, append the category's contextual search fallback so every
             // article (incl. informational) still shows one compliant recommendation.

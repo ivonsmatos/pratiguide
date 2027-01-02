@@ -172,36 +172,37 @@ export function AffiliateRecommendations({
   const contentIdForEvents = toolId ?? articleSlug ?? categorySlug ?? 'portal'
   const contentTypeForEvents: 'article' | 'tool' = toolId ? 'tool' : 'article'
 
-  // Fire ONE affiliate_impression per individual recommendation, only when that specific
-  // card is actually visible. Each payload is self-contained (no parameter leaks between
-  // events) and deduplicated per recommendation by trackAffiliateImpressionSingle.
+  const eventPayload = (rec: (typeof recommendations)[number]) => ({
+    affiliate_partner: rec.link.partner,
+    affiliate_provider: rec.link.partner,
+    affiliate_tag: rec.link.associateTag,
+    recommendation_id: rec.product.id,
+    recommendation_type: rec.recommendationType,
+    product_id: rec.product.id,
+    product_name: rec.title,
+    product_category: rec.product.category,
+    content_id: contentIdForEvents,
+    content_type: contentTypeForEvents,
+    content_slug: articleSlug ?? toolId ?? categorySlug ?? contentIdForEvents,
+    tool_id: toolId ?? '',
+    language: locale,
+    locale,
+    market: rec.link.market,
+    marketplace: rec.link.market,
+    destination_domain: rec.link.domain,
+    link_url: rec.link.url,
+    placement,
+    offer_id: rec.offerId,
+    product_key: rec.product.productKey,
+    relevance_score: rec.product.relevanceScore,
+  })
+
+  // One impression per visible offer; click and impression share the same metadata.
   useEffect(() => {
     if (!recommendations.length) return
 
     const fireFor = (rec: (typeof recommendations)[number]) => {
-      trackAffiliateImpressionSingle({
-        affiliate_partner: 'amazon',
-        affiliate_provider: 'amazon',
-        affiliate_tag: rec.link.associateTag,
-        recommendation_id: rec.product.id,
-        recommendation_type: rec.recommendationType,
-        product_id: rec.product.id,
-        product_name: rec.title,
-        product_category: rec.product.category,
-        content_id: contentIdForEvents,
-        content_type: contentTypeForEvents,
-        content_slug: articleSlug ?? toolId ?? categorySlug ?? contentIdForEvents,
-        tool_id: toolId ?? '',
-        language: locale,
-        locale,
-        market: resolvedMarket.market,
-        marketplace: resolvedMarket.market,
-        destination_domain: rec.link.domain,
-        link_url: rec.link.url,
-        placement,
-        offer_id: rec.offerId,
-        product_key: rec.product.productKey,
-      })
+      trackAffiliateImpressionSingle(eventPayload(rec))
     }
 
     if (typeof IntersectionObserver === 'undefined') {
@@ -243,7 +244,20 @@ export function AffiliateRecommendations({
 
   const copy = AFFILIATE_UI_COPY[locale]
   const siteCopy = uiCopy[locale]
-  const disclosure = AMAZON_AFFILIATE_DISCLOSURE[locale]
+  const hasAmazon = recommendations.some((rec) => rec.link.partner === 'amazon')
+  const hasOther = recommendations.some((rec) => rec.link.partner !== 'amazon')
+  const genericDisclosure = {
+    pt: 'Podemos receber comissões por compras qualificadas feitas por links de afiliado.',
+    en: 'We may earn commissions on qualifying purchases through affiliate links.',
+    es: 'Podemos recibir comisiones por compras que califiquen mediante enlaces de afiliado.',
+  }[locale]
+  const disclosure = [hasAmazon ? AMAZON_AFFILIATE_DISCLOSURE[locale] : '', hasOther ? genericDisclosure : ''].filter(Boolean).join(' ')
+  const affiliateBadge = hasOther ? {
+    pt: 'Links de afiliados', en: 'Affiliate links', es: 'Enlaces de afiliados',
+  }[locale] : copy.badge
+  const marketLabel = hasOther ? {
+    pt: 'Mercado', en: 'Market', es: 'Mercado',
+  }[locale] : copy.marketSelectorLabel
   const heading =
     title ??
     getContextualSectionTitle({
@@ -254,8 +268,6 @@ export function AffiliateRecommendations({
     })
   const transparencyHref = `/${locale}/${siteCopy.pages.transparency}`
   const isSingle = mode === 'single' || recommendations.length === 1
-  const contentType = contentTypeForEvents
-  const contentId = contentIdForEvents
 
   const handleMarketChange = (nextMarket: AffiliateMarket) => {
     setManualMarket(nextMarket)
@@ -272,7 +284,7 @@ export function AffiliateRecommendations({
     >
       <div className="pg-aff-header">
         <div className="pg-aff-heading-wrap">
-          <span className="pg-aff-badge">{copy.badge}</span>
+          <span className="pg-aff-badge">{affiliateBadge}</span>
           <h2 className="pg-aff-title">{heading}</h2>
           {subtitle ? <p className="pg-aff-subtitle">{subtitle}</p> : null}
         </div>
@@ -280,7 +292,7 @@ export function AffiliateRecommendations({
         {showMarketSelector ? (
           <div className="pg-aff-market-control">
             <label htmlFor={`pg-aff-market-${placement}`} className="pg-aff-market-label">
-              {copy.marketSelectorLabel}
+              {marketLabel}
             </label>
             <select
               id={`pg-aff-market-${placement}`}
@@ -292,8 +304,8 @@ export function AffiliateRecommendations({
                 }
               }}
             >
-              <option value="BR">{MARKET_STOREFRONT_LABELS.BR[locale]}</option>
-              <option value="US">{MARKET_STOREFRONT_LABELS.US[locale]}</option>
+              <option value="BR">{hasOther ? { pt: "Brasil", en: "Brazil", es: "Brasil" }[locale] : MARKET_STOREFRONT_LABELS.BR[locale]}</option>
+              <option value="US">{hasOther ? { pt: "EUA / internacional", en: "US / international", es: "EE. UU. / internacional" }[locale] : MARKET_STOREFRONT_LABELS.US[locale]}</option>
             </select>
           </div>
         ) : null}
@@ -325,29 +337,7 @@ export function AffiliateRecommendations({
                 rel="sponsored noopener"
                 className="pg-aff-cta"
                 onClick={() => {
-                  trackAffiliateClick({
-                    affiliate_partner: rec.link.partner,
-                    affiliate_provider: rec.link.partner,
-                    affiliate_tag: rec.link.associateTag,
-                    recommendation_id: rec.product.id,
-                    recommendation_type: rec.recommendationType,
-                    product_id: rec.product.id,
-                    product_name: rec.title,
-                    product_category: rec.product.category,
-                    content_id: contentId,
-                    content_type: contentType,
-                    content_slug: articleSlug ?? toolId ?? categorySlug ?? contentId,
-                    tool_id: toolId ?? '',
-                    language: locale,
-                    locale,
-                    market: rec.link.market,
-                    marketplace: rec.link.market,
-                    destination_domain: rec.link.domain,
-                    link_url: rec.link.url,
-                    placement,
-                    offer_id: rec.offerId,
-                    product_key: rec.product.productKey,
-                  })
+                  trackAffiliateClick(eventPayload(rec))
                 }}
               >
                 {rec.ctaLabel}
@@ -389,27 +379,7 @@ export function AffiliateRecommendations({
                   rel="sponsored noopener"
                   className="pg-aff-cta"
                   onClick={() => {
-                    trackAffiliateClick({
-                      affiliate_partner: rec.link.partner,
-                      affiliate_provider: rec.link.partner,
-                      affiliate_tag: rec.link.associateTag,
-                      recommendation_id: rec.product.id,
-                      recommendation_type: rec.recommendationType,
-                      product_id: rec.product.id,
-                      product_name: rec.title,
-                      product_category: rec.product.category,
-                      content_id: contentId,
-                      content_type: contentType,
-                      content_slug: articleSlug ?? toolId ?? categorySlug ?? contentId,
-                      tool_id: toolId ?? '',
-                      language: locale,
-                      locale,
-                      market: rec.link.market,
-                      marketplace: rec.link.market,
-                        destination_domain: rec.link.domain,
-                      link_url: rec.link.url,
-                      placement,
-                    })
+                    trackAffiliateClick(eventPayload(rec))
                   }}
                 >
                   {rec.ctaLabel}

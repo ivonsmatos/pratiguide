@@ -1,6 +1,6 @@
 import type { Locale } from './site'
 
-export type AffiliatePartner = 'amazon'
+export type AffiliatePartner = 'amazon' | 'aliexpress' | 'mercadolivre'
 
 /**
  * Phase 1 active Amazon storefronts:
@@ -73,6 +73,8 @@ export type AffiliateProduct = {
   provider?: AffiliateOfferProvider
   /** Optional explicit key (GTIN/EAN or pg:<slug>) grouping offers of the SAME physical product across marketplaces. */
   productKey?: string
+  /** Relevance from an approved content relation, when available. */
+  relevanceScore?: number
   recommendationType: AffiliateRecommendationType
   searchTerm?: Partial<Record<Locale, string>>
   asinByMarket?: Partial<Record<AffiliateMarket, string>>
@@ -519,7 +521,7 @@ export function buildAffiliateLink(params: {
       associateTag: '',
       market,
       domain: host,
-      partner: 'amazon', // partner field kept for type compat; provider tracked separately
+      partner: product.provider,
       recommendationType: product.recommendationType,
     }
   }
@@ -637,7 +639,12 @@ export function getContextualAffiliateRecommendations(params: {
       if (!matchesCriteria(product.criteria, context)) return false
       return true
     })
-    .sort((a, b) => a.priority - b.priority)
+    .sort((a, b) => {
+      const direct = (product: AffiliateProduct) => Number(Boolean(
+        context.articleSlug && product.relatedArticleSlugs?.includes(context.articleSlug),
+      ))
+      return direct(b) - direct(a) || a.priority - b.priority
+    })
 
   const seenIds = new Set<string>()
   const resolved: ResolvedAffiliateRecommendation[] = []
@@ -654,7 +661,9 @@ export function getContextualAffiliateRecommendations(params: {
       description: product.description[locale] || product.description.pt,
       technicalJustification:
         product.technicalJustification[locale] || product.technicalJustification.pt,
-      ctaLabel: AFFILIATE_CTA_BY_TYPE[product.recommendationType][locale],
+      ctaLabel: link.partner === 'amazon'
+        ? AFFILIATE_CTA_BY_TYPE[product.recommendationType][locale]
+        : PROVIDER_CTA_LABELS[link.partner][locale],
       recommendationType: product.recommendationType,
       offerId: buildOfferId(product, market),
     })
