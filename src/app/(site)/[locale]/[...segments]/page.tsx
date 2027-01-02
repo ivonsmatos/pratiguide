@@ -1179,8 +1179,12 @@ export default async function DynamicSegmentPage({ params, searchParams }: Args)
                 ((categorySlug && p.relatedCategories?.includes(categorySlug)) ||
                   p.relatedArticleSlugs?.includes(route.slug)),
             )
+            // Never let the category fallback reintroduce an offer the admin disabled for
+            // this article (respects the persisted decision even for the synthetic fallback).
+            const fallbackDisabled =
+              categorySlug && byProduct.get(`fallback-${categorySlug}`)?.status === 'disabled'
             const productsWithFallback =
-              !hasCatalogMatch && categorySlug && CATEGORY_FALLBACK_SEARCHES[categorySlug]
+              !hasCatalogMatch && !fallbackDisabled && categorySlug && CATEGORY_FALLBACK_SEARCHES[categorySlug]
                 ? [...affiliateProducts, fallbackToAffiliateProduct(CATEGORY_FALLBACK_SEARCHES[categorySlug])]
                 : affiliateProducts
             return (

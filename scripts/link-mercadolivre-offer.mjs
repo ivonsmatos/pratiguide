@@ -1,58 +1,83 @@
 #!/usr/bin/env node
-// Run from repo root with production environment loaded: node --env-file=.env scripts/link-mercadolivre-offer.mjs
-// Dry-run by default; --apply writes only one validated, explicitly selected content relation.
+// Generalized Mercado Livre linking: evaluates ALL active Mercado Livre offers against ALL
+// published articles using the relevance engine. Dry-run by default; --apply writes relations.
+//
+// Run from repo root with production env loaded:
+//   node_modules/.bin/tsx scripts/link-mercadolivre-offer.mjs            # dry-run (all offers x articles)
+//   node_modules/.bin/tsx scripts/link-mercadolivre-offer.mjs --apply    # persist eligible relations
+//
+// Rules: only official validated ML links; respect availability, market (BR), relevance >=70;
+// NEVER override manual_approved/disabled; approved offers become manual_approved. Idempotent
+// (ON content relation key). No fabricated links/products.
 import { getPayload } from 'payload'
 import { loadAffiliateCatalog } from '../src/lib/affiliateCatalog.ts'
 import { analyzeArticleForAffiliates } from '../src/lib/affiliateRelevanceEngine.ts'
 import { buildAffiliateLink } from '../src/lib/affiliates.ts'
 
-const articleSlug = 'casa-conectada-segura-senhas-padrao-atualizacoes-e-rede-de-visitas'
-const productId = 'ml-product-tplink-ex1500'
 const apply = process.argv.includes('--apply')
+const MIN_SCORE = 70
 
 async function main() {
   const { default: config } = await import('../src/payload.config.ts')
   const payload = await getPayload({ config })
-  const active = await payload.find({
-    collection: 'affiliate-products',
-    where: { and: [{ internalId: { equals: productId } }, { provider: { equals: 'mercadolivre' } }, { active: { equals: true } }] },
-    limit: 2, depth: 0,
-  })
-  if (active.docs.length !== 1) throw new Error('Expected one active ML product in CMS')
+
   const catalog = await loadAffiliateCatalog(payload)
-  const offer = catalog.find(p => p.id === productId && p.provider === 'mercadolivre')
-  if (!offer || !buildAffiliateLink({ product: offer, market: 'BR', tags: {} }).valid) {
-    throw new Error('Official Mercado Livre link is not eligible')
-  }
-  const result = await payload.find({
-    collection: 'articles', locale: 'pt', draft: false, depth: 1, limit: 2,
-    where: { and: [{ slug: { equals: articleSlug } }, { _status: { equals: 'published' } }] },
+  const mlOffers = catalog.filter(
+    (p) => p.provider === 'mercadolivre' && p.active && p.validationStatus === 'validated' && p.availabilityConfirmed,
+  )
+  // Keep only offers whose official BR link is eligible (no fabrication).
+  const eligibleOffers = mlOffers.filter((o) => buildAffiliateLink({ product: o, market: 'BR', tags: {} }).valid)
+
+  const articlesRes = await payload.find({
+    collection: 'articles', locale: 'pt', draft: false, depth: 1, pagination: false, limit: 1000,
+    where: { _status: { equals: 'published' } },
   })
-  if (result.docs.length !== 1) throw new Error('Expected one published target article')
-  const article = result.docs[0]
-  const editorialText = [article.title, article.excerpt].filter(Boolean).join(' ')
-  if (!/roteador|router|wi.fi|rede de visitas/i.test(editorialText)) throw new Error('Article is not a verified networking match')
-  const categorySlug = typeof article.category === 'object' && article.category ? article.category.slug : undefined
-  const assessment = analyzeArticleForAffiliates({
-    article: { id: String(article.id), slug: articleSlug, title: String(article.title), excerpt: String(article.excerpt ?? ''), categorySlug, locale: 'pt' },
-    catalog: [{ ...offer, relatedArticleSlugs: [...new Set([...(offer.relatedArticleSlugs ?? []), articleSlug])] }],
-  })
-  const match = [...assessment.autoPublished, ...assessment.pendingReview].find(m => m.productId === productId)
-  if (!match || match.score < 70) throw new Error('Relevance below review threshold; no changes')
-  const relationKey = `article:${article.id}:${productId}`
-  const existing = await payload.find({ collection: 'content-affiliate-relations', where: { relationKey: { equals: relationKey } }, limit: 1, depth: 0 })
-  const prev = existing.docs[0]
-  if (prev?.status === 'disabled') throw new Error('Existing explicit disable decision respected')
-  const data = {
-    relationKey, contentType: 'article', contentId: String(article.id), contentSlug: articleSlug,
-    productInternalId: productId, recommendationType: 'product', relevanceScore: match.score,
-    status: 'manual_approved', placement: 'post-content',
-    batchId: 'mercadolivre-reviewed-link-20270101', matchedSignals: [...match.matchedSignals, 'explicit_editorial_selection'],
+
+  const results = []
+  let created = 0, updated = 0, skippedDisabled = 0, skippedApproved = 0, belowThreshold = 0
+
+  for (const article of articlesRes.docs) {
+    const categorySlug = typeof article.category === 'object' && article.category ? article.category.slug : undefined
+    for (const offer of eligibleOffers) {
+      const assessment = analyzeArticleForAffiliates({
+        article: {
+          id: String(article.id), slug: String(article.slug), title: String(article.title ?? ''),
+          excerpt: String(article.excerpt ?? ''), categorySlug, locale: 'pt',
+        },
+        catalog: [offer], // evaluate this single ML offer's editorial relevance for the article
+      })
+      const match = [...assessment.autoPublished, ...assessment.pendingReview].find((m) => m.productId === offer.id)
+      if (!match || match.score < MIN_SCORE) { belowThreshold += 1; continue }
+
+      const relationKey = `article:${article.id}:${offer.id}`
+      const existing = await payload.find({
+        collection: 'content-affiliate-relations', where: { relationKey: { equals: relationKey } }, limit: 1, depth: 0,
+      })
+      const prev = existing.docs[0]
+      if (prev?.status === 'disabled') { skippedDisabled += 1; continue }        // respect admin disable
+      if (prev?.status === 'manual_approved') { skippedApproved += 1; continue }  // respect manual approval
+
+      const data = {
+        relationKey, contentType: 'article', contentId: String(article.id), contentSlug: String(article.slug),
+        productInternalId: offer.id, recommendationType: offer.recommendationType, relevanceScore: match.score,
+        status: 'manual_approved', placement: 'post-content',
+        batchId: 'mercadolivre-retroactive-link', matchedSignals: [...match.matchedSignals, 'ml_retroactive_link'],
+      }
+      results.push({ article: String(article.slug), offer: offer.id, score: match.score, action: prev ? 'update' : 'create' })
+      if (apply) {
+        if (prev) { await payload.update({ collection: 'content-affiliate-relations', id: prev.id, data }); updated += 1 }
+        else { await payload.create({ collection: 'content-affiliate-relations', data }); created += 1 }
+      }
+    }
   }
-  console.log(JSON.stringify({ mode: apply ? 'apply' : 'dry_run', existingStatus: prev?.status ?? null, ...data }, null, 2))
-  if (apply && !['manual_approved','auto_published'].includes(prev?.status ?? '')) {
-    if (prev) await payload.update({ collection: 'content-affiliate-relations', id: prev.id, data })
-    else await payload.create({ collection: 'content-affiliate-relations', data })
-  }
+
+  console.log(JSON.stringify({
+    mode: apply ? 'apply' : 'dry_run',
+    eligibleOffers: eligibleOffers.map((o) => o.id),
+    articlesScanned: articlesRes.docs.length,
+    eligibleMatches: results.length,
+    created, updated, skippedDisabled, skippedApproved, belowThresholdEvaluations: belowThreshold,
+    matches: results.slice(0, 50),
+  }, null, 2))
 }
-main().then(() => process.exit(0)).catch(err => { console.error(err.message); process.exit(1) })
+main().then(() => process.exit(0)).catch((err) => { console.error(err.message); process.exit(1) })

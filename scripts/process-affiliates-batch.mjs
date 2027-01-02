@@ -62,7 +62,7 @@ const BUILTIN_CORPUS_SAMPLE = [
   { id: '15', slug: 'como-elegir-coordinador-zigbee-para-home-assistant-local', title: 'Cómo elegir coordinador Zigbee USB para Home Assistant local', categorySlug: 'automacao-residencial-local-sem-nuvem', locale: 'es' },
 ]
 
-export function runAffiliateBatchSimulation({ articles = BUILTIN_CORPUS_SAMPLE, sample = 0, enableFallback = false } = {}) {
+export function runAffiliateBatchSimulation({ articles = BUILTIN_CORPUS_SAMPLE, sample = 0, enableFallback = false, catalog = DEFAULT_AFFILIATE_CATALOG } = {}) {
   const fallback = enableFallback
     ? { enabled: true, searches: CATEGORY_FALLBACK_SEARCHES }
     : undefined
@@ -80,7 +80,9 @@ export function runAffiliateBatchSimulation({ articles = BUILTIN_CORPUS_SAMPLE, 
   const byLocale = { pt: 0, en: 0, es: 0 }
   const byCategory = {}
   const byMarketplace = { BR: 0, US: 0 }
+  const byProvider = { amazon: 0, aliexpress: 0, mercadolivre: 0 }
   const relationsToPersist = []
+  const productById = new Map(catalog.map((p) => [p.id, p]))
 
   for (const article of subset) {
     analyzed += 1
@@ -91,7 +93,7 @@ export function runAffiliateBatchSimulation({ articles = BUILTIN_CORPUS_SAMPLE, 
 
     const result = analyzeArticleForAffiliates({
       article,
-      catalog: DEFAULT_AFFILIATE_CATALOG,
+      catalog,
       fallback,
     })
 
@@ -117,8 +119,13 @@ export function runAffiliateBatchSimulation({ articles = BUILTIN_CORPUS_SAMPLE, 
         batchId,
         matchedSignals: match.matchedSignals,
       })
-      byMarketplace.BR += 1
-      byMarketplace.US += 1
+      // Count by the product's actual provider and supported markets (no double-counting).
+      const prod = productById.get(match.productId)
+      const provider = prod?.provider ?? (match.productId.startsWith('fallback-') ? 'amazon' : 'amazon')
+      byProvider[provider] = (byProvider[provider] ?? 0) + 1
+      for (const mk of prod?.markets ?? ['BR', 'US']) {
+        if (mk in byMarketplace) byMarketplace[mk] += 1
+      }
     }
 
     const uniquePending = []
@@ -166,11 +173,12 @@ export function runAffiliateBatchSimulation({ articles = BUILTIN_CORPUS_SAMPLE, 
     totalAutoPublishedRelations: totalAutoPublished,
     totalPendingReviewRelations: totalPendingReview,
     duplicatesPrevented,
-    validatedCatalogLinks: DEFAULT_AFFILIATE_CATALOG.filter((i) => i.validationStatus === 'validated').length,
-    pendingCatalogProposals: DEFAULT_AFFILIATE_CATALOG.filter((i) => i.validationStatus !== 'validated').length,
+    validatedCatalogLinks: catalog.filter((i) => i.validationStatus === 'validated').length,
+    pendingCatalogProposals: catalog.filter((i) => i.validationStatus !== 'validated').length,
     byLocale,
     byCategory,
     byMarketplace,
+    byProvider,
     relationsToPersist,
   }
 }
@@ -186,6 +194,80 @@ function readDatabaseUri() {
     if (line) return line.slice('DATABASE_URI='.length).trim()
   }
   return ''
+}
+
+/**
+ * Loads the live affiliate catalog from PostgreSQL (all providers), shaped for the
+ * relevance engine, and merges it with the static default (DB entries win by internalId).
+ * Only active products are returned. No network/Payload dependency — raw SQL.
+ */
+async function loadDbCatalog(client) {
+  const { rows } = await client.query(`
+    SELECT
+      p.internal_id AS id,
+      p.provider,
+      p.recommendation_type,
+      p.category,
+      p.validation_status,
+      p.link_source,
+      p.active,
+      p.availability_confirmed,
+      p.priority,
+      p.product_key,
+      p.asin_b_r, p.asin_u_s,
+      p.official_url_b_r, p.official_url_u_s,
+      p.related_categories_csv, p.related_article_slugs_csv, p.keywords_csv,
+      COALESCE(MAX(CASE WHEN l._locale='pt' THEN l.name END), p.internal_id) AS name_pt,
+      MAX(CASE WHEN l._locale='en' THEN l.name END) AS name_en,
+      MAX(CASE WHEN l._locale='es' THEN l.name END) AS name_es,
+      MAX(CASE WHEN l._locale='pt' THEN l.description END) AS desc_pt,
+      MAX(CASE WHEN l._locale='pt' THEN l.technical_justification END) AS tj_pt,
+      array_remove(array_agg(DISTINCT m.value), NULL) AS markets
+    FROM affiliate_products p
+    LEFT JOIN affiliate_products_locales l ON l._parent_id = p.id
+    LEFT JOIN affiliate_products_markets m ON m.parent_id = p.id
+    WHERE p.active = true
+    GROUP BY p.id
+  `).catch(() => ({ rows: [] }))
+
+  const csv = (v) => (typeof v === 'string' && v.trim() ? v.split(',').map((s) => s.trim()).filter(Boolean) : [])
+  const mapped = rows.map((r) => {
+    const name = { pt: r.name_pt || r.id, en: r.name_en || r.name_pt || r.id, es: r.name_es || r.name_pt || r.id }
+    const officialUrls = {}
+    if (r.official_url_b_r) officialUrls.BR = r.official_url_b_r
+    if (r.official_url_u_s) officialUrls.US = r.official_url_u_s
+    const asinByMarket = {}
+    if (r.asin_b_r) asinByMarket.BR = r.asin_b_r
+    if (r.asin_u_s) asinByMarket.US = r.asin_u_s
+    return {
+      id: r.id,
+      provider: r.provider || 'amazon',
+      productKey: r.product_key || undefined,
+      recommendationType: r.recommendation_type || 'search',
+      name,
+      category: r.category || 'hardware_general',
+      description: { pt: r.desc_pt || '', en: r.desc_pt || '', es: r.desc_pt || '' },
+      technicalJustification: { pt: r.tj_pt || '', en: r.tj_pt || '', es: r.tj_pt || '' },
+      markets: Array.isArray(r.markets) && r.markets.length ? r.markets : ['BR', 'US'],
+      officialUrls,
+      asinByMarket,
+      linkSource: r.link_source || 'official_catalog',
+      validationStatus: r.validation_status || 'pending_validation',
+      availabilityConfirmed: r.availability_confirmed !== false,
+      relatedCategories: csv(r.related_categories_csv),
+      relatedArticleSlugs: csv(r.related_article_slugs_csv),
+      keywords: csv(r.keywords_csv),
+      active: r.active !== false,
+      priority: typeof r.priority === 'number' ? r.priority : Number(r.priority) || 10,
+      updatedAt: new Date().toISOString(),
+    }
+  })
+
+  // Merge: DB wins by id; default Amazon catalog fills the rest.
+  const byId = new Map()
+  for (const item of DEFAULT_AFFILIATE_CATALOG) byId.set(item.id, item)
+  for (const item of mapped) byId.set(item.id, item)
+  return Array.from(byId.values())
 }
 
 async function runAgainstPostgres(args) {
@@ -262,7 +344,12 @@ async function runAgainstPostgres(args) {
       locale: r.primary_locale,
     }))
 
-    const report = runAffiliateBatchSimulation({ articles, sample: args.sample, enableFallback: true })
+    // Load the LIVE catalog from the CMS (Amazon + AliExpress + Mercado Livre), merged with
+    // the static default so built-in Amazon items are never lost. Production path only;
+    // offline tests keep using DEFAULT_AFFILIATE_CATALOG.
+    const dbCatalog = await loadDbCatalog(client)
+
+    const report = runAffiliateBatchSimulation({ articles, sample: args.sample, enableFallback: true, catalog: dbCatalog })
     const localizedCounts = Object.fromEntries(localeBreakdown.rows.map((r) => [r.locale, r.total]))
 
     if (!args.dryRun) {
@@ -330,6 +417,7 @@ async function runAgainstPostgres(args) {
             byLocale: localizedCounts,
             byCategory: report.byCategory,
             byMarketplace: report.byMarketplace,
+            byProvider: report.byProvider,
             duplicatesPrevented: report.duplicatesPrevented,
           }),
         ],
