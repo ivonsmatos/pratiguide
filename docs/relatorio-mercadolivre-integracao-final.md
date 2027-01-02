@@ -51,4 +51,4 @@ Produção: health 200, PT/EN/ES 200 (validação pública HTTPS).
 1. Executar o dry-run/`--apply` da vinculação ML e a auditoria dos 364 artigos contra o banco de produção (janela SSH estável).
 2. Validar o mapeamento financeiro com um relatório oficial real do Mercado Livre.
 3. Validar eventos no GTM/GA4 e o dashboard autenticado (painéis externos).
-4. Regenerar o App Secret do AliExpress exposto (recomendação de segurança reiterada).
+4. App Secret do AliExpress: o proprietário decidiu **mantê-lo como está** — não regenerar.

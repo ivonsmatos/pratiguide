@@ -3,7 +3,7 @@
 Data: 01/01/2027 · App Key `570616` · Standard API for Publishers · Status: Test
 API mantida **desabilitada** (`ALIEXPRESS_API_ENABLED=false`) — funcionamento ainda não comprovado end-to-end.
 
-Fonte oficial confirmada pelo suporte: [algoritmo de assinatura, Alibaba Open Platform, artigo 120692](https://developer.alibaba.com/docs/doc.htm?articleId=120692&docType=1&treeId=727). *Conteúdo parafraseado para conformidade.*
+Fonte oficial confirmada pelo suporte: [algoritmo de assinatura, Alibaba Open Platform, artigo 120692](https://developer.alibaba.com/docs/doc.htm?articleId=120692&docType=1&treeId=727). _Conteúdo parafraseado para conformidade._
 
 ## 1. Algoritmo oficial confirmado (System Interfaces / gateway `/rest`)
 
@@ -19,11 +19,11 @@ Gateway indicado: `https://api-sg.aliexpress.com/rest`.
 
 Credenciais usadas apenas server-side; assinaturas/segredos **não** reproduzidos.
 
-| Teste | Gateway | `code` | HTTP | request_id (real) |
-|---|---|---|---|---|
-| category.get, **/rest**, HMAC-SHA256, path-prefixed | `api-sg.aliexpress.com/rest/aliexpress/affiliate/category/get` | **InvalidApiPath** | 200 | `210126a717988375147794514` |
-| category.get, /sync, HMAC-SHA256 | `api-sg.aliexpress.com/sync` | IncompleteSignature | 200 | `210171a817988375154362762` |
-| category.get, /rest, path com pontos | `.../rest/aliexpress.affiliate.category.get` | InvalidApiPath | 200 | `2140faf117988372447747539` |
+| Teste                                               | Gateway                                                        | `code`              | HTTP | request_id (real)           |
+| --------------------------------------------------- | -------------------------------------------------------------- | ------------------- | ---- | --------------------------- |
+| category.get, **/rest**, HMAC-SHA256, path-prefixed | `api-sg.aliexpress.com/rest/aliexpress/affiliate/category/get` | **InvalidApiPath**  | 200  | `210126a717988375147794514` |
+| category.get, /sync, HMAC-SHA256                    | `api-sg.aliexpress.com/sync`                                   | IncompleteSignature | 200  | `210171a817988375154362762` |
+| category.get, /rest, path com pontos                | `.../rest/aliexpress.affiliate.category.get`                   | InvalidApiPath      | 200  | `2140faf117988372447747539` |
 
 Campos retornados (exemplo do 1º): `type=ISV`, `code=InvalidApiPath`, `message="The specified API Path is invalid"`, `sub_code`/`sub_msg` ausentes, `_trace_id_=21032c74...`.
 
@@ -41,13 +41,14 @@ Campos retornados (exemplo do 1º): `type=ISV`, `code=InvalidApiPath`, `message=
 ## 5. Pedido ao suporte AliExpress (prioridade)
 
 Com o **Request ID real `210126a717988375147794514`** (gateway `/rest`, método `aliexpress.affiliate.category.get`, `InvalidApiPath`, 21:05:15 UTC de 01/01/2027), solicitar ao suporte:
+
 - O **formato exato do API Path** esperado no gateway `/rest` para `aliexpress.affiliate.*` (com barras, com pontos, ou outro), **ou**
 - Confirmação de que os métodos de afiliado devem ser chamados por outro gateway/rota específico da Standard API for Publishers.
 
 ## 6. Segurança
 
 - Credenciais apenas server-side (`.env` 600). App Secret **não** exibido.
-- **Recomendação:** regenerar o App Secret anteriormente exposto em chat.
+- App Secret: o proprietário optou por **manter o App Secret atual**; não será regenerado.
 - Amazon, Mercado Livre, GTM e GA4 **não** alterados.
 - `ALIEXPRESS_API_ENABLED=false` mantido.
 
